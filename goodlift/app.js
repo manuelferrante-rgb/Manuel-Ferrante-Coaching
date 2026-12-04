@@ -480,9 +480,13 @@ function plateTrack(result, raw, vw, vh) {
 // Stacco: le mani salgono anche quando si lascia il bilanciere e ci si rialza (fine serie) o si
 // arriva al bilanciere. Se il disco si vede, una ripetizione vera lo fa salire: le altre non contano.
 function deadliftWithPlate(raw, clean, result, vw, vh) {
+  if (!(result.reps?.length >= 2)) return null; // una sola ripetizione: niente da scartare
   const P = plateTrack(result, raw, vw, vh); if (!P) return null;
-  const { found, sc, body } = P;
-  if (found.filter(Boolean).length < 0.5 * raw.length) return null;
+  let { found, sc, body } = P;
+  // disco non trovato come cerchio (visto di sbieco, giallo su sfondo chiaro): si segue il pezzo di
+  // immagine con mani, bilanciere e disco, partendo dalla chiusura della prima ripetizione (9383)
+  if (found.filter(Boolean).length < 0.5 * raw.length) found = deadliftPatch(raw, clean, result, vw, vh, sc);
+  if (!found || found.filter(Boolean).length < 0.5 * raw.length) return null;
   const y = found.map(c => c ? c.y / sc : NaN); // pixel del video (copia non stabilizzata)
   const near = (tt) => { let best = NaN, bd = 0.25; clean.forEach((f, i) => { const d = Math.abs(f.t - tt); if (Number.isFinite(y[i]) && d <= bd) { bd = d; best = y[i]; } }); return best; };
   const fake = (result.reps || []).filter(r => {
@@ -495,6 +499,28 @@ function deadliftWithPlate(raw, clean, result, vw, vh) {
   const r2 = LIFTS.stacco.analyze(keep, vw, vh);
   if (r2.replay) r2.replay.shift = result.replay?.shift;
   return r2.verdict === 'unclear' ? null : { clean, result: r2 };
+}
+
+// arancione: "ai comandi" (fermo al petto, giù nello stacco) o "alla tecnica" (gomito in panca, ginocchia
+// e braccia nel muscle up)
+function cmdWord(result) {
+  const cs = (result.reps || [result]).flatMap(r => r.checks || []).filter(c => c.status === 'cmd');
+  return cs.length && cs.every(c => c.id === 'chestHold' || c.id === 'downCmd') ? 'ai comandi' : 'alla tecnica';
+}
+
+function deadliftPatch(raw, clean, result, vw, vh, sc) {
+  const gh = Math.round(GRAY_W * vh / vw), sh = result.replay?.shift;
+  const vis = lm => Math.max(lm[15]?.visibility ?? 0, lm[16]?.visibility ?? 0);
+  const top = result.reps[0].key?.focus; if (!Number.isFinite(top)) return null;
+  let st = -1;
+  clean.forEach((f, i) => { if (f.lm && raw[i]?.gray && vis(f.lm) > 0.6 && Math.abs(f.t - top) <= 0.4 && (st < 0 || Math.abs(f.t - top) < Math.abs(clean[st].t - top))) st = i; });
+  if (st < 0) return null;
+  const L = clean[st].lm, K = (L[15].visibility ?? 0) >= (L[16].visibility ?? 0) ? 15 : 16, o = sh?.[st] || { x: 0, y: 0 };
+  const arm = 2 * Math.hypot((L[11].x - L[13].x) * vw, (L[11].y - L[13].y) * vh) * sc;
+  const w0 = { x: (L[K].x * vw + o.x) * sc, y: (L[K].y * vh + o.y) * sc };
+  const tr = trackPatch(raw, GRAY_W, gh, st, { x: w0.x, y: w0.y, w: 0.8 * arm, h: 0.5 * arm });
+  state.deadPatch = { start: st, n: tr.filter(Boolean).length, track: tr.map(c => c && Math.round(c.y)) }; // per ?debug
+  return tr;
 }
 
 function attachPlate(result, raw, vw, vh) {
@@ -778,9 +804,9 @@ function showResult(result, frames, url, blob) {
   if (result.reps) {
     const bad = result.reps.find(r => r.verdict === 'norep');
     const cmd = !bad && result.reps.filter(r => r.cmd);
-    $('vsub').textContent = `${result.reps.length} ripetizioni: ${result.summary}.` + (bad ? ` ${bad.n}º: ${bad.reason}` : cmd.length ? ` Occhio ai comandi in ${cmd.length === result.reps.length ? 'tutte' : cmd.map(r => r.n + 'ª').join(', ')}.` : '');
+    $('vsub').textContent = `${result.reps.length} ripetizioni: ${result.summary}.` + (bad ? ` ${bad.n}º: ${bad.reason}` : cmd.length ? ` Occhio ${cmdWord(result)} in ${cmd.length === result.reps.length ? 'tutte' : cmd.map(r => r.n + 'ª').join(', ')}.` : '');
   } else {
-    $('vsub').textContent = result.verdict === 'good' ? (result.command ? `${name}: valida, ma occhio ai comandi.` : result.borderline ? `${name}: alzata valida, ma al limite.` : `${name}: alzata valida.`) : result.verdict === 'norep' ? firstFail.detail : result.warnings[0];
+    $('vsub').textContent = result.verdict === 'good' ? (result.command ? `${name}: valida, ma occhio ${cmdWord(result)}.` : result.borderline ? `${name}: alzata valida, ma al limite.` : `${name}: alzata valida.`) : result.verdict === 'norep' ? firstFail.detail : result.warnings[0];
   }
   // alzata riconosciuta: pillola (tocca per cambiarla) e, se c'è un dubbio, la domanda
   $('lift-name').textContent = name;
@@ -798,6 +824,7 @@ function showResult(result, frames, url, blob) {
   if (unsure) openLiftMenu(result.lift);
   $('vlimit').hidden = !(result.verdict === 'good' && result.borderline && !result.command);
   $('vcmd').hidden = !(result.verdict === 'good' && result.command);
+  $('vcmd').textContent = 'Valida · occhio ' + cmdWord(result);
   $('vclose').hidden = !(result.verdict === 'norep' && result.close);
   $('vbadge').hidden = !(result.verdict === 'good' && result.missing);
   requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('show')));
@@ -854,7 +881,7 @@ function selectRep(n, seek) {
   $('tips').classList.toggle('fix', verdict === 'norep');
   const cmdRep = rep ? rep.cmd : result.command;
   $('tips').classList.toggle('cmd', !!cmdRep && verdict === 'good');
-  $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : cmdRep ? 'Occhio ai comandi' : 'Da migliorare';
+  $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : cmdRep ? 'Occhio ' + cmdWord(result) : 'Da migliorare';
   $('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
   if (seek && rep) seekReplay(Math.max(0, rep.key.start - 0.3), false);
 }

@@ -24,7 +24,34 @@ export const SQUAT = {
   minVisibility: 0.3,
 };
 
+// Ginocchio nascosto (dal rack, dai dischi, dall'altra gamba): il modello lo "tira" verso la caviglia
+// e lo mette sullo stinco, così tibia e femore sembrano più corti e lo squat sembra alto (9448, 9450).
+// Di lato la tibia non cambia lunghezza e la direzione dello stinco (caviglia → parte visibile) è
+// giusta: il ginocchio vero sta su quella linea, a una tibia di distanza dalla caviglia.
+export function fixKnees(frames, width, height) {
+  const P = (l, k) => ({ x: l[k].x * width, y: l[k].y * height, v: l[k].visibility ?? 0 });
+  const q75 = v => { v = v.filter(Number.isFinite).sort((a, b) => a - b); return v.length >= 5 ? v[Math.floor(v.length * 0.75)] : NaN; };
+  const lms = frames.filter(f => f.lm).map(f => f.lm);
+  const spread = median(lms.map(l => Math.abs(l[23].x - l[24].x) * width));
+  const ha = median(lms.map(l => dist(P(l, 23), P(l, 27))));
+  if (!(ha > 0) || spread > 0.1 * 1.9 * ha) return frames;   // solo di lato: di tre quarti la tibia si accorcia davvero
+  const ref = [0, 1].map(s => q75(lms.map(l => { const k = P(l, 25 + s), a = P(l, 27 + s); return k.v >= 0.5 && a.v >= 0.5 ? dist(k, a) : NaN; })));
+  return frames.map(f => {
+    if (!f.lm) return f;
+    let lm = null;
+    [0, 1].forEach(s => {
+      const k = P(f.lm, 25 + s), a = P(f.lm, 27 + s), d = dist(k, a);
+      if (!(ref[s] > 0) || a.v < 0.5 || !(d > 0.3 * ref[s]) || d >= 0.85 * ref[s]) return;
+      lm = lm || f.lm.map(p => ({ ...p }));
+      const r = ref[s] / d;
+      lm[25 + s].x = (a.x + (k.x - a.x) * r) / width; lm[25 + s].y = (a.y + (k.y - a.y) * r) / height;
+    });
+    return lm ? { ...f, lm, kneeFixed: true } : f;
+  });
+}
+
 export function analyzeSquat(frames, width, height, cfg = SQUAT) {
+  frames = fixKnees(frames, width, height);
   const valid = frames.filter(f => f.lm);
   if (valid.length < 8) {
     return unclear('Non ti vedo nel video. Riprendi tutto il corpo, di lato, con il telefono fermo.');

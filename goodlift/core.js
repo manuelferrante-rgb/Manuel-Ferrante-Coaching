@@ -62,6 +62,10 @@ export function smooth(points, halfWin) {
 }
 
 // Converte i frame grezzi in serie di punti (in pixel) per il lato del corpo più visibile.
+// Un punto fuori dall'immagine il modello lo inventa (9282: polso fuori dal bordo che "scende"
+// mentre il bilanciere sale): non conta.
+const inFrame = p => !!p && p.x > -0.02 && p.x < 1.02 && p.y > -0.02 && p.y < 1.02;
+
 export function buildSeries(frames, width, height, minVis) {
   const sides = {
     left: { S: LM.L_SHOULDER, E: LM.L_ELBOW, W: LM.L_WRIST, H: LM.L_HIP, K: LM.L_KNEE, A: LM.L_ANKLE },
@@ -75,7 +79,7 @@ export function buildSeries(frames, width, height, minVis) {
   const visSum = side => frames.reduce((acc, f) => {
     if (!f.lm) return acc;
     const ids = Object.values(sides[side]);
-    return acc + ids.reduce((a, id) => a + (f.lm[id]?.visibility ?? 0), 0) / ids.length;
+    return acc + ids.reduce((a, id) => a + (inFrame(f.lm[id]) ? f.lm[id].visibility ?? 0 : 0), 0) / ids.length;
   }, 0);
   const side = visSum('left') >= visSum('right') ? 'left' : 'right';
   const ids = sides[side];
@@ -88,7 +92,7 @@ export function buildSeries(frames, width, height, minVis) {
   for (const [key, id] of Object.entries({ ...ids, ...extra[side] })) {
     const raw = frames.map(f => {
       const p = f.lm?.[id];
-      if (!p || (p.visibility ?? 1) < minVis) return null;
+      if (!p || (p.visibility ?? 1) < minVis || !inFrame(p)) return null;
       return { x: p.x * width, y: p.y * height };
     });
     series[key] = smooth(fillGaps(raw, t), halfWin);
@@ -327,6 +331,52 @@ export function pickPerson(frames, lift, width = 1, height = 1) {
     }
     if (!pick) break;
     for (const [k, c] of pick.items) if (k > be) best.items.set(k, c);
+  }
+  // Lo stesso all'indietro: la traccia scelta comincia tardi perché il modello, vedendo l'atleta
+  // "doppio", ha spezzato la traccia (7766: perse le prime 3 ripetizioni). Un'altra traccia che c'era
+  // prima, con spalle e anca nello stesso punto all'inizio di questa (entro 0,5 s), è sempre lui.
+  for (let guard = 0; guard < 20; guard++) {
+    const bs = Math.min(...best.items.keys()), st = best.items.get(bs);
+    let pick = null, pd = Infinity;
+    for (const tr of tracks) {
+      // deve finire lì, all'inizio della scelta: se continua a lungo insieme a lei è un'altra persona
+      if (tr === best || Math.min(...tr.items.keys()) >= bs - 2 || frames[Math.max(...tr.items.keys())].t - frames[bs].t > 0.5) continue;
+      const near = [...tr.items.keys()].filter(k => k >= bs - 6 && Math.abs(frames[k].t - frames[bs].t) <= 0.5);
+      if (!near.length) continue;
+      const P = (lm, a, b) => [(lm[a].x + lm[b].x) / 2 * width, (lm[a].y + lm[b].y) / 2 * height];
+      // il fotogramma più somigliante tra quelli vicini (in uno può aver preso la "copia" storta)
+      const d = Math.min(...near.map(k => {
+        const c = tr.items.get(k), o = best.items.get(k) || st;
+        const gap = (a, b) => Math.hypot(P(c.lm, a, b)[0] - P(o.lm, a, b)[0], P(c.lm, a, b)[1] - P(o.lm, a, b)[1]);
+        return Math.max(gap(11, 12), gap(23, 24));
+      }));
+      if (d < 0.15 * st.size && d < pd) { pick = tr; pd = d; }
+    }
+    if (!pick) break;
+    for (const [k, c] of pick.items) if (k < bs) best.items.set(k, c);
+  }
+  // Buchi brevi nella traccia scelta (≤ 0,5 s): il modello vedeva l'atleta, ma il pezzo è finito in
+  // un'altra traccia (9503: 6ª trazione persa in alto). Si riprende chi sta dove l'atleta era un
+  // attimo prima e dove sarà un attimo dopo.
+  const keys = [...best.items.keys()].sort((a, b) => a - b);
+  for (let n = 1; n < keys.length; n++) {
+    const a = keys[n - 1], z = keys[n];
+    if (z - a < 3 || frames[z].t - frames[a].t > 0.5) continue;   // almeno 2 fotogrammi persi di fila
+    const A = best.items.get(a), Z = best.items.get(z);
+    for (let i = a + 1; i < z; i++) {
+      const f = (frames[i].t - frames[a].t) / (frames[z].t - frames[a].t);
+      // spalle e anca ognuna al suo posto (non basta il centro: una posa capovolta ha lo stesso centro)
+      const P = (lm, j, k) => [(lm[j].x + lm[k].x) / 2 * width, (lm[j].y + lm[k].y) / 2 * height];
+      const at = (j, k) => { const p = P(A.lm, j, k), q = P(Z.lm, j, k); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, Math.hypot(q[0] - p[0], q[1] - p[1])]; };
+      const S = at(11, 12), Hh = at(23, 24), tol = 0.12 * Math.max(A.size, Z.size);
+      let pick = null, pd = Infinity;
+      for (const c of cands[i]) {
+        const s2 = P(c.lm, 11, 12), h2 = P(c.lm, 23, 24);
+        const d = Math.max(Math.hypot(s2[0] - S[0], s2[1] - S[1]) - 0.5 * S[2], Math.hypot(h2[0] - Hh[0], h2[1] - Hh[1]) - 0.5 * Hh[2]);
+        if (d < tol && d < pd) { pick = c; pd = d; }
+      }
+      if (pick) best.items.set(i, pick);
+    }
   }
   return frames.map((f, i) => ({ t: f.t, lm: best.items.get(i)?.lm ?? null }));
 }

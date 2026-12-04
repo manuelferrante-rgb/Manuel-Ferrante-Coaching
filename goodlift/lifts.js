@@ -23,7 +23,7 @@ export const BENCH = {
   stillRatio: 0.035,                   // fermo: movimento massimo, in frazione del braccio
   // Gomito all'altezza della spalla: regola accessoria. Sdraiati la misura è meno precisa, quindi
   // è no rep solo se il gomito resta chiaramente sopra la spalla; vicino alla soglia è "al limite".
-  elbowMinDeg: -3, elbowBorderlineDeg: 4, elbowFailDeg: -12,
+  elbowMinDeg: -3, elbowBorderlineDeg: 4, elbowFailDeg: -12, elbowOrangeDeg: -30,
   dropRatio: 0.04, dropMinSec: 0.08,   // discesa del bilanciere durante la spinta
   buttRiseRatio: 0.15,                 // il bacino non si alza più del 15% del busto (provvisoria)
   feetRiseRatio: 0.12,                 // i piedi non si alzano più del 12% del busto (provvisoria)
@@ -60,7 +60,10 @@ export const DIP = {
   lockElbowDeg: 155, lockRelDeg: 14,
   topRatio: 0.1, downRatio: 0.2,
   stillRatio: 0.04,
-  depthMinDeg: 0, depthBorderlineDeg: 4, // spalla sotto il gomito (provvisoria)
+  // tutta la spalla (deltoide posteriore) sotto il gomito: il punto della spalla è il centro
+  // dell'articolazione, più basso del bordo del deltoide → serve qualche grado oltre l'orizzontale
+  // (Manuel, 4 dic: 9433 con 3,7° no rep; 7642 3,2-3,7° no rep, 4,4-6° dubbie).
+  depthMinDeg: 4, depthBorderlineDeg: 3,
   dropRatio: 0.04, dropMinSec: 0.08,
 };
 
@@ -71,8 +74,11 @@ export const MUSCLEUP = {
   stillRatio: 0.045,
   kipRatio: 0.07, kipWindowSec: 0.7,
   aboveBarRatio: 0.12,                 // sopra la sbarra: spalle sopra il polso di almeno così
+  highAboveRatio: 0.45,                // …o molto sopra (gomito misurato male), anche senza braccia tese
   topElbowDeg: 150, topRelDeg: 15,
-  kneeTolDeg: 5, kneeNoiseMinDeg: 4,   // ginocchio: 5° di tolleranza + il rumore della misura
+  // ginocchio: tolleranza + il rumore della misura; poco oltre = valida in arancione (Manuel, 4 dic:
+  // 9501 1ª-2ª valide con ~25-33°, 9398 ~26-36° no rep o arancione, 3ª di 9501 ~87° no rep)
+  kneeTolDeg: 20, kneeNoiseMinDeg: 4, kneeOrangeDeg: 20,
   hipSnapDegPerSec: 520,               // anca: flessione fluida sì, scatto no (provvisoria)
 };
 
@@ -150,7 +156,8 @@ const bentArms = (b, hasData, minElbow = 125) => ({ fd, bottom, up, end }) => {
   }
   // corsa misurata anche un po' prima della ripetizione (da dove parte)
   for (let i = Math.max(0, fd - Math.round(0.6 / b.dt)); i < fd; i++) { const y = b.series.S[i]?.y; if (Number.isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
-  return seen >= Math.max(3, 0.7 * (end - fd + 1)) && (bent || (b.frontal && hi - lo >= 0.5 * b.arm));
+  // gomito visto male (di fronte, trazioni veloci zavorrate 7640): basta che le spalle salgano di mezzo braccio
+  return seen >= Math.max(3, 0.7 * (end - fd + 1)) && (bent || hi - lo >= 0.5 * b.arm);
 };
 // Fine serie: quando scendi dalla sbarra o dalle parallele, o lasci il bilanciere, e ti riposi
 // mentre il video continua, il corpo si abbassa e le braccia si piegano come in una ripetizione.
@@ -188,7 +195,16 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
   const b = prepare(frames, width, height, 'panca', ['S', 'E', 'W']);
   if (b.error) return b.error;
   const { t, dt, series: { S, E, W, H, A, T }, arm, torso, elbow } = b;
-  const bar = b.y(W);
+  let bar = b.y(W);
+  // il polso del lato scelto fuori dall'immagine o coperto (9282): il bilanciere è orizzontale, la
+  // sua altezza si legge dall'altro polso, se quello si vede bene
+  {
+    const ok = (lm, k) => lm && (lm[k]?.visibility ?? 0) >= 0.5 && lm[k].x > 0.01 && lm[k].x < 0.99 && lm[k].y > 0.01 && lm[k].y < 0.99;
+    const [mine, other] = b.side === 'right' ? [16, 15] : [15, 16];
+    const n = frames.filter(f => f.lm).length || 1;
+    const bad = k => frames.filter(f => f.lm && !ok(f.lm, k)).length / n;
+    if (bad(mine) > 0.5 && bad(other) < 0.35) bar = frames.map(f => ok(f.lm, other) ? f.lm[other].y * height : NaN);
+  }
   const hasData = t.map((_, i) => !!(S[i] && E[i] && W[i]));
   const top = pct(bar, 0.08);
   const lockElb = Math.min(cfg.lockElbowDeg, pct(elbow, 0.9) - cfg.lockRelDeg);
@@ -242,9 +258,14 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
     else if (depth >= cfg.elbowFailDeg) {
       checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'pass', detail: 'Al limite: il gomito arriva appena all\'altezza della spalla.', t: [t[depthIdx], t[depthIdx]], value: depth });
       warnings.push('Gomito al limite: porta il bilanciere bene al petto.');
-    } else checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'fail', close: depth >= cfg.elbowFailDeg - cfg.elbowBorderlineDeg, detail: 'Discesa corta: il gomito resta sopra la spalla.', t: [t[depthIdx], t[depthIdx]], value: depth });
+    } else if (depth >= cfg.elbowOrangeDeg) {
+      // Manuel (4 dic, 7836): regola accessoria che anche in gara si arbitra in modi diversi → arancione
+      checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'cmd', detail: 'Gomito un po\' sopra la spalla: in gara porta l\'omero almeno parallelo al terreno.', t: [t[depthIdx], t[depthIdx]], value: depth });
+    } else checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'fail', close: depth >= cfg.elbowOrangeDeg - cfg.elbowBorderlineDeg, detail: 'Discesa corta: il gomito resta sopra la spalla.', t: [t[depthIdx], t[depthIdx]], value: depth });
 
-    const drop = reversal(t, bar, pb, repEnd, cfg.dropRatio * arm, cfg.dropMinSec);
+    // ripresa da lontano (braccio di pochi pixel, 7644): il 4% del braccio è meno dell'errore del
+    // modello sul polso; la discesa deve superare anche l'1,2% dell'immagine
+    const drop = reversal(t, bar, pb, repEnd, Math.max(cfg.dropRatio * arm, 0.012 * height), cfg.dropMinSec);
     checks.push(drop >= 0
       ? { id: 'noDrop', label: 'Spinta senza discese del bilanciere', status: 'fail', detail: 'Il bilanciere è sceso durante la spinta.', t: [t[drop], t[drop]] }
       : { id: 'noDrop', label: 'Spinta senza discese del bilanciere', status: 'pass', detail: 'Spinta continua.' });
@@ -268,7 +289,9 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
       }
       return { rise, at };
     };
-    const butt = b.visibility.H >= 0.5 ? riseOf(hy) : null;
+    // ripresa dalla testa o dai piedi: il bacino è dietro il busto e il modello lo inventa (anca
+    // "vista" al 100% ma ginocchia e caviglie a zero, 9284). Senza le gambe non si giudica.
+    const butt = b.visibility.H >= 0.5 && b.visibility.K >= 0.3 ? riseOf(hy) : null;
     checks.push(!butt ? { id: 'butt', label: 'Sedere sempre sulla panca', status: 'unknown', detail: 'Non vedo bene il bacino.' }
       : butt.rise > cfg.buttRiseRatio * torso ? { id: 'butt', label: 'Sedere sempre sulla panca', status: 'fail', detail: 'Il sedere si è staccato dalla panca.', t: [t[butt.at], t[butt.at]] }
         : { id: 'butt', label: 'Sedere sempre sulla panca', status: 'pass', detail: 'Il sedere resta sulla panca.' });
@@ -638,7 +661,18 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
   const barY = median(wy.filter((_, i) => hang[i])) || median(wy); // la sbarra: dove stanno le mani da appeso
   const topElb = Math.min(cfg.topElbowDeg, pct(elbow, 0.9) - cfg.topRelDeg);
   // sopra la sbarra = spalle sopra le mani (che sono sulla sbarra) e braccia tese
-  const above = t.map((_, i) => sy[i] < wy[i] - cfg.aboveBarRatio * arm && elbow[i] >= topElb);
+  const aboveTight = t.map((_, i) => sy[i] < wy[i] - cfg.aboveBarRatio * arm && elbow[i] >= topElb);
+  // In cima, col busto in avanti e le mani che ruotano sulla sbarra, il modello sbaglia spesso il
+  // gomito (9501: braccia quasi tese, misurate a 80-100°). Spalle ben sopra le mani per almeno due
+  // fotogrammi = sopra la sbarra lo stesso.
+  const high = t.map((_, i) => sy[i] < wy[i] - cfg.highAboveRatio * arm);
+  const lockedTop = t.map((_, i) => aboveTight[i] || (high[i] && (high[i - 1] || high[i + 1])));
+  // Spalle sopra la sbarra ma braccia non distese (Manuel, 4 dic, 7638: in allenamento non le stende
+  // per non stressare il gomito): valida in arancione, "in gara stendile".
+  // (rispetto alla sbarra vera, non al polso: nell'oscillazione il modello a volte mette i polsi giù)
+  const ov = i => sy[i] < barY - cfg.aboveBarRatio * arm && sy[i] < wy[i] - cfg.aboveBarRatio * arm;
+  const over = t.map((_, i) => ov(i) && (ov(i - 1) || ov(i + 1)));
+  const above = t.map((_, i) => lockedTop[i] || over[i]);
   // Durante la transizione le braccia possono distendersi un attimo: non è una nuova ripetizione.
   // Una tirata che non arriva sopra la sbarra si unisce a quella che segue subito dopo.
   for (let k = 0; k < pulls.length - 1;) {
@@ -650,9 +684,12 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
   const judged = pulls.map(({ desc: hangStart, fd: pullStart, up, end }, k) => {
     const checks = [], warnings = [];
     const topIdx = firstFrom(above, pullStart, i => above[i] && i <= end);
+    const lockIdx = firstFrom(lockedTop, pullStart, i => lockedTop[i] && i <= end);
     checks.push(kipCheck(b, cfg, hang, pullStart, sy));
 
-    const stop = topIdx >= 0 ? topIdx : end;
+    // ginocchio e anca si guardano fino alla chiusura sopra (braccia tese), o fino in cima
+    let stop = lockIdx >= 0 ? lockIdx : end;
+    if (lockIdx < 0 && topIdx >= 0) { stop = topIdx; while (stop < end && above[stop + 1]) stop++; }
     if (!(b.visibility.K >= 0.4 && b.visibility.A >= 0.3)) checks.push({ id: 'knee', label: 'Ginocchia tese', status: 'unknown', detail: 'Non vedo bene le gambe.' });
     else {
       const refFrom = hangStart >= 0 ? Math.max(0, hangStart - Math.round(0.6 / b.dt)) : Math.max(0, pullStart - Math.round(0.4 / b.dt));
@@ -661,10 +698,18 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
       const sd = refK.length > 2 ? Math.sqrt(refK.reduce((a, v) => a + (v - base) ** 2, 0) / refK.length) : 0;
       const noise = Math.max(cfg.kneeNoiseMinDeg, 2 * sd);
       let minK = Infinity, at = -1;
-      for (let i = pullStart; i <= stop; i++) if (knee[i] < minK) { minK = knee[i]; at = i; }
+      // solo dove ginocchio e caviglia si vedono bene: nella transizione veloce il modello li inventa
+      // (9501: "ginocchio a 5°" con visibilità 0,3)
+      const [kId, aId] = b.side === 'right' ? [26, 28] : [25, 27];
+      const seen = i => Math.min(frames[i]?.lm?.[kId]?.visibility ?? 0, frames[i]?.lm?.[aId]?.visibility ?? 0) >= 0.5;
+      // e piegato in almeno due fotogrammi (uno solo storto è il modello che sbaglia): il secondo più basso
+      const low = []; for (let i = pullStart; i <= stop; i++) if (seen(i) && Number.isFinite(knee[i])) low.push([knee[i], i]);
+      low.sort((a, b) => a[0] - b[0]);
+      if (low.length) [minK, at] = low[Math.min(1, low.length - 1)];
       const bend = base - minK;
       checks.push(!Number.isFinite(bend) ? { id: 'knee', label: 'Ginocchia tese', status: 'unknown', detail: 'Non vedo bene le gambe.' }
-        : bend > cfg.kneeTolDeg + noise ? { id: 'knee', label: 'Ginocchia tese', status: 'fail', detail: `Ginocchio piegato di circa ${fmt(bend, 0)}° durante l'alzata.`, t: [t[at], t[at]], value: bend }
+        : bend > cfg.kneeTolDeg + noise + cfg.kneeOrangeDeg ? { id: 'knee', label: 'Ginocchia tese', status: 'fail', detail: `Ginocchio piegato di circa ${fmt(bend, 0)}° durante l'alzata.`, t: [t[at], t[at]], value: bend }
+        : bend > cfg.kneeTolDeg + noise ? { id: 'knee', label: 'Ginocchia tese', status: 'cmd', detail: `Ginocchio un po' piegato (circa ${fmt(bend, 0)}°): un giudice severo può non darla.`, t: [t[at], t[at]], value: bend }
           : { id: 'knee', label: 'Ginocchia tese', status: 'pass', detail: 'Ginocchia tese per tutta l\'alzata.' });
     }
     const hs = peakRate(t, hip, Math.max(0, pullStart - Math.round(0.3 / b.dt)), stop);
@@ -678,7 +723,9 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
       const short = t[t.length - 1] - t[pullStart] < 1.2;
       checks.push({ id: 'top', label: 'Sopra la sbarra a braccia tese', status: short ? 'unknown' : 'fail', detail: short ? 'Il video finisce prima della chiusura.' : 'Non sei arrivato sopra la sbarra a braccia tese.' });
     } else {
-      checks.push({ id: 'top', label: 'Sopra la sbarra a braccia tese', status: 'pass', detail: 'Chiusura sopra la sbarra a braccia tese.', t: [t[topIdx], t[topIdx]] });
+      checks.push(lockIdx >= 0
+        ? { id: 'top', label: 'Sopra la sbarra a braccia tese', status: 'pass', detail: 'Chiusura sopra la sbarra a braccia tese.', t: [t[lockIdx], t[lockIdx]] }
+        : { id: 'top', label: 'Sopra la sbarra a braccia tese', status: 'cmd', detail: 'Sopra la sbarra, ma le braccia non si distendono: in gara stendile.', t: [t[topIdx], t[topIdx]] });
     }
     // arrivato sopra a braccia tese ma il video finisce prima che torni giù: valida, con una nota
     if (topIdx >= 0 && up < 0) warnings.push('Il video finisce prima che torni giù dalla sbarra: non l\'ho potuto vedere, ma l\'alzata è già completa.');

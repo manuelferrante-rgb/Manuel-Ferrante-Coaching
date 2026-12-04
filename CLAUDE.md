@@ -253,3 +253,26 @@ coperti dai dischi, femore ben visibile, chiaramente sotto il parallelo) siano g
   ingresso 256x192, normalizzazione mean 123.675/116.28/103.53, std 58.395/57.12/57.375, RGB, box
   allargato 1.25; uscite simcc_x/simcc_y, argmax/2). YOLOX: 416x416, pad 114, BGR senza normalizzare.
 
+## Verifica con la tabella (4 dic 2026, artefatto "Verifica GoodLift", note di Manuel nel db `note/<video>`)
+Correzioni fatte dalle note di Manuel:
+- Squat: ginocchio nascosto (rack/dischi) → il modello lo mette sullo stinco; di lato la tibia non si
+  accorcia: il ginocchio si rimette sulla linea caviglia→ginocchio a una tibia di distanza (`fixKnees`
+  in engine.js, solo di lato). 9450 ora come Manuel (1ª no rep, poi valide). 9448 ancora no rep: il
+  disco copre la parte alta del gluteo e il modello mette l'anca sul bordo del disco (~25 px alta).
+- Dip: tutta la spalla (deltoide posteriore) sotto il gomito → servono 4° oltre l'orizzontale.
+- pickPerson: buchi brevi (≥2 fotogrammi, ≤0,5 s) riempiti con chi sta dove era l'atleta (spalle e anca
+  separate); traccia allungata anche all'indietro se un'altra finisce proprio dove comincia (7766,
+  8785, 9503, 6139: ripetizioni non più perse).
+- Trazioni/dip: ripetizione vera anche senza gomito visto piegato, se le spalle salgono di mezzo braccio (7640).
+- Muscle up: "sopra la sbarra" anche con spalle ben sopra le mani (gomito misurato male in cima); sopra
+  la sbarra senza braccia distese = VALIDA ARANCIONE ("in gara stendile", 7638); ginocchio: solo
+  fotogrammi visti bene e almeno 2 piegati; ≤ ~24° valida, fino a ~44° arancione, oltre no rep.
+  Limite: la 3ª del 9398 (ricade senza spingere) esce arancione, non no rep.
+- Panca: punti fuori dall'immagine non contano (buildSeries); altezza bilanciere dall'altro polso se
+  quello scelto è fuori/coperto (9282); discesa minima anche 1,2% dell'immagine (ripresa da lontano);
+  sedere non giudicato se le gambe non si vedono (ripresa dalla testa, 9284); gomito un po' sopra la
+  spalla (fino a -30°) = arancione (Manuel: regola arbitrata male anche in gara).
+- Arancione: badge "occhio ai comandi" (fermo panca, giù stacco) o "occhio alla tecnica" (il resto).
+- Stacco: se il disco non si trova come cerchio si segue a stampo (trackPatch) per scartare le finte ripetizioni.
+- Regola nuova trazioni (Manuel): il mento deve superare la sbarra anche in orizzontale (non ancora fatto).
+- Varianti (Larsen press col piede alzato, panca con board, trazioni alla fronte): ok valide/arancioni.
