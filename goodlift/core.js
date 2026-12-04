@@ -379,7 +379,8 @@ const TIPS = {
     panca: 'Porta il bilanciere fino al petto, con il gomito almeno all\'altezza della spalla.',
     dip: 'Scendi di più: la spalla deve andare chiaramente sotto il gomito.',
   },
-  chestHold: 'Al petto fermati quasi un secondo (0,8 s), senza rimbalzare, poi spingi.',
+  chestHold: 'Comando «press»: al petto fermati finché il giudice non lo dà (quasi un secondo), senza rimbalzare.',
+  downCmd: 'Comando «giù»: in chiusura resta fermo finché il giudice non lo dà, poi riporta il bilanciere a terra.',
   butt: 'Tieni il sedere incollato alla panca: spingi con le gambe senza alzare il bacino.',
   feet: 'Tieni i piedi piantati a terra per tutta l\'alzata.',
   lockout: {
@@ -416,12 +417,15 @@ export function assemble(lift, b, reps, globalWarnings, overlay) {
     const cut = !r.unclear && r.checks.some(c => c.status === 'unknown' && /^Il video finisce prima/.test(c.detail) && !(lift === 'trazioni' && c.id === 'lockout'));
     if (cut && !r.checks.some(c => c.status === 'fail' && !['chestHold', 'noDrop'].includes(c.id))) r.unclear = endMessage(lift);
     r.verdict = r.unclear ? 'unclear' : r.checks.some(c => c.status === 'fail') ? 'norep' : 'good';
+    // comandi del giudice (fermo al petto prima del "press", chiusura prima del "giù"): da soli
+    // non rendono la ripetizione no rep qui, ma in gara sì → valida in arancione, "occhio ai comandi"
+    r.cmd = r.verdict === 'good' && r.checks.some(c => c.status === 'cmd');
     r.missing = r.unclear ? 0 : r.checks.filter(c => c.status === 'unknown').length;
     r.reason = r.verdict === 'norep' ? r.checks.find(c => c.status === 'fail').detail : r.verdict === 'unclear' ? r.unclear : '';
   }
   const judged = reps.filter(r => r.verdict !== 'unclear');
   if (!judged.length) return unclear(reps[0].unclear, lift);
-  const main = reps.length > 1 ? (reps.find(r => r.verdict === 'norep') || judged[0]) : reps[0];
+  const main = reps.length > 1 ? (reps.find(r => r.verdict === 'norep') || reps.find(r => r.cmd) || judged[0]) : reps[0];
   const verdict = judged.some(r => r.verdict === 'norep') ? 'norep' : 'good';
   const warnings = [...globalWarnings, ...new Set(reps.flatMap(r => r.warnings || []))];
   const missing = judged.reduce((a, r) => a + r.missing, 0);
@@ -435,13 +439,14 @@ export function assemble(lift, b, reps, globalWarnings, overlay) {
   // al limite: valida, ma da migliorare
   for (const r of reps) {
     for (const c of r.checks) if (c.status === 'pass' && /^Al limite/.test(c.detail)) c.borderline = true;
-    const tc = r.verdict === 'norep' ? r.checks.filter(c => c.status === 'fail') : r.checks.filter(c => c.borderline);
+    const tc = r.verdict === 'norep' ? r.checks.filter(c => c.status === 'fail') : r.checks.filter(c => c.borderline || c.status === 'cmd');
     r.tips = [...new Set(tc.map(c => tipFor(lift, c)).filter(Boolean))];
   }
   const tips = main.tips;
   return {
     lift, verdict, missing, checks: main.checks, warnings, side: b.side, key: main.key,
     borderline: verdict === 'good' && main.checks.some(c => c.borderline), tips,
+    command: verdict === 'good' && judged.some(r => r.cmd),
     // no rep per poco: tutto quello che è sbagliato lo è di pochissimo
     close: verdict === 'norep' && main.checks.filter(c => c.status === 'fail').every(c => c.close),
     reps: reps.length > 1 ? reps : null, mainRep: main.n,

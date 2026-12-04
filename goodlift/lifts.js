@@ -227,7 +227,8 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
     const pause = t[pb] - t[pa] + dt;
     checks.push(pause >= cfg.holdSec - cfg.holdToleranceSec
       ? { id: 'chestHold', label: `Fermo al petto (${fmt(cfg.holdSec)} s)`, status: 'pass', detail: `Fermo di ${fmt(pause)} s al petto prima della spinta.`, t: [t[pa], t[pb] + dt] }
-      : { id: 'chestHold', label: `Fermo al petto (${fmt(cfg.holdSec)} s)`, status: 'fail', close: pause >= cfg.holdSec - cfg.holdToleranceSec - 0.25, detail: pause < 0.25 ? 'Nessun fermo al petto: il bilanciere rimbalza.' : `Fermo al petto di solo ${fmt(pause)} s: serve ${fmt(cfg.holdSec)} s prima della spinta.`, t: [t[pa], t[pb] + dt] });
+      // il fermo è un comando del giudice («press»): valida, ma in arancione (occhio ai comandi)
+      : { id: 'chestHold', label: `Fermo al petto (${fmt(cfg.holdSec)} s)`, status: 'cmd', detail: pause < 0.25 ? 'Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press».' : `Fermo al petto di solo ${fmt(pause)} s: in gara aspetta il comando «press» (circa ${fmt(cfg.holdSec)} s).`, t: [t[pa], t[pb] + dt] });
 
     pauses.push({ a: t[pa], b: t[pb] + dt, dur: pause });
     const key = { start: descStart >= 0 ? t[descStart] : t[firstDown], focus: (t[pa] + t[pb]) / 2, end: upIdx >= 0 ? t[upIdx] : null };
@@ -287,7 +288,7 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
       label: i => {
         const p = pauses.find(q => t[i] >= q.a - 0.45 && t[i] <= q.b + 0.45);
         if (!p) return null;
-        return p.dur >= cfg.holdSec - cfg.holdToleranceSec ? [`FERMO AL PETTO ${fmt(p.dur)} s`, false] : p.dur < 0.25 ? ['NESSUN FERMO AL PETTO', true] : [`FERMO AL PETTO SOLO ${fmt(p.dur)} s`, true];
+        return p.dur >= cfg.holdSec - cfg.holdToleranceSec ? [`FERMO AL PETTO ${fmt(p.dur)} s`, false] : p.dur < 0.25 ? ['NESSUN FERMO AL PETTO', 'cmd'] : [`FERMO AL PETTO SOLO ${fmt(p.dur)} s`, 'cmd'];
       },
     },
     dropText: 'IL BILANCIERE SCENDE',
@@ -387,6 +388,18 @@ export function analyzeDeadlift(frames, width, height, cfg = DEADLIFT) {
       ? { id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'fail', detail: 'In chiusura la spalla resta davanti al bilanciere.', t: [t[lockIdx], t[lockIdx]] }
       : { id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'pass', detail: 'In chiusura la spalla è dietro il bilanciere.', t: [t[lockIdx], t[lockIdx]] });
 
+    // comando «giù»: in chiusura si resta fermi finché il giudice non lo dà. Se il bilanciere riparte
+    // verso terra quasi subito: valida, ma in arancione (occhio ai comandi)
+    if (lockIdx >= 0) {
+      const lockY = Math.min(...bar.slice(lockIdx, lockIdx + 3).filter(Number.isFinite));
+      const goes = firstFrom(bar, lockIdx, i => bar[i] > lockY + 0.06 * body);
+      if (goes >= 0) {
+        const hold = t[goes] - t[lockIdx];
+        checks.push(hold >= 0.4
+          ? { id: 'downCmd', label: 'Fermo in chiusura (comando «giù»)', status: 'pass', detail: `Fermo di ${fmt(hold)} s in chiusura.`, t: [t[lockIdx], t[goes]] }
+          : { id: 'downCmd', label: 'Fermo in chiusura (comando «giù»)', status: 'cmd', detail: `Riabbassi subito (${fmt(hold)} s): in gara resta fermo finché il giudice non dà il comando «giù».`, t: [t[lockIdx], t[goes]] });
+      }
+    }
     // chiusa ma il video finisce prima che il bilanciere torni a terra: valida, con una nota
     if (lockIdx >= 0 && firstFrom(onFloor, lockIdx, i => onFloor[i]) < 0) warnings.push('Il video finisce prima che riporti il bilanciere a terra: non l\'ho potuto vedere, ma l\'alzata è già completa.');
     return { checks, warnings, key: { start: t[liftStart], focus: lockIdx >= 0 ? t[lockIdx] : t[liftStart], end: lockIdx >= 0 ? t[lockIdx] : null } };

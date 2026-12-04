@@ -93,7 +93,20 @@ Regole decise con Manuel (non cambiarle senza chiedere):
   sganciare il disco → prima contava una 4ª no rep). Squat, panca, dip: l'ultima "ripetizione" che
   scende e non prova più a risalire (meno del 30%) mentre il video continua almeno 1 s non conta.
   Provate e scartate (sbagliavano su video veri): anca/caviglie che devono seguire le spalle.
-- **L'alzata non si sceglie più (14 nov, richiesta di Manuel):** GoodLift la riconosce dal video
+- **4 dic: l'alzata si sceglie di nuovo (Manuel):** prima schermata con griglia 2 colonne × 3
+  (Squat/Trazioni, Panca/Dip, Stacco/Muscle up), quella scelta evidenziata in oro, ricordata
+  (localStorage). Niente menu a discesa né caricamenti. Senza scelta: "Prima tocca l'alzata qui
+  sopra". Con l'alzata scelta il riconoscimento automatico non si usa (resta nel codice, `?lift=`
+  per le prove); la pillola nel risultato cambia alzata e la ricorda. Niente più domande ("È uno…?").
+- **Comandi in arancione (4 dic):** fermo al petto corto in panca (comando «press») e chiusura
+  riabbassata subito nello stacco (< 0,4 s, comando «giù») → VALIDA con badge arancione "Valida ·
+  occhio ai comandi", chip arancione, riquadro "Occhio ai comandi". Stato del controllo: `cmd`.
+- Secondo occhio: solo se serve (meno lo si chiama più è veloce). Parte anche se il primo modello
+  vede la persona capovolta (spalle sotto l'anca in ≥30% dei fotogrammi, non in panca: trazioni
+  zavorrate IMG_9503).
+- Dip: valida se la spalla (deltoide posteriore) scende sotto il gomito. Se non si vede: Manuel non
+  vuole verdetti "a caso".
+- (storico) **L'alzata non si sceglie più (14 nov, richiesta di Manuel):** GoodLift la riconosce dal video
   (`detectLift` in core.js, `recognize` in engine.js). Per ogni alzata si sceglie la persona con
   pickPerson e si guarda la postura: appeso (mani sopra le spalle) → trazioni, o muscle up se poi
   le spalle passano sopra le mani a braccia tese; sdraiato (o "seduto" per tutto il video, panca

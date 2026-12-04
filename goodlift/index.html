@@ -147,6 +147,17 @@
   .pill.on{border-color:var(--accent);color:var(--accent)}
   .pill.toggle::before{content:'';width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
   .pill.toggle.on::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),.7)}
+  .lift-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .lift-grid button{padding:13px 10px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--white);font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;transition:border-color .12s,background .12s,color .12s}
+  .lift-grid button[aria-pressed="true"]{border-color:var(--accent);background:rgba(var(--accent-rgb),.14);color:var(--accent);font-weight:600}
+  .lift-grid.shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .badge.cmd{color:#f08c2e;border-color:rgba(240,140,46,.55);background:rgba(240,140,46,.1);font-size:12px;font-weight:600}
+  .check.cmd{border-color:rgba(240,140,46,.5)}
+  .check.cmd .ci{background:rgba(240,140,46,.16);color:#f08c2e}
+  .rep.good.cmd{color:#f08c2e}
+  .advice.cmd{background:rgba(240,140,46,.08);border-color:rgba(240,140,46,.5)}
+  .advice.cmd b{color:#f08c2e}
   .badge.limit{color:#f0b429;border-color:rgba(240,180,41,.55);background:rgba(240,180,41,.1);font-size:12px;font-weight:600}
   .badge.close{color:var(--red);border-color:rgba(var(--red-rgb),.55);background:rgba(var(--red-rgb),.1);font-size:12px;font-weight:600}
   .advice{margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.4)}
@@ -206,7 +217,16 @@
       <p class="tagline-sub">Registrati o carica un video: ti dico se è <b style="color:var(--accent)">GOOD LIFT</b> o <b style="color:var(--red)">NO REP</b>, e perché.</p>
     </div>
 
-    <p class="label">Il tuo video · squat, panca, stacco, trazioni, dip, muscle up</p>
+    <p class="label">1 · Scegli l'alzata</p>
+    <div class="lift-grid" id="lift-grid" role="group" aria-label="Alzata">
+      <button data-pick="squat" aria-pressed="false">Squat</button>
+      <button data-pick="trazioni" aria-pressed="false">Trazioni</button>
+      <button data-pick="panca" aria-pressed="false">Panca</button>
+      <button data-pick="dip" aria-pressed="false">Dip</button>
+      <button data-pick="stacco" aria-pressed="false">Stacco</button>
+      <button data-pick="muscleup" aria-pressed="false">Muscle up</button>
+    </div>
+    <p class="label">2 · Registrati o carica il video</p>
     <div class="actions">
       <button class="big-btn primary" id="btn-live" data-preload>
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg></span>
@@ -273,7 +293,7 @@
         <svg class="q" viewBox="18 6 68 95"><use href="#mark"/></svg>
         <svg viewBox="0 0 100 100"><path class="ok" d="M22 53 L42 72 L80 30"/><path class="ko" d="M28 28 L72 72 M72 28 L28 72"/></svg>
       </div>
-      <div><p class="vtext" id="vtext"></p><p class="vsub" id="vsub"></p><p class="badge limit" id="vlimit" hidden>Valida ma al limite</p><p class="badge close" id="vclose" hidden>No rep per poco</p><p class="badge" id="vbadge" hidden>Alcuni dettagli non visibili</p>
+      <div><p class="vtext" id="vtext"></p><p class="vsub" id="vsub"></p><p class="badge limit" id="vlimit" hidden>Valida ma al limite</p><p class="badge cmd" id="vcmd" hidden>Valida · occhio ai comandi</p><p class="badge close" id="vclose" hidden>No rep per poco</p><p class="badge" id="vbadge" hidden>Alcuni dettagli non visibili</p>
         <button class="lift-pill" id="lift-pill" aria-expanded="false"><span id="lift-name"></span><span aria-hidden="true">▾</span></button>
         <div class="lift-menu" id="lift-menu" hidden></div></div>
     </div>

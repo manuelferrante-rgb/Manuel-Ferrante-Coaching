@@ -8,7 +8,7 @@ import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 
 const $ = id => document.getElementById(id);
-const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0';
+const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
 const MAX_SECONDS = 75; // serie lunghe (es. 5 squat pesanti con pause) arrivano a ~65 s
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32]];
 
@@ -44,7 +44,10 @@ const guessLift = (frames, w, h) => { try { return detectLift(frames, w, h).lift
 
 // ── modelli MediaPipe (caricati solo quando servono) ──
 const QS = new URLSearchParams(location.search);
-const FORCED = LIFTS[QS.get('lift')] ? QS.get('lift') : null; // per le prove: alzata imposta
+const QS_LIFT = LIFTS[QS.get('lift')] ? QS.get('lift') : null; // per le prove: ?lift=squat
+// L'alzata la sceglie la persona (griglia nella prima schermata, ricordata per la volta dopo).
+// FORCED = l'alzata dell'analisi in corso: con l'alzata scelta il riconoscimento non serve.
+let FORCED = QS_LIFT;
 const MODEL_OVERRIDE = QS.get('model');        // es. ?model=lite per i test
 const DELEGATE_OVERRIDE = QS.get('delegate');  // es. ?delegate=CPU
 // Il modello si salva nel telefono la prima volta: dalle volte dopo parte subito, anche offline.
@@ -306,7 +309,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
       const weakScore = FORCED ? Infinity : state.recognized?.rank?.[0]?.[1] ?? Infinity;
       const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear')
         : weakScore < 0.5 ? 'weak'
-        : !FORCED && state.recognized?.scores?.flipped >= 0.3 ? 'flipped'
+        // il modello ha capovolto la persona (spalle sotto l'anca: es. trazioni zavorrate con il disco
+        // tra le gambe): i suoi punti non valgono
+        : state.lift !== 'panca' && flippedShare(clean) >= 0.3 ? 'flipped'
         : seen < 0.75 || repLost ? 'gaps'
         : state.lift === 'squat' ? await depthDisagrees(video, result, clean, vw, vh, gone) : null;
       state.second = { why };
@@ -369,6 +374,7 @@ function finish(result, clean) {
 async function rejudge(lift) {
   const L = state.last; if (!L) return;
   state.ask = null; state.chosen = true; // scelta dalla persona: niente più domande
+  FORCED = QS_LIFT || lift; setPick(lift); // la prossima volta parte già da questa
   const lost = r => r.verdict === 'unclear' && r.warnings[0] !== endMessage(lift);
   let out = judge(L.prep, lift, L.vw, L.vh);
   if (lost(out.result) && L.prep2) { const o2 = judge(L.prep2, lift, L.vw, L.vh); if (!lost(o2.result)) { out = o2; L.raw = L.raw2 || L.raw; } }
@@ -394,6 +400,14 @@ async function rejudge(lift) {
     } catch (e) { alive = false; console.warn(e); }
   }
   finish(out.result, out.clean);
+}
+
+function flippedShare(clean) {
+  const fs = clean.filter(f => f.lm && f.lm[11].visibility > 0.5 && f.lm[23].visibility > 0.5);
+  if (!fs.length) return 0;
+  const bad = fs.filter(f => { const l = f.lm, sy = (l[11].y + l[12].y) / 2, hy = (l[23].y + l[24].y) / 2, sx = (l[11].x + l[12].x) / 2, hx = (l[23].x + l[24].x) / 2;
+    return sy - hy > 0.6 * Math.abs(sx - hx) && sy > hy + 0.03; }).length; // spalle sotto l'anca, busto non orizzontale
+  return bad / fs.length;
 }
 
 // Riconosce l'alzata (e il dubbio da proporre, es. "Era un muscle up?").
@@ -751,7 +765,7 @@ function seekTo(video, t) {
 
 // ── risultato + replay ──────────────────────────
 const TEXT = { good: 'GOOD LIFT', norep: 'NO REP', unclear: 'NON RIESCO A GIUDICARE' };
-const ICON = { pass: '✓', fail: '✕', unknown: '–' };
+const ICON = { pass: '✓', fail: '✕', unknown: '–', cmd: '!' };
 const ARTICLE = { squat: 'uno squat', panca: 'una panca', stacco: 'uno stacco', trazioni: 'una trazione', dip: 'un dip', muscleup: 'un muscle up' };
 function showResult(result, frames, url, blob) {
   state.result = { result, frames };
@@ -763,9 +777,10 @@ function showResult(result, frames, url, blob) {
   const name = LIFTS[result.lift].name;
   if (result.reps) {
     const bad = result.reps.find(r => r.verdict === 'norep');
-    $('vsub').textContent = `${result.reps.length} ripetizioni: ${result.summary}.` + (bad ? ` ${bad.n}º: ${bad.reason}` : '');
+    const cmd = !bad && result.reps.filter(r => r.cmd);
+    $('vsub').textContent = `${result.reps.length} ripetizioni: ${result.summary}.` + (bad ? ` ${bad.n}º: ${bad.reason}` : cmd.length ? ` Occhio ai comandi in ${cmd.length === result.reps.length ? 'tutte' : cmd.map(r => r.n + 'ª').join(', ')}.` : '');
   } else {
-    $('vsub').textContent = result.verdict === 'good' ? (result.borderline ? `${name}: alzata valida, ma al limite.` : `${name}: alzata valida.`) : result.verdict === 'norep' ? firstFail.detail : result.warnings[0];
+    $('vsub').textContent = result.verdict === 'good' ? (result.command ? `${name}: valida, ma occhio ai comandi.` : result.borderline ? `${name}: alzata valida, ma al limite.` : `${name}: alzata valida.`) : result.verdict === 'norep' ? firstFail.detail : result.warnings[0];
   }
   // alzata riconosciuta: pillola (tocca per cambiarla) e, se c'è un dubbio, la domanda
   $('lift-name').textContent = name;
@@ -774,14 +789,15 @@ function showResult(result, frames, url, blob) {
   // non riesco a giudicare (e non perché il video è tagliato): forse l'alzata non è quella giusta
   const lost = result.verdict === 'unclear' && result.warnings[0] !== endMessage(result.lift);
   // alzata riconosciuta con poche prove: si chiede conferma (sempre con un tocco solo)
-  const unsure = !FORCED && !state.chosen && (lost || state.sure === false);
-  $('lift-ask').hidden = !ask && !unsure;
+  const unsure = false; // l'alzata la sceglie la persona: niente domande
+  $('lift-ask').hidden = true; void ask;
   $('lift-ask').innerHTML = lost && !state.chosen && !FORCED ? `Che alzata è? <b>Toccala qui sopra</b> e la rigiudico subito.`
     : ask ? `Era un ${LIFTS[ask].name.toLowerCase()}? <b>Giudicalo come ${LIFTS[ask].name.toLowerCase()}</b>`
     : unsure ? `È ${ARTICLE[result.lift] || name.toLowerCase()}? Se no, <b>tocca l'alzata giusta qui sopra</b>.` : '';
   $('lift-ask').dataset.lift = lost ? '' : ask || '';
   if (unsure) openLiftMenu(result.lift);
-  $('vlimit').hidden = !(result.verdict === 'good' && result.borderline);
+  $('vlimit').hidden = !(result.verdict === 'good' && result.borderline && !result.command);
+  $('vcmd').hidden = !(result.verdict === 'good' && result.command);
   $('vclose').hidden = !(result.verdict === 'norep' && result.close);
   $('vbadge').hidden = !(result.verdict === 'good' && result.missing);
   requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('show')));
@@ -791,7 +807,7 @@ function showResult(result, frames, url, blob) {
   reps.hidden = !result.reps;
   if (result.reps) {
     reps.innerHTML = `<p class="sum">${result.reps.length} ripetizioni · ${result.summary}</p>` + result.reps.map(r =>
-      `<button class="rep ${r.verdict}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}">${r.n}º</button>`).join('');
+      `<button class="rep ${r.verdict}${r.cmd ? ' cmd' : ''}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}">${r.n}º</button>`).join('');
     reps.querySelectorAll('.rep').forEach(btn => btn.addEventListener('click', () => selectRep(+btn.dataset.n, true)));
   }
   const warns = result.verdict === 'unclear' ? result.warnings.slice(1) : result.warnings;
@@ -836,7 +852,9 @@ function selectRep(n, seek) {
   const tips = (rep ? rep.tips : result.tips) || [];
   $('tips').hidden = !tips.length || verdict === 'unclear';
   $('tips').classList.toggle('fix', verdict === 'norep');
-  $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : 'Da migliorare';
+  const cmdRep = rep ? rep.cmd : result.command;
+  $('tips').classList.toggle('cmd', !!cmdRep && verdict === 'good');
+  $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : cmdRep ? 'Occhio ai comandi' : 'Da migliorare';
   $('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
   if (seek && rep) seekReplay(Math.max(0, rep.key.start - 0.3), false);
 }
@@ -971,7 +989,7 @@ function drawReplay(canvas, video, result, frames) {
   const near = (R.focusTs || []).some(f => f != null && Math.abs(now - f) < 0.45);
   const A = Pk(series[F.a]?.[i], i), B = Pk(series[F.b]?.[i], i);
   const lab = near && F.label ? F.label(i) : null;
-  const col = lab?.[1] ? RED : GOLD;
+  const col = lab?.[1] === 'cmd' ? ORANGE : lab?.[1] ? RED : GOLD;
   if (near) {
     if (F.ref) { let y = F.ref(i); if (y != null) { y = (y + off(i).y) * sy; line({ x: 0, y }, { x: w, y }, 'rgba(245,245,240,.75)', 1.5, true); } }
     if (F.hline) { const y = (F.hline() + off(i).y) * sy; line({ x: 0, y }, { x: w, y }, 'rgba(245,245,240,.75)', 1.5, true); }
@@ -1081,12 +1099,31 @@ function stopLive() {
 }
 
 // ── avvio ───────────────────────────────────────
+// scelta dell'alzata: un tocco, resta evidenziata e ricordata per la volta dopo
+const STORE_KEY = 'goodlift-lift';
+try { state.pick = LIFTS[localStorage.getItem(STORE_KEY)] ? localStorage.getItem(STORE_KEY) : null; } catch { state.pick = null; }
+function setPick(id) {
+  state.pick = id;
+  try { localStorage.setItem(STORE_KEY, id); } catch { /* niente memoria: va bene lo stesso */ }
+  document.querySelectorAll('#lift-grid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === id));
+  $('home-error').textContent = '';
+}
+document.querySelectorAll('#lift-grid button').forEach(b => b.addEventListener('click', () => setPick(b.dataset.pick)));
+if (state.pick) setPick(state.pick);
+const needPick = () => {
+  FORCED = QS_LIFT || state.pick;
+  if (FORCED) return false;
+  $('home-error').textContent = 'Prima tocca l\'alzata qui sopra.';
+  const g = $('lift-grid'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+  return true;
+};
 $('btn-live').addEventListener('click', () => {
   $('home-error').textContent = '';
+  if (needPick()) return;
   if (!navigator.mediaDevices?.getUserMedia) { $('home-error').textContent = 'Questo browser non dà accesso alla fotocamera. Usa "Carica un video".'; return; }
   startLive();
 });
-$('btn-upload').addEventListener('click', () => $('file').click());
+$('btn-upload').addEventListener('click', () => { if (!needPick()) $('file').click(); });
 $('file').addEventListener('change', e => {
   // L'input ha "multiple": su iPhone così la galleria seleziona il video con un tocco (spunta)
   // invece di aprirne l'anteprima. Si analizza il primo video scelto.
