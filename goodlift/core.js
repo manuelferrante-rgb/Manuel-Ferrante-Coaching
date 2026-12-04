@@ -509,14 +509,20 @@ export function detectLift(frames, width = 1, height = 1) {
   const kneesBend = kneeMin(sq) < 110 && kneeMin(mu) < 110 && squat >= 0.15;
   const low = st.frac(f => !f.lying && f.W.y > f.K.y - 0.3 * st.torso && f.elb > 140);
   const dipBent = dp.frac(f => !f.lying && f.elb < 120 && f.W.y > f.S.y + 0.3 * dp.arm && f.W.y < f.H.y + 0.2 * dp.torso);
-  const scores = { lying, seated, up, hung, above, bent, squat, low, dipBent, kneesBend };
+  // a testa in giù (spalle sotto l'anca, non sdraiato): il modello ha capovolto la persona (es. trazioni
+  // zavorrate con il disco tra le gambe). I suoi punti non valgono: serve il secondo occhio (app.js)
+  const flipped = sq.fs.length ? sq.fs.filter(f => !f.lying && f.S.y > f.H.y + 0.3 * sq.torso).length / sq.fs.length : 0;
+  const scores = { lying, seated, up, hung, above, bent, squat, low, dipBent, kneesBend, n: mu.fs.length, flipped };
   // In ordine: appeso (trazioni / muscle up), sdraiato (panca), poi in piedi o in appoggio
   // (squat, stacco, dip: si confrontano tra loro). La classifica serve se la prima non torna (engine.js).
   // "seduto" (panca vista dai piedi) vale solo se non c'è chiaramente uno squat
   const lies = lying >= 0.35 || (seated >= 0.6 && squat < 0.3);
-  const hanging = (up >= 0.2 || hung >= 3) && !(kneesBend && up < 0.5) && !(lies && up < 0.5);
+  if (lies) scores.flipped = 0; // panca vista dalla testa: il busto può sembrare capovolto
+  const hanging = (up >= 0.2 || (hung >= 3 && hung >= 0.1 * mu.fs.length)) && !(kneesBend && up < 0.5) && !(lies && up < 0.5);
   const rank = [];
-  const isMU = !lies && ((hung >= 2 && above >= 2 && !kneesBend) || (((up >= 0.25 && bent >= 4) || (up >= 0.1 && bent >= 8)) && squat < 0.4));
+  // (appeso in almeno il 10% dei fotogrammi: uno stacco con qualche fotogramma sbagliato non basta;
+  // il kip del muscle up porta il corpo quasi orizzontale, non è "sdraiato" se le mani salgono sopra le spalle)
+  const isMU = (!lies && hung >= 2 && hung >= 0.1 * mu.fs.length && above >= 2 && !kneesBend) || (((up >= 0.25 && bent >= 4) || (up >= 0.1 && bent >= 8)) && squat < 0.4);
   if (hanging || isMU) rank.push(isMU ? ['muscleup', 3] : ['trazioni', 3]);
   if (lies) rank.push(['panca', 2.5]);
   // ginocchia che si piegano molto con le mani alle spalle: è uno squat, non un dip (nel dip le gambe

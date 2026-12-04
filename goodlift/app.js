@@ -306,6 +306,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
       const weakScore = FORCED ? Infinity : state.recognized?.rank?.[0]?.[1] ?? Infinity;
       const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear')
         : weakScore < 0.5 ? 'weak'
+        : !FORCED && state.recognized?.scores?.flipped >= 0.3 ? 'flipped'
         : seen < 0.75 || repLost ? 'gaps'
         : state.lift === 'squat' ? await depthDisagrees(video, result, clean, vw, vh, gone) : null;
       state.second = { why };
@@ -333,6 +334,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   // il disco invece si vede bene: si segue lui per sapere dov'è il bilanciere
   if (state.lift === 'panca' && result.verdict !== 'unclear') {
     try { const r3 = benchWithPlate(raw, prep, clean, result, vw, vh); if (r3) ({ clean, result } = r3); } catch (e) { console.warn(e); }
+  }
+  if (state.lift === 'stacco' && result.reps?.length > 1) {
+    try { const r3 = deadliftWithPlate(raw, clean, result, vw, vh); if (r3) ({ result } = r3); } catch (e) { console.warn(e); }
   }
   // anche dopo il secondo occhio nessuno fa una delle sei alzate (es. curl coi manubri): meglio
   // chiedere che inventare un verdetto
@@ -441,8 +445,10 @@ function grabGray(video) {
 // La traiettoria va disegnata dove sta davvero il bilanciere (la punta, sul lato vicino al telefono)
 // o il disco: lo si cerca nell'immagine come cerchio e lo si segue. Se non si trova (disco visto di
 // taglio, ripresa frontale) resta la stima dalla posizione del corpo.
-function attachPlate(result, raw, vw, vh) {
-  const R = result.replay; if (!R?.path || !raw.some(f => f.gray)) return;
+// Il disco nell'immagine, fotogramma per fotogramma (coordinate della copia in grigio), partendo dal
+// punto del corpo che lo tiene (mani, spalle o ginocchia).
+function plateTrack(result, raw, vw, vh) {
+  const R = result.replay; if (!R?.series || !raw.some(f => f.gray)) return null;
   const key = { squat: 'S', panca: 'W', stacco: 'W', trazioni: 'K', dip: 'K', muscleup: 'K' }[result.lift] || 'S';
   const sc = GRAY_W / vw, gh = Math.round(GRAY_W * vh / vw);
   const { H, A } = R.series;
@@ -453,8 +459,34 @@ function attachPlate(result, raw, vw, vh) {
     return { gray: f.gray, seed: p ? { x: (p.x + o.x) * sc, y: (p.y + o.y) * sc } : null };
   });
   const found = trackPlate(frames, GRAY_W, gh, body);
-  const n = found.filter(Boolean).length;
-  state.plate = { frames: raw.length, gray: frames.filter(f => f.gray).length, seeds: frames.filter(f => f.seed).length, body, found: n }; // per ?debug
+  state.plate = { frames: raw.length, gray: frames.filter(f => f.gray).length, seeds: frames.filter(f => f.seed).length, body, found: found.filter(Boolean).length }; // per ?debug
+  return { found, sc, body };
+}
+
+// Stacco: le mani salgono anche quando si lascia il bilanciere e ci si rialza (fine serie) o si
+// arriva al bilanciere. Se il disco si vede, una ripetizione vera lo fa salire: le altre non contano.
+function deadliftWithPlate(raw, clean, result, vw, vh) {
+  const P = plateTrack(result, raw, vw, vh); if (!P) return null;
+  const { found, sc, body } = P;
+  if (found.filter(Boolean).length < 0.5 * raw.length) return null;
+  const y = found.map(c => c ? c.y / sc : NaN); // pixel del video (copia non stabilizzata)
+  const near = (tt) => { let best = NaN, bd = 0.25; clean.forEach((f, i) => { const d = Math.abs(f.t - tt); if (Number.isFinite(y[i]) && d <= bd) { bd = d; best = y[i]; } }); return best; };
+  const fake = (result.reps || []).filter(r => {
+    const a = near(r.key?.start), b = near(r.key?.focus);
+    return Number.isFinite(a) && Number.isFinite(b) && a - b < 0.06 * body / sc;
+  });
+  state.deadPlate = { reps: (result.reps || []).length, fake: fake.map(r => r.n) }; // per ?debug
+  if (!fake.length || fake.length === result.reps.length) return null;
+  const keep = clean.slice(); keep.skipReps = fake.map(r => r.key.start);
+  const r2 = LIFTS.stacco.analyze(keep, vw, vh);
+  if (r2.replay) r2.replay.shift = result.replay?.shift;
+  return r2.verdict === 'unclear' ? null : { clean, result: r2 };
+}
+
+function attachPlate(result, raw, vw, vh) {
+  const R = result.replay; if (!R?.path) return;
+  const P = plateTrack(result, raw, vw, vh); if (!P) return;
+  const { found, sc } = P, n = found.filter(Boolean).length;
   if (n < 0.4 * raw.length) return;
   // a corpo libero/zavorrato il disco si muove con l'atleta: un cerchio fermo nello sfondo
   // (un'altra macchina, un disco appoggiato) non è il suo, e allora restano i piedi

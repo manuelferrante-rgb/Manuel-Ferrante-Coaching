@@ -307,7 +307,13 @@ export function analyzeDeadlift(frames, width, height, cfg = DEADLIFT) {
   if (!(floor - top > cfg.minRangeRatio * body)) return unclear('Non ho visto uno stacco: il bilanciere non sale abbastanza. Controlla di aver caricato il video giusto.', 'stacco');
   const lockKnee = Math.min(cfg.lockKneeDeg, pct(knee, 0.9) - cfg.lockRelDeg);
   const lockHip = Math.min(cfg.lockHipDeg, pct(hip, 0.9) - cfg.lockRelDeg);
-  const locked = t.map((_, i) => knee[i] >= lockKnee && hip[i] >= lockHip && bar[i] <= top + cfg.topRatio * body);
+  // la chiusura si misura tra il primo e l'ultimo momento con le mani al bilanciere a terra: prima e
+  // dopo (si arriva, si va via) le mani lungo i fianchi senza bilanciere stanno più in alto
+  const near = t.map((_, i) => bar[i] > floor - cfg.liftRatio * body);
+  const f1 = near.indexOf(true), f2 = near.lastIndexOf(true);
+  const inSet = f2 - f1 >= 10 ? bar.map((v, i) => (i >= f1 && i <= f2 ? v : NaN)) : bar;
+  const lockTop = Math.max(top, pct(inSet, 0.08));
+  const locked = t.map((_, i) => knee[i] >= lockKnee && hip[i] >= lockHip && bar[i] <= lockTop + cfg.topRatio * body);
   const firstData = hasData.indexOf(true);
   // Per lo stacco la ripetizione va da terra alla chiusura: "giù" = bilanciere vicino a terra.
   const onFloor = t.map((_, i) => bar[i] > floor - cfg.liftRatio * body);
@@ -329,6 +335,25 @@ export function analyzeDeadlift(frames, width, height, cfg = DEADLIFT) {
     const back = firstFrom(onFloor, lk, i => onFloor[i]);
     if (back < 0) break;
     from = back;
+  }
+  // il disco seguito nell'immagine non è salito (app.js): non era una tirata
+  if (frames.skipReps) for (let k = reps.length - 1; k >= 0; k--) if (frames.skipReps.some(s => Math.abs(s - t[reps[k].ls]) < 0.05)) reps.splice(k, 1);
+  // Prima e dopo la serie (si arriva al bilanciere, lo si lascia e si va via) le mani salgono e
+  // scendono come in una tirata, ma il bilanciere resta a terra: non sono ripetizioni.
+  // - prima: "tirata" che parte prima che le mani siano mai state al bilanciere a terra
+  // - dopo: l'ultima, con un appoggio a terra brevissimo prima, e poi la persona si allontana
+  if (reps.length > 1) {
+    const floorFirst = onFloor.indexOf(true);
+    if (floorFirst >= 0 && reps[0].ls <= floorFirst) reps.shift();
+  }
+  if (reps.length > 1) {
+    const r = reps[reps.length - 1];
+    let f0 = r.ls - 1; while (f0 > 0 && onFloor[f0 - 1]) f0--;
+    const shortTouch = t[r.ls] - t[Math.max(0, f0)] < 0.6;
+    const hx = H.map(p => p?.x), endX = r.lk >= 0 ? hx[r.lk] : NaN;
+    let away = false;
+    if (r.lk >= 0) for (let i = r.lk; i < t.length && t[i] - t[r.lk] <= 2; i++) if (Number.isFinite(hx[i]) && Number.isFinite(endX) && Math.abs(hx[i] - endX) > 0.3 * body) away = true;
+    if (shortTouch && away) reps.pop();
   }
   if (!reps.length) return unclear('Non ho visto uno stacco: il bilanciere non si stacca da terra.', 'stacco');
   const toes = median(t.map((_, i) => T[i] && Hl[i] ? T[i].x - Hl[i].x : NaN));
