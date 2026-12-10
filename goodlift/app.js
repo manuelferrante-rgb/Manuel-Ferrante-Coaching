@@ -9,7 +9,7 @@ import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 
 const $ = id => document.getElementById(id);
 const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
-const MAX_SECONDS = 75; // serie lunghe (es. 5 squat pesanti con pause) arrivano a ~65 s
+const MAX_SECONDS = 120; // serie lunghe con pause (n04: 8 squat in 107 s). Manuel: "analizza quello che serve"
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32]];
 
 // Safari < 16 non ha roundRect: ripiego su un rettangolo semplice.

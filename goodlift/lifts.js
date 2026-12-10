@@ -6,7 +6,7 @@
 // un controllo sbagliato = NO REP; un dettaglio non visibile = GOOD LIFT con nota.
 // Le soglie segnate "provvisoria" vanno tarate su video reali di alzate valide e no rep.
 
-import { deg, angleAt, dist, median, buildSeries, fmt, unclear, findReps, assemble } from './core.js';
+import { deg, angleAt, dist, median, buildSeries, fmt, unclear, findReps, countReps, assemble } from './core.js';
 
 // ── soglie ─────────────────────────────────────────────────────────────
 // Le distanze sono in frazioni di un segmento del corpo (braccio = spalla-gomito-polso,
@@ -185,6 +185,16 @@ const handsStill = b => {
     return true;
   };
 };
+// Fine serie a dip e trazioni: l'ultima "ripetizione" in cui le mani lasciano la presa (polsi che si
+// spostano di quasi mezzo braccio: si scende, si lasciano le parallele o la sbarra) non è una ripetizione.
+// Durante le ripetizioni vere i polsi restano lì (sbarra che flette, telefono in mano: ~0,2 braccia).
+const dropLastIfHandsLeave = (b, reps) => {
+  const last = reps[reps.length - 1]; if (!last) return reps;
+  const wy = b.y(b.series.W), ref = wy[last.desc];
+  if (!Number.isFinite(ref)) return reps;
+  for (let i = last.desc; i <= last.end; i++) if (Number.isFinite(wy[i]) && Math.abs(wy[i] - ref) > 0.4 * b.arm) return reps.slice(0, -1);
+  return reps;
+};
 const firstFrom = (arr, from, cond) => { for (let i = Math.max(0, from); i < arr.length; i++) if (cond(i)) return i; return -1; };
 const lastBefore = (from, cond) => { for (let i = from; i >= 0; i--) if (cond(i)) return i; return -1; };
 
@@ -212,15 +222,17 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
   // modello non sono affidabili, chiusura e ripetizione si leggono dal bilanciere
   const tracked = !!frames.barTracked;
   const locked = t.map((_, i) => (tracked || elbow[i] >= lockElb) && bar[i] <= top + cfg.topRatio * arm);
-  const reps = findReps(t.length, i => bar[i] > top + cfg.downRatio * arm, locked, (i, j) => bar[i] > (bar[j] ?? -Infinity),
-    tracked ? ({ fd, end }) => { let seen = 0; for (let i = fd; i <= end; i++) if (b.present[i]) seen++; return seen >= Math.max(3, 0.7 * (end - fd + 1)); }
-      // al petto il bilanciere è sopra la spalla; a braccia lungo i fianchi (riposo) no
-      : both(bentArms(b, hasData), ({ bottom }) => handsOn(t, i => W[i] && S[i] ? W[i].y <= S[i].y + 0.15 * arm : null, bottom)), i => bar[i], t);
-  // rimettere il bilanciere sui ganci a fine serie lo fa scendere un po' (non fino al petto): non conta
-  if (reps.length >= 3) {
-    const drops = reps.map(r => bar[r.bottom] - top), med = drops.slice().sort((p, q) => p - q)[drops.length >> 1];
-    for (let k = reps.length - 1; k >= 0; k--) if (drops[k] < 0.5 * med) reps.splice(k, 1);
-  }
+  // Ripetizioni: andata e ritorno del bilanciere, in braccia.
+  const reps = countReps(t, bar.map(y => y / arm), { minAmp: 0.18 }).filter(r => {
+    let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
+    return seen >= Math.max(3, 0.6 * (r.end - r.fd + 1));
+  }).map(r => {
+    // chiusura a braccia tese tra il petto e la ripetizione dopo (se i gomiti si vedono)
+    let up = -1, seenElb = false;
+    for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(elbow[i])) seenElb = true; if (locked[i]) { up = i; break; } }
+    if (up < 0 && r.up >= 0 && (!seenElb || tracked)) up = r.up;
+    return { ...r, up };
+  });
   if (!reps.length) return unclear('Non ho visto una panca completa: il bilanciere non scende al petto e risale. Riprendi tutta l\'alzata, fino alle braccia tese, con il telefono all\'altezza della panca.', 'panca');
   // gomito rispetto alla spalla: di lato l'angolo del braccio; da davanti (piedi o testa) conta
   // il dislivello gomito-spalla, rapportato alla lunghezza del braccio
@@ -463,7 +475,18 @@ function hangPhases(b, cfg, allowAbove = false) {
   const grip = median(wy.filter((_, i) => hang[i])); // le mani sulla sbarra
   const onBar = ({ bottom }) => !Number.isFinite(grip) || handsOn(t, i => Number.isFinite(wy[i]) ? Math.abs(wy[i] - grip) <= 0.3 * arm : null, bottom);
   // mani ferme in presa solo a trazioni (nel muscle up i polsi ruotano sopra la sbarra)
-  const reps = findReps(t.length, pulled, low, (i, j) => rel[i] < (rel[j] ?? Infinity), allowAbove ? both(real, onBar) : both(both(real, onBar), handsStill(b)));
+  // Ripetizioni: le spalle salgono verso le mani e tornano giù (in braccia). Si parte appesi (mani sopra
+  // le spalle) e nel punto più alto le mani sono ancora sulla sbarra: così non contano i momenti in
+  // piedi, il salto alla sbarra o la discesa a fine serie.
+  const reps = countReps(t, rel.map(r => -r / arm), { minAmp: 0.35 }).filter(r => {
+    let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
+    if (!(seen >= Math.max(3, 0.6 * (r.end - r.fd + 1)))) return false;
+    if (!(rel[r.desc] >= 0.3 * arm)) return false; // appeso alla partenza
+    // mani sulla sbarra: a trazioni nel punto più alto; nel muscle up alla partenza (sopra la sbarra i
+    // polsi ruotano e il modello li vede male)
+    return onBar(allowAbove ? { bottom: r.desc } : r);
+  });
+  if (!allowAbove) reps.splice(0, reps.length, ...dropLastIfHandsLeave(b, reps));
   return { sy, hang, low, reps };
 }
 
@@ -604,7 +627,18 @@ export function analyzeDip(frames, width, height, cfg = DIP) {
   const locked = t.map((_, i) => elbow[i] >= lockElb && sy[i] <= top + cfg.topRatio * arm);
   const wy = b.y(W), grip = median(wy.filter((_, i) => locked[i])); // le mani sulle parallele
   const onBars = ({ bottom }) => !Number.isFinite(grip) || handsOn(t, i => Number.isFinite(wy[i]) ? Math.abs(wy[i] - grip) <= 0.3 * arm : null, bottom);
-  const reps = findReps(t.length, i => sy[i] > top + cfg.downRatio * arm, locked, (i, j) => sy[i] > (sy[j] ?? -Infinity), both(both(bentArms(b, hasData), onBars), handsStill(b)), i => sy[i], t);
+  // Ripetizioni: le spalle scendono rispetto alle mani e tornano su (in braccia). Misurate rispetto
+  // alle mani, così il telefono in mano non conta.
+  const reps = countReps(t, t.map((_, i) => S[i] && W[i] ? (S[i].y - W[i].y) / arm : NaN), { minAmp: 0.25 }).filter(r => {
+    let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
+    return seen >= Math.max(3, 0.6 * (r.end - r.fd + 1));
+  }).map(r => {
+    let up = -1, seenElb = false;
+    for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(elbow[i])) seenElb = true; if (locked[i]) { up = i; break; } }
+    if (up < 0 && r.up >= 0 && !seenElb) up = r.up;
+    return { ...r, up };
+  });
+  reps.splice(0, reps.length, ...dropLastIfHandsLeave(b, reps));
   if (!reps.length) return unclear('Non ho visto un dip: le spalle non scendono abbastanza. Riprendi con le parallele nell\'inquadratura.', 'dip');
   // spalla rispetto al gomito: di lato l'angolo del braccio; da davanti il braccio va indietro
   // e conta solo il dislivello spalla-gomito, rapportato alla lunghezza del braccio

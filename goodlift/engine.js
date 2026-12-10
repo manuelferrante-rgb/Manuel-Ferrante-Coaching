@@ -5,7 +5,7 @@
 // e restituisce il verdetto con i controlli effettuati. Non dipende dal DOM:
 // si può testare anche in Node.
 
-import { LM, deg, angleAt, dist, median, buildSeries, hiddenBottom, unclear, findReps, assemble, detectLift, pickPerson } from './core.js';
+import { LM, deg, angleAt, dist, median, buildSeries, hiddenBottom, unclear, countReps, assemble, detectLift, pickPerson } from './core.js';
 import { analyzeBench, analyzeDeadlift, analyzePullup, analyzeDip, analyzeMuscleUp } from './lifts.js';
 export { LM };
 
@@ -123,47 +123,27 @@ export function analyzeSquat(frames, width, height, cfg = SQUAT) {
     : !Number.isFinite(standKnee) && bar[i] <= standHipY + cfg.lockoutHipDropRatio * bodyLen);
   const hasData = kneeAng.map(Number.isFinite);
 
-  const reps = findReps(t.length, i => bar[i] > standHipY + cfg.squatDropRatio * bodyLen, locked,
-    (i, j) => H[i] && (!H[j] || H[i].y > H[j].y),
-    // Ripetizione vera = l'atleta la fa davvero: si vede mentre scende, si piega davvero
-    // (ginocchio chiuso o femore quasi orizzontale) e, se il video non finisce prima, risale.
-    ({ fd, bottom, up, end }) => {
-      while (end > fd && !frames[end].lm) end--; // persona sparita dopo la ripetizione: si conta fin lì
-      let seen = 0, bent = false, after = 0;
-      for (let i = fd; i <= end; i++) {
-        if (frames[i].lm) { seen++; if (i > bottom) after++; } // persona presente (anche se in parte coperta)
-        if (kneeAng[i] < 135 || femur[i] > -30) bent = true;
-      }
-      if (!(seen >= Math.max(3, 0.7 * (end - fd + 1)) && (bent || !!hiddenBottom({ t, femur, from: fd, to: end })))) return false;
-      return true;
-    }, i => bar[i], t);
-  // Fine serie: senza bilanciere sulla schiena le mani scendono sotto l'anca (riposo, piegato sulle
-  // ginocchia); in buca, con il bilanciere, stanno sopra. Vale solo in fondo: una "ripetizione" seguita
-  // da altre ripetizioni non è un riposo (e i polsi a volte il modello li mette male).
-  const handsUp = ({ bottom }) => {
-    const wristSeen = i => { const l = frames[i].lm; return !!l && Math.max(l[15]?.visibility ?? 0, l[16]?.visibility ?? 0) >= 0.5; };
-    let hi = 0, lo = 0;
-    for (let i = 0; i < t.length; i++) if (Math.abs(t[i] - t[bottom]) <= 0.15 && W[i] && H[i] && wristSeen(i)) { if (W[i].y < H[i].y) hi++; else lo++; }
-    return !(hi + lo) || hi >= lo;
-  };
-  // ...e per riposarsi si rimette il bilanciere nel rack: ci si sposta. Nello stesso punto delle altre
-  // ripetizioni è una ripetizione vera.
-  const hipX = i => H[i]?.x;
-  const moved = (a, b) => { const xa = hipX(a.bottom), xb = hipX(b.bottom); return !(Number.isFinite(xa) && Number.isFinite(xb)) || Math.abs(xa - xb) > 0.25 * bodyLen; };
-  // Anche il ritmo: il riposo è lento e lungo, una ripetizione vera dura come le altre della serie.
-  const dur = r => t[r.up >= 0 ? r.up : t.length - 1] - t[r.fd];
-  const likeOthers = k => { const prev = reps.slice(0, k).filter(handsUp).map(dur).sort((a, b) => a - b); return prev.length > 0 && reps[k].up >= 0 && dur(reps[k]) <= 1.5 * prev[prev.length >> 1]; };
-  while (reps.length && !handsUp(reps[reps.length - 1])) {
-    const k = reps.length - 1;
-    if (k > 0 && !moved(reps[k - 1], reps[k]) && likeOthers(k)) break;
-    reps.pop();
-  }
-  // Prendere il bilanciere dal rack o riappoggiarlo: un piegamento di poco (femore molto sopra il
-  // parallelo) in una serie dove gli squat veri arrivano in basso non è una ripetizione.
+  // Ripetizioni: andata e ritorno dell'anca, misurata rispetto alla caviglia (così il telefono in mano
+  // non conta) e in lunghezze di femore. Uno squat vero scende di almeno mezzo femore.
+  const useA = t.filter((_, i) => H[i] && A[i]).length >= 0.6 * t.filter((_, i) => H[i]).length;
+  const sig = t.map((_, i) => !H[i] ? NaN : (useA ? (A[i] ? H[i].y - A[i].y : NaN) : H[i].y) / thighRef);
+  let reps = countReps(t, sig, { minAmp: 0.5 }).filter(({ fd, end }) => {
+    let seen = 0; for (let i = fd; i <= end; i++) if (frames[i].lm) seen++;
+    return seen >= Math.max(3, 0.6 * (end - fd + 1)); // l'atleta c'è davvero
+  }).map(r => {
+    // chiusura: gambe tese tra il punto più basso e la ripetizione dopo (se le ginocchia si vedono)
+    let up = -1, seenKnee = false;
+    for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(kneeAng[i])) seenKnee = true; if (locked[i]) { up = i; break; } }
+    if (up < 0 && r.up >= 0 && !seenKnee) up = r.up; // ginocchia non viste: basta la risalita
+    return { ...r, up };
+  });
+  // Geometria: in uno squat il femore arriva vicino al parallelo. Un piegamento in cui resta molto più
+  // alto di quello degli altri squat della serie (prendere o rimettere il bilanciere, piegarsi a fine
+  // serie) non è uno squat.
   if (reps.length > 1) {
-    const deepest = r => { let m = -Infinity; for (let i = r.fd; i <= (r.end >= 0 ? r.end : t.length - 1); i++) if (Number.isFinite(femur[i])) m = Math.max(m, femur[i]); return m; };
-    const d = reps.map(deepest);
-    if (Math.max(...d) > -15) for (let k = reps.length - 1; k >= 0; k--) if (d[k] < -40) reps.splice(k, 1);
+    const deepest = r => { let m = -Infinity; for (let i = r.fd; i <= r.end; i++) if (Number.isFinite(femur[i])) m = Math.max(m, femur[i]); return m; };
+    const d = reps.map(deepest), ok = d.filter(Number.isFinite).sort((a, b) => a - b), mid = ok[ok.length >> 1];
+    for (let k = reps.length - 1; k >= 0; k--) if (d[k] < -25 && d[k] < mid - 20) reps.splice(k, 1);
   }
   if (!reps.length) {
     // l'anca scende e sale ma le ginocchia "non si piegano": il modello non vede bene le gambe

@@ -276,3 +276,27 @@ Correzioni fatte dalle note di Manuel:
 - Stacco: se il disco non si trova come cerchio si segue a stampo (trackPatch) per scartare le finte ripetizioni.
 - Regola nuova trazioni (Manuel): il mento deve superare la sbarra anche in orizzontale (non ancora fatto).
 - Varianti (Larsen press col piede alzato, panca con board, trazioni alla fronte): ok valide/arancioni.
+
+## Ripartenza pulita (10 dic 2026) — atleta e conteggio
+Rifatti tutti i 56 video di VERIFICA.md (verità in `goodlift/tests/verifica/verita.json`: note di Manuel +
+conteggi fatti a mano dai fotogrammi per 7638 7828 25D6 n04 n06 n07 n10 n11 n42).
+Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `tests/verifica/rigiudica.mjs`
+(rifà pickPerson + analyze dai punti salvati in pochi secondi, confronta con la verità).
+- Errore trovato: la visibilità dei punti (buildSeries) si calcolava su tutto il video contando 0 dove l'atleta
+  non c'è → "Non vedo bene braccia e busto" nei video lunghi. Ora solo dove c'è l'atleta.
+- pickPerson: le tre regole di unione (pezzi spezzati, avanti, indietro) sostituite da una sola: l'atleta è la
+  catena di pezzi di traccia che si passano il testimone (uno comincia entro 1 s dove l'altro finisce, o si
+  sovrappongono stando nello stesso punto); si sceglie la catena che fa di più l'alzata.
+- Conteggio nuovo, uguale per tutte (tranne stacco, invariato): `countReps` (core.js) su un solo segnale in
+  lunghezze del corpo (squat: anca−caviglia in femori; panca: bilanciere in braccia; dip/trazioni/MU: spalle
+  rispetto alle mani). Ripetizione = andata e ritorno ≥ minAmp, ritorno ≥70% (un ritorno a metà resta nella
+  stessa); tolte le ripetizioni < 45% della mediana; ultima non chiusa conta solo se ampia come le altre e
+  l'atleta resta; ultima molto più lenta (2,5×) non conta. Gamba/braccio teso non serve più per contare
+  (resta un criterio di giudizio). Tolti: "mani ferme" (scartava trazioni vere, n43), "mani sopra le spalle"
+  in panca, bentArms. Fine serie dip/trazioni: solo l'ultima, se i polsi si spostano > 0,4 braccia.
+- Video fino a 120 s (prima 75).
+- Risultato nel browser: numero giusto 38/56 (prima 30/56), "non riesco" 0 (prima 12).
+- Da fare: panca con solo lo spotter visto (8776, 8778): l'atleta deve essere sdraiato, se no secondo occhio;
+  n24 (mani che si sistemano prima di staccare: seguire il disco); stacco (6139, n03); muscle up (n21).
+  Poi punto 3 del piano: geometria oggettiva (femore/omero, punti coperti). Test squat "si riposa piegato"
+  fallisce: la regola dei polsi sotto l'anca sbagliava su 7648/7650 (polsi messi male dal modello) ed è tolta.

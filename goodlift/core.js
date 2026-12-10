@@ -96,7 +96,7 @@ export function buildSeries(frames, width, height, minVis) {
       return { x: p.x * width, y: p.y * height };
     });
     series[key] = smooth(fillGaps(raw, t), halfWin);
-    visibility[key] = median(frames.map(f => f.lm?.[id]?.visibility ?? 0));
+    visibility[key] = median(frames.filter(f => f.lm).map(f => f.lm[id]?.visibility ?? 0)); // solo dove c'è l'atleta
   }
 
   // Quanto è "laterale" la ripresa: di profilo le due anche quasi coincidono. Le spalle no,
@@ -274,87 +274,54 @@ export function pickPerson(frames, lift, width = 1, height = 1) {
   });
   if (!tracks.length) return frames.map(f => ({ t: f.t, lm: null }));
   const med = arr => { const v = arr.slice().sort((a, b) => a - b); return v[v.length >> 1]; };
-  // Movimenti veloci (muscle up: da appeso a sopra la sbarra in un attimo) o qualcuno proprio dietro
-  // l'atleta (spotter) spezzano la traccia in pezzi. Si riattaccano i pezzi che si susseguono:
-  // uno finisce e l'altro comincia subito dopo, non lontano. Il pezzo più vicino vince.
+  // L'atleta come catena di pezzi di traccia. Movimenti veloci (muscle up), qualcuno davanti o dietro,
+  // il modello che vede l'atleta "doppio" spezzano la traccia. Due pezzi sono la stessa persona se uno
+  // prende il testimone dall'altro: comincia poco dopo (entro 1 s) dove l'altro è finito, oppure i due
+  // si sovrappongono per un po' stando nello stesso punto (spalle e anca). Tra tutte le catene possibili
+  // si sceglie quella che fa di più l'alzata (punteggio: postura, visibilità, movimento su e giù).
   const span = tr => { const ks = [...tr.items.keys()]; return [Math.min(...ks), Math.max(...ks)]; };
-  for (const tr of tracks) [tr.s, tr.e] = span(tr);
-  const byStart = [...tracks].sort((a, b) => a.s - b.s);
-  const taken = new Set();
-  for (const tr of byStart) {
-    if (taken.has(tr)) continue;
-    let cur = tr;
-    for (;;) {
-      const end = cur.items.get(cur.e), sz = med([...cur.items.values()].map(c => c.size));
-      let pick = null, pd = Infinity;
-      for (const nx of byStart) {
-        if (nx === tr || taken.has(nx) || nx.s <= cur.e || frames[nx.s].t - frames[cur.e].t > 0.5) continue;
-        const st = nx.items.get(nx.s), d = Math.hypot(st.cx - end.cx, st.cy - end.cy);
-        if (!(d < 1.5 * sz && d < pd)) continue;
-        // un altro pezzo, finito anche lui poco prima, è più vicino al suo inizio: è il seguito di quello
-        const closer = tracks.some(o => o !== tr && o !== nx && !taken.has(o) && o.e < nx.s && o.e >= cur.e - 12 && frames[nx.s].t - frames[o.e].t <= 0.5
-          && Math.hypot(st.cx - o.items.get(o.e).cx, st.cy - o.items.get(o.e).cy) < 0.5 * d);
-        if (!closer) { pick = nx; pd = d; }
-      }
-      if (!pick) break;
-      // il pezzo si unisce solo se nessun altro pezzo, nello stesso momento, è più vicino alla traccia
-      for (const [k, c] of pick.items) tr.items.set(k, c);
-      taken.add(pick); tr.e = pick.e; cur = { items: tr.items, e: pick.e };
+  for (const tr of tracks) { [tr.s, tr.e] = span(tr); tr.size = med([...tr.items.values()].map(c => c.size)); }
+  const P = (lm, a, b) => [(lm[a].x + lm[b].x) / 2 * width, (lm[a].y + lm[b].y) / 2 * height];
+  const body = (c, o) => Math.max(...[[11, 12], [23, 24]].map(([a, b]) => { const p = P(c.lm, a, b), q = P(o.lm, a, b); return Math.hypot(p[0] - q[0], p[1] - q[1]); }));
+  const follows = (A, B) => {
+    if (!(B.s > A.s && B.e > A.e)) return false;
+    const sz = Math.max(A.size, B.size);
+    if (B.s > A.e) { // uno dopo l'altro
+      if (frames[B.s].t - frames[A.e].t > 1) return false;
+      const a = A.items.get(A.e), b = B.items.get(B.s);
+      return Math.hypot(a.cx - b.cx, a.cy - b.cy) < 0.8 * sz;
     }
-  }
-  for (const tr of taken) tracks.splice(tracks.indexOf(tr), 1);
-  const value = tr => {
-    const cs = [...tr.items.values()];
+    // sovrapposti: nello stesso punto per quasi tutta la sovrapposizione
+    const both = [...B.items.keys()].filter(k => k <= A.e && A.items.has(k));
+    if (!both.length) return false;
+    // passaggio di testimone: in qualche fotogramma della sovrapposizione stanno nello stesso punto
+    // (spalle e anca), e B non è nata molto prima della fine di A (due persone vicine per tanto tempo no)
+    const d = both.map(k => body(A.items.get(k), B.items.get(k)));
+    const close = d.filter(x => x < 0.35 * sz).length;
+    return close >= Math.max(1, 0.3 * both.length) || d[d.length - 1] < 0.35 * sz; // o il testimone passa alla fine di A
+  };
+  const value = items => {
+    const cs = [...items.values()];
     const ys = cs.map(c => c.my).sort((a, b) => a - b);
     const range = ys[Math.floor(0.95 * (ys.length - 1))] - ys[Math.floor(0.05 * (ys.length - 1))];
     const size = med(cs.map(c => c.size));
     return cs.reduce((a, c) => a + c.score, 0) * (1 + 4 * Math.min(1, range / size));
   };
-  const best = tracks.reduce((a, tr) => (value(tr) > value(a) ? tr : a));
-  // La traccia scelta finisce prima del video, ma un'altra, nata mentre c'era ancora (il modello ha
-  // visto l'atleta due volte, quasi uguale, es. con le mani in due posti diversi), prosegue dallo
-  // stesso punto: è sempre lui, si continua con quella.
-  for (let guard = 0; guard < 20; guard++) {
-    const be = Math.max(...best.items.keys()), end = best.items.get(be);
-    let pick = null, pd = Infinity;
-    for (const tr of tracks) {
-      if (tr === best || Math.max(...tr.items.keys()) <= be + 2) continue;
-      // dove stavano tutte e due nello stesso fotogramma, poco prima della fine
-      const near = [...tr.items.keys()].filter(k => k <= be && frames[be].t - frames[k].t <= 1);
-      if (!near.length) continue;
-      // stessa persona: spalle e anca nello stesso punto (le mani possono essere altrove)
-      const k = Math.max(...near), c = tr.items.get(k), o = best.items.get(k) || end;
-      const P = (lm, a, b) => [(lm[a].x + lm[b].x) / 2 * width, (lm[a].y + lm[b].y) / 2 * height];
-      const gap = (a, b) => Math.hypot(P(c.lm, a, b)[0] - P(o.lm, a, b)[0], P(c.lm, a, b)[1] - P(o.lm, a, b)[1]);
-      const d = Math.max(gap(11, 12), gap(23, 24));
-      if (d < 0.15 * end.size && d < pd) { pick = tr; pd = d; }
+  const own = tr => [...tr.items.values()].reduce((a, c) => a + c.score, 0);
+  // programmazione dinamica: per ogni pezzo, la catena migliore che finisce con lui
+  const order = [...tracks].sort((a, b) => a.s - b.s);
+  for (const B of order) {
+    B.best = own(B); B.prev = null;
+    for (const A of order) {
+      if (A === B || A.s >= B.s || !follows(A, B)) continue;
+      const add = [...B.items].reduce((a, [k, c]) => a + (k > A.e ? c.score : 0), 0);
+      if (A.best + add > B.best) { B.best = A.best + add; B.prev = A; }
     }
-    if (!pick) break;
-    for (const [k, c] of pick.items) if (k > be) best.items.set(k, c);
   }
-  // Lo stesso all'indietro: la traccia scelta comincia tardi perché il modello, vedendo l'atleta
-  // "doppio", ha spezzato la traccia (7766: perse le prime 3 ripetizioni). Un'altra traccia che c'era
-  // prima, con spalle e anca nello stesso punto all'inizio di questa (entro 0,5 s), è sempre lui.
-  for (let guard = 0; guard < 20; guard++) {
-    const bs = Math.min(...best.items.keys()), st = best.items.get(bs);
-    let pick = null, pd = Infinity;
-    for (const tr of tracks) {
-      // deve finire lì, all'inizio della scelta: se continua a lungo insieme a lei è un'altra persona
-      if (tr === best || Math.min(...tr.items.keys()) >= bs - 2 || frames[Math.max(...tr.items.keys())].t - frames[bs].t > 0.5) continue;
-      const near = [...tr.items.keys()].filter(k => k >= bs - 6 && Math.abs(frames[k].t - frames[bs].t) <= 0.5);
-      if (!near.length) continue;
-      const P = (lm, a, b) => [(lm[a].x + lm[b].x) / 2 * width, (lm[a].y + lm[b].y) / 2 * height];
-      // il fotogramma più somigliante tra quelli vicini (in uno può aver preso la "copia" storta)
-      const d = Math.min(...near.map(k => {
-        const c = tr.items.get(k), o = best.items.get(k) || st;
-        const gap = (a, b) => Math.hypot(P(c.lm, a, b)[0] - P(o.lm, a, b)[0], P(c.lm, a, b)[1] - P(o.lm, a, b)[1]);
-        return Math.max(gap(11, 12), gap(23, 24));
-      }));
-      if (d < 0.15 * st.size && d < pd) { pick = tr; pd = d; }
-    }
-    if (!pick) break;
-    for (const [k, c] of pick.items) if (k < bs) best.items.set(k, c);
-  }
+  const chainOf = B => { const ch = []; for (let x = B; x; x = x.prev) ch.unshift(x); const items = new Map(); for (const x of ch) for (const [k, c] of x.items) if (!items.has(k) || k > (ch[ch.indexOf(x) - 1]?.e ?? -1)) items.set(k, c); return items; };
+  let bestItems = null, bestV = -Infinity;
+  for (const B of order) { const items = chainOf(B); const v = value(items); if (v > bestV) { bestV = v; bestItems = items; } }
+  const best = { items: bestItems };
   // Buchi brevi nella traccia scelta (≤ 0,5 s): il modello vedeva l'atleta, ma il pezzo è finito in
   // un'altra traccia (9503: 6ª trazione persa in alto). Si riprende chi sta dove l'atleta era un
   // attimo prima e dove sarà un attimo dopo.
@@ -379,6 +346,94 @@ export function pickPerson(frames, lift, width = 1, height = 1) {
     }
   }
   return frames.map((f, i) => ({ t: f.t, lm: best.items.get(i)?.lm ?? null }));
+}
+
+// Conta le ripetizioni su un solo segnale v (più grande = più lontano dalla partenza: anca più giù
+// nello squat, bilanciere più giù in panca, spalle più su a trazioni), misurato in lunghezze del corpo
+// (femori, braccia), così vale a qualsiasi distanza dal telefono. Ripetizione = andata e ritorno:
+// dalla partenza si allontana almeno di minAmp e torna indietro. Le ripetizioni molto più piccole delle
+// altre della serie (prendere il bilanciere, riappoggiarlo, aggiustarsi) non contano.
+// → [{ desc, fd, bottom, up, end }] come findReps: desc = partenza, bottom = punto più lontano,
+//   up = tornato indietro (-1 se il video finisce prima), end = dove comincia la successiva.
+export function countReps(t, v, { minAmp, rel = 0.45 } = {}) {
+  const n = t.length;
+  // buchi brevi (≤ 0,6 s) riempiti in linea retta, poi una media su 5 fotogrammi
+  const f = v.map(x => (Number.isFinite(x) ? x : NaN));
+  for (let i = 0; i < n; i++) {
+    if (Number.isFinite(f[i])) continue;
+    let j = i; while (j < n && !Number.isFinite(f[j])) j++;
+    if (i > 0 && j < n && t[j] - t[i - 1] <= 0.6) for (let k = i; k < j; k++) f[k] = f[i - 1] + (f[j] - f[i - 1]) * (t[k] - t[i - 1]) / (t[j] - t[i - 1]);
+    i = j;
+  }
+  // salti di pochi fotogrammi (il modello sbaglia un punto per un attimo): valore di mezzo su 5, poi media su 3
+  const m5 = f.map((_, i) => { if (!Number.isFinite(f[i])) return NaN; const w = []; for (let k = i - 2; k <= i + 2; k++) if (Number.isFinite(f[k])) w.push(f[k]); w.sort((x, y) => x - y); return w[w.length >> 1]; });
+  const s = m5.map((_, i) => { let a = 0, c = 0; for (let k = i - 1; k <= i + 1; k++) if (Number.isFinite(m5[k])) { a += m5[k]; c++; } return Number.isFinite(m5[i]) && c ? a / c : NaN; });
+  // punti di svolta (zig-zag): un minimo o un massimo conta solo se poi il segnale torna indietro di R
+  const R = 0.5 * minAmp, turns = [];
+  let dir = 0, hi = -1, lo = -1, ext = -1;
+  for (let i = 0; i < n; i++) {
+    if (!Number.isFinite(s[i])) continue;
+    if (hi < 0) { hi = lo = i; continue; }
+    if (dir === 0) {
+      if (s[i] > s[hi]) hi = i;
+      if (s[i] < s[lo]) lo = i;
+      if (s[hi] - s[lo] >= R) { if (hi > lo) { turns.push({ i: lo, low: true }); dir = 1; ext = hi; } else { turns.push({ i: hi, low: false }); dir = -1; ext = lo; } }
+    } else if (dir === 1) {
+      if (s[i] > s[ext]) ext = i; else if (s[ext] - s[i] >= R) { turns.push({ i: ext, low: false }); dir = -1; ext = i; }
+    } else if (s[i] < s[ext]) ext = i; else if (s[i] - s[ext] >= R) { turns.push({ i: ext, low: true }); dir = 1; ext = i; }
+  }
+  if (dir !== 0) turns.push({ i: ext, low: dir === -1 });
+  // ripetizioni: partenza (minimo) → punto più lontano → ritorno vicino alla partenza (almeno il 70%
+  // del cammino). Un ritorno a metà che poi riparte resta nella stessa ripetizione (es. il bilanciere
+  // che si ferma e riscende: lo giudica il controllo "nessuna discesa").
+  let reps = [];
+  for (let k = 0; k < turns.length; k++) {
+    if (!turns[k].low) continue;
+    const a = turns[k];
+    let top = -1, z = null, j = k + 1;
+    for (; j < turns.length; j++) {
+      const p = turns[j];
+      if (!p.low) { if (top < 0 || s[p.i] > s[top]) top = p.i; continue; }
+      if (top >= 0 && s[p.i] <= s[a.i] + 0.3 * (s[top] - s[a.i])) { z = p; break; }
+    }
+    if (top < 0) break;
+    const amp = s[top] - s[a.i];
+    if (amp >= minAmp) {
+      let up = -1;
+      if (z) for (let i = top; i <= z.i; i++) if (Number.isFinite(s[i]) && s[i] <= s[top] - 0.5 * amp) { up = i; break; }
+      let fd = a.i; for (let i = a.i; i <= top; i++) if (Number.isFinite(s[i]) && s[i] >= s[a.i] + 0.25 * amp) { fd = i; break; }
+      let end = z ? z.i : n - 1;
+      if (!z) while (end > top && !Number.isFinite(v[end])) end--; // video che continua senza l'atleta
+      reps.push({ desc: a.i, fd, bottom: top, up, end, amp });
+    }
+    if (!z) break;
+    k = turns.indexOf(z) - 1; // si riparte dal ritorno
+  }
+  if (reps.length >= 2) {
+    const amps = reps.map(r => r.amp).sort((x, y) => x - y), med = amps[amps.length >> 1];
+    reps = reps.filter(r => r.amp >= rel * med);
+  }
+  // Fine serie: l'ultima "ripetizione" non torna indietro e il video continua (si rimette il bilanciere,
+  // si scende dalla sbarra, si va via). Conta solo se sembra un'alzata fallita: ampia come le altre e
+  // con l'atleta ancora lì per almeno un secondo.
+  const last = reps[reps.length - 1];
+  // ritmo: l'ultima che scende molto più piano delle altre (ci si piega per riposarsi) non conta
+  if (last && reps.length >= 2) {
+    const desc = r => t[r.bottom] - t[r.fd];
+    const others = reps.slice(0, -1).map(desc).sort((x, y) => x - y);
+    if (desc(last) > 2.5 * others[others.length >> 1] + 0.5) { reps.pop(); return reps; }
+  }
+  if (last && last.up < 0) {
+    const closed = reps.filter(r => r.up >= 0).map(r => r.amp).sort((x, y) => x - y);
+    const ref = closed.length ? closed[closed.length >> 1] : minAmp;
+    let seen = 0; for (let i = last.bottom; i < n; i++) if (Number.isFinite(v[i])) seen++;
+    const stays = t[n - 1] - t[last.bottom] <= 1.5 || seen * ((t[n - 1] - t[0]) / Math.max(1, n - 1)) >= 1;
+    // …e con il ritmo delle altre: scendere piano piano per appoggiarsi non è una ripetizione
+    const desc = r => t[r.bottom] - t[r.fd];
+    const others = reps.slice(0, -1).map(desc).sort((x, y) => x - y), slow = false;
+    if (!(last.amp >= 0.8 * ref && stays) || slow) reps.pop();
+  }
+  return reps;
 }
 
 // Trova tutte le ripetizioni: discesa (downAt) → punto più profondo → ritorno in posizione (locked).
