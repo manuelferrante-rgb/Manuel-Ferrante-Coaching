@@ -261,3 +261,83 @@ export function barFromPlate(clean, gray, gw, gh, vw, vh, shift) {
   filled.barTracked = true;
   return { filled, found: tr.filter(Boolean).length };
 }
+
+// Panca ripresa dai piedi o dalla testa: il bilanciere è una linea orizzontale lunga tra le due mani
+// (il disco si vede poco o niente). Si prende la fascia d'immagine tra le mani e si cerca, fotogramma per
+// fotogramma, quanto si è spostata in su o in giù (correlazione del profilo verticale, mediato su tante
+// colonne: regge anche se un pezzo è coperto). frames: [{ gray, hands: {xl, xr, y} | null }] (mani
+// dell'atleta viste bene, scala dei grigi); arm = lunghezza del braccio nella stessa scala.
+// Restituisce per fotogramma { y, score } (y = altezza del bilanciere) o null.
+export function trackBarLine(frames, w, h, arm, { minScore = 0.6 } = {}) {
+  const out = frames.map(() => null);
+  // fotogramma di partenza: mani ben separate (vista dai piedi/testa) e bilanciere in alto (braccia tese)
+  const ok = frames.map((f, i) => f.gray && f.hands && f.hands.xr - f.hands.xl > 0.8 * arm ? i : -1).filter(i => i >= 0);
+  if (ok.length < 5) return out;
+  const ys = ok.map(i => frames[i].hands.y).sort((a, b) => a - b), high = ys[Math.floor(0.2 * (ys.length - 1))];
+  const st = ok.find(i => frames[i].hands.y <= high);
+  const { xl, xr } = frames[st].hands;
+  const x0 = Math.max(0, Math.round(xl + 0.15 * (xr - xl))), x1 = Math.min(w - 1, Math.round(xr - 0.15 * (xr - xl)));
+  if (x1 - x0 < 6) return out;
+  const half = Math.max(4, Math.round(0.12 * arm)), range = Math.round(0.9 * arm);
+  const prof = (g, yc) => {
+    if (yc - half < 0 || yc + half >= h) return null;
+    const p = [];
+    for (let y = yc - half; y <= yc + half; y++) { let s = 0; for (let x = x0; x <= x1; x++) s += g[y * w + x]; p.push(s / (x1 - x0 + 1)); }
+    const m = p.reduce((a, v) => a + v, 0) / p.length; let n = 0;
+    for (let k = 0; k < p.length; k++) { p[k] -= m; n += p[k] * p[k]; }
+    n = Math.sqrt(n); return n > 1e-6 ? p.map(v => v / n) : null;
+  };
+  const y0 = Math.round(frames[st].hands.y);
+  const tpl = prof(frames[st].gray, y0); if (!tpl) return out;
+  const pass = (from, to, step) => {
+    let prev = y0;
+    for (let i = from; i !== to; i += step) {
+      const g = frames[i].gray; if (!g) continue;
+      let best = -2, by = prev;
+      // il bilanciere è nelle mani: lo si cerca vicino alle mani (una barra ferma del rack alla stessa
+      // altezza del bilanciere a braccia tese non si muove con loro); mani non viste: vicino a prima
+      const hy = frames[i].hands ? Math.round(frames[i].hands.y) : null;
+      const lo = hy != null ? hy - 0.3 * arm : prev - range / 2, hi = hy != null ? hy + 0.3 * arm : prev + range / 2;
+      for (let y = Math.round(lo); y <= Math.round(hi); y++) {
+        const p = prof(g, Math.round(y)); if (!p) continue;
+        let s = 0; for (let k = 0; k < p.length; k++) s += p[k] * tpl[k];
+        if (s > best) { best = s; by = Math.round(y); }
+      }
+      if (best >= minScore) { if (!out[i] || best > out[i].score) out[i] = { y: by, score: best }; prev = by; }
+    }
+  };
+  pass(st, frames.length, 1); pass(st, -1, -1);
+  return out;
+}
+
+// Panca vista dai piedi o dalla testa: l'altezza del bilanciere si prende dalla linea del bilanciere tra le
+// mani (trackBarLine). Si usa solo se le mani si vedono ben separate quasi sempre (vista di traverso) e la
+// linea si trova quasi ovunque; altrimenti null (si tengono i polsi).
+export function barFromLine(clean, gray, gw, gh, vw, vh, shift) {
+  const sc = gw / vw;
+  const sh = i => shift?.[i] ? { x: shift[i].dx * vw, y: shift[i].dy * vh } : { x: 0, y: 0 };
+  const lms = clean.filter(f => f.lm).map(f => f.lm);
+  if (lms.length < 10) return null;
+  const arms = lms.map(l => Math.hypot((l[11].x - l[13].x) * vw, (l[11].y - l[13].y) * vh) + Math.hypot((l[13].x - l[15].x) * vw, (l[13].y - l[15].y) * vh)).sort((a, b) => a - b);
+  const arm = arms[arms.length >> 1] * sc;
+  const hands = clean.map((f, i) => {
+    const l = f.lm; if (!l || Math.min(l[15].visibility ?? 0, l[16].visibility ?? 0) < 0.5) return null;
+    const a = (l[15].x * vw + sh(i).x) * sc, b = (l[16].x * vw + sh(i).x) * sc;
+    return { xl: Math.min(a, b), xr: Math.max(a, b), y: ((l[15].y + l[16].y) / 2 * vh + sh(i).y) * sc };
+  });
+  const sep = hands.filter(h => h && h.xr - h.xl > 0.8 * arm).length / lms.length;
+  if (sep < 0.9) return null;
+  const tr = trackBarLine(gray.map((g, i) => ({ gray: g, hands: hands[i] })), gw, gh, arm);
+  const found = tr.filter(Boolean).length;
+  if (found < 0.8 * clean.length) return null;
+  const filled = clean.map((f, i) => {
+    if (!f.lm) return f;
+    const lm = f.lm.map(p => ({ ...p }));
+    const y = tr[i] ? (tr[i].y / sc - sh(i).y) / vh : NaN;
+    for (const k of [15, 16]) lm[k] = Number.isFinite(y) ? { ...lm[k], y, visibility: Math.max(0.9, lm[k].visibility ?? 0) } : { ...lm[k], visibility: 0 };
+    if (f.lm.orig) Object.defineProperty(lm, 'orig', { value: f.lm.orig });
+    return { ...f, lm };
+  });
+  filled.barTracked = true;
+  return { filled, found, sep };
+}

@@ -3,7 +3,7 @@
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
 import { LIFTS, LM, SQUAT, recognize } from './engine.js';
 import { pickPerson, countPeople, endMessage, detectLift, unclear } from './core.js';
-import { trackPlate, trackPatch, barFromPlate } from './plates.js';
+import { trackPlate, trackPatch, barFromPlate, barFromLine } from './plates.js';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 
@@ -339,7 +339,17 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   // panca: se le mani si vedono male (dietro il montante del rack o i dischi) le ripetizioni si perdono;
   // il disco invece si vede bene: si segue lui per sapere dov'è il bilanciere
   if (state.lift === 'panca' && result.verdict !== 'unclear') {
-    try { const r3 = benchWithPlate(raw, prep, clean, result, vw, vh); if (r3) ({ clean, result } = r3); } catch (e) { console.warn(e); }
+    // vista dai piedi o dalla testa: il bilanciere è una linea tra le mani, si segue lei (plates.js)
+    let done = false;
+    try {
+      if (raw.some(f => f.gray)) {
+        const sel = pickPerson(prep.frames, 'panca', vw, vh);
+        const B = barFromLine(sel, raw.map(f => f.gray), GRAY_W, Math.round(GRAY_W * vh / vw), vw, vh, prep.shift);
+        state.benchLine = B ? { found: B.found, sep: B.sep } : null; // per ?debug
+        if (B) { const r2 = LIFTS.panca.analyze(B.filled, vw, vh); if (r2.verdict !== 'unclear') { if (r2.replay) r2.replay.shift = result.replay?.shift; result = r2; done = true; } }
+      }
+    } catch (e) { console.warn(e); }
+    if (!done) try { const r3 = benchWithPlate(raw, prep, clean, result, vw, vh); if (r3) ({ clean, result } = r3); } catch (e) { console.warn(e); }
   }
   if (state.lift === 'stacco' && result.verdict !== 'unclear') {
     try { const r3 = deadliftWithPlate(raw, prep, result, vw, vh); if (r3) ({ result } = r3); } catch (e) { console.warn(e); }
