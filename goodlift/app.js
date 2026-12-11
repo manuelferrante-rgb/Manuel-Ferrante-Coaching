@@ -285,8 +285,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   };
   const gone = () => document.body.dataset.screen !== 'scan';
   state.timing.ready = performance.now() - T0;
-  let frames = await samplePlaying(video, model, win[0], win[1], onPose, gone);
-  if (frames === null) frames = await sampleSeeking(video, model, win[0], win[1], total, onPose, gone); // senza riproduzione: a salti
+  // a salti (stesso video = stesso risultato); ?play per la vecchia analisi mentre il video scorre
+  let frames = QS.has('play') ? await samplePlaying(video, model, win[0], win[1], onPose, gone) : null;
+  if (frames === null) frames = await sampleSeeking(video, model, win[0], win[1], total, onPose, gone);
   if (!frames) { alive = false; return; } // l'utente è tornato indietro
   let raw = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
   state.timing.sampled = performance.now() - T0;
@@ -718,16 +719,53 @@ async function sampleSecond(video, from, to, total, onProgress, onLm, gone) {
   return frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
 }
 
-// Analisi a salti (browser senza requestVideoFrameCallback): più lenta ma funziona ovunque.
+// Analisi "a salti": un fotogramma ogni STEP secondi, sempre agli stessi istanti. Così lo stesso video dà
+// sempre lo stesso risultato, su qualsiasi telefono (mentre il video scorre, invece, quali fotogrammi si
+// riescono ad analizzare dipende da quanto è veloce il telefono: risultati diversi a ogni prova).
 async function sampleSeeking(video, model, from, to, total, onPose, gone) {
   const frames = [];
-  for (let t = from; t <= to + 1e-6; t += STEP) {
-    if (gone()) return false;
-    await seekTo(video, Math.min(t, Math.max(0, total - 0.02)));
+  const probe = { left: 6, one: 0, many: false };
+  state.people = { probe };
+  const n = Math.floor((to - from) / STEP + 1e-6);
+  const base = lastTs + 1000; // in modalità veloce il modello usa il tempo del video, non l'orologio
+  const at = k => Math.min(from + k * STEP, Math.max(0, total - 0.02));
+  const done = new Set();
+  const grab = async k => {
+    const t = at(k);
+    await seekTo(video, t);
     let poses = [];
-    try { poses = toPoses(detect(model, video)); } catch (e) { console.warn(e); }
-    frames.push({ t: video.currentTime, poses, gray: grabGray(video) });
-    onPose(video.currentTime, poses, frames);
+    // modalità veloce: tempi in ordine crescente (si torna indietro solo in modalità immagine)
+    try { poses = toPoses(model.__mode === 'IMAGE' ? model.detect(video) : model.detectForVideo(video, (lastTs = Math.max(lastTs + 1, Math.round(base + t * 1000))))); } catch (e) { console.warn(e); }
+    done.add(k);
+    return { t, poses, gray: grabGray(video) };
+  };
+  // Da fermo (nessun punto del corpo si muove per più di 0,6 s) si salta 3 fotogrammi alla volta; appena
+  // qualcosa si muove si torna indietro a prendere quelli saltati. La scelta dipende solo dal video.
+  const ids = MOVER[state.lift] || [23, 24];
+  const key = poses => { const lm = pickPerson([{ t: 0, poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm; return lm ? [ids, [23, 24], [15, 16], [11, 12]].map(([a, b]) => (lm[a].y + lm[b].y) / 2) : null; };
+  let prev = null, prevT = 0, still = 0;
+  for (let k = 0; k <= n;) {
+    if (gone()) return false;
+    const f = await grab(k);
+    const y = key(f.poses);
+    const moving = !y || !prev || y.some((v, j) => Math.abs(v - prev[j]) / Math.max(1e-3, f.t - prevT) > 0.05);
+    if (moving && still > 0.6 && model.__mode === 'IMAGE') {
+      // movimento dopo un salto: si riempiono i fotogrammi saltati
+      for (let j = k - 1; j >= 0 && !done.has(j); j--) frames.push(await grab(j));
+    }
+    still = moving ? 0 : still + (f.t - prevT);
+    prev = y; prevT = f.t;
+    frames.push(f);
+    if (probe.left > 0 && model.__mode === 'IMAGE') {
+      const c = countPeople(f.poses, video.videoWidth, video.videoHeight);
+      if (c > 1) probe.many = true; else if (c === 1) probe.one++;
+      if (--probe.left === 0 && !probe.many && probe.one >= 4) {
+        try { await model.setOptions({ runningMode: 'VIDEO', numPoses: 1 }); model.__mode = 'VIDEO'; model.__numPoses = 1; state.people.single = true; } catch (e) { console.warn(e); }
+      }
+    }
+    frames.sort((p, q) => p.t - q.t);
+    onPose(f.t, f.poses, frames);
+    k += still > 0.6 ? 3 : 1;
   }
   return frames;
 }
@@ -778,8 +816,10 @@ function seekTo(video, t) {
     let done = false;
     const finish = () => { if (done) return; done = true; video.removeEventListener('seeked', onSeeked); res(); };
     const onSeeked = () => {
-      // aspetta che il fotogramma sia davvero pronto da leggere
-      if ('requestVideoFrameCallback' in video) { video.requestVideoFrameCallback(() => finish()); setTimeout(finish, 40); }
+      // il fotogramma nuovo è pronto da leggere (a video fermo il segnale "nuovo fotogramma" spesso non
+      // arriva: si aspetta solo se il fotogramma non è ancora decodificato)
+      if (video.readyState >= 2) requestAnimationFrame(() => finish());
+      else if ('requestVideoFrameCallback' in video) { video.requestVideoFrameCallback(() => finish()); setTimeout(finish, 400); }
       else finish();
     };
     video.addEventListener('seeked', onSeeked);
