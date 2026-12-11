@@ -253,6 +253,12 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
     // il modello perde l'atleta per un attimo al petto (n07): se c'è prima e dopo, la ripetizione c'è
     return seen >= Math.max(3, 0.6 * (r.end - r.fd + 1)) || (seen >= 3 && b.present[r.fd] && last >= r.end - 2 && gap <= 1.6);
   }).filter((r, k, all) => {
+    // appena sdraiato, le mani dal petto al bilanciere sui ganci (n24) sembrano una ripetizione: se
+    // l'atleta è entrato nel video da meno di 2 s e la ripetizione dopo arriva molto più tardi, non conta
+    if (k !== 0 || all.length < 2) return true;
+    const first = b.present.findIndex(Boolean);
+    return !(first >= 0 && t[first] > 1 && t[r.desc] - t[first] < 2 && t[all[1].fd] - t[r.end] > 8);
+  }).filter((r, k, all) => {
     // l'ultima "ripetizione" mentre l'atleta si tira su a sedere o si alza (dopo aver rimesso il
     // bilanciere, n24) non conta: subito dopo il busto è dritto
     if (k !== all.length - 1) return true;
@@ -702,14 +708,22 @@ export function analyzeDip(frames, width, height, cfg = DIP) {
   const hasData = t.map((_, i) => !!(S[i] && E[i] && W[i]));
   const top = pct(sy, 0.08);
   const lockElb = Math.min(cfg.lockElbowDeg, pct(elbow, 0.9) - cfg.lockRelDeg);
-  const locked = t.map((_, i) => elbow[i] >= lockElb && sy[i] <= top + cfg.topRatio * arm);
+  // gomito teso e spalle in alto (col gomito ben teso basta tornare vicino alla cima: n05 a 176° e 0,11 braccia)
+  const locked = t.map((_, i) => elbow[i] >= lockElb && sy[i] <= top + (elbow[i] >= lockElb + 10 ? 2 : 1) * cfg.topRatio * arm);
   const wy = b.y(W), grip = median(wy.filter((_, i) => locked[i])); // le mani sulle parallele
   const onBars = ({ bottom }) => !Number.isFinite(grip) || handsOn(t, i => Number.isFinite(wy[i]) ? Math.abs(wy[i] - grip) <= 0.3 * arm : null, bottom);
   // Ripetizioni: le spalle scendono rispetto alle mani e tornano su (in braccia). Misurate rispetto
   // alle mani, così il telefono in mano non conta.
   const reps = countReps(t, t.map((_, i) => S[i] && W[i] ? (S[i].y - W[i].y) / arm : NaN), { minAmp: 0.25 }).filter(r => {
     let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
-    return seen >= Math.max(3, 0.6 * (r.end - r.fd + 1));
+    if (!(seen >= Math.max(3, 0.6 * (r.end - r.fd + 1)))) return false;
+    // nel dip le mani stanno ferme sulle parallele e si muovono le spalle (polsi ≤ 0,11 braccia, spalle
+    // 0,3-0,5 nei video veri). Se i polsi si muovono più delle spalle è un'altra cosa: salire sulle
+    // parallele (n05), sistemarsi la cintura in piedi (n06)
+    const z = r.up >= 0 ? r.up : r.end;
+    const range = P => { const ys = []; for (let i = r.fd; i <= z; i++) if (P[i]) ys.push(P[i].y); ys.sort((x, y) => x - y); return ys.length >= 3 ? (ys[Math.floor(ys.length * 0.9)] - ys[Math.floor(ys.length * 0.1)]) / arm : NaN; };
+    const wr = range(W), sr = range(S);
+    return !(wr > 0.25 && wr > 1.2 * sr);
   }).map(r => {
     let up = -1, seenElb = false;
     for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(elbow[i])) seenElb = true; if (locked[i]) { up = i; break; } }
