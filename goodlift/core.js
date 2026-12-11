@@ -431,7 +431,8 @@ export function countReps(t, v, { minAmp, rel = 0.45 } = {}) {
     // …e con il ritmo delle altre: scendere piano piano per appoggiarsi non è una ripetizione
     const desc = r => t[r.bottom] - t[r.fd];
     const others = reps.slice(0, -1).map(desc).sort((x, y) => x - y), slow = false;
-    if (!(last.amp >= 0.8 * ref && stays) || slow) reps.pop();
+    // molto più ampia delle altre: non è più l'alzata (mani che lasciano il bilanciere o la sbarra)
+    if (!(last.amp >= 0.8 * ref && (!closed.length || last.amp <= 1.6 * ref) && stays) || slow) reps.pop();
   }
   return reps;
 }

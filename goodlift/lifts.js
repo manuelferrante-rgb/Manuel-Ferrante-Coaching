@@ -192,7 +192,8 @@ const dropLastIfHandsLeave = (b, reps) => {
   const last = reps[reps.length - 1]; if (!last) return reps;
   const wy = b.y(b.series.W), ref = wy[last.desc];
   if (!Number.isFinite(ref)) return reps;
-  for (let i = last.desc; i <= last.end; i++) if (Number.isFinite(wy[i]) && Math.abs(wy[i] - ref) > 0.4 * b.arm) return reps.slice(0, -1);
+  const to = last.up >= 0 ? last.up : last.end; // fino al ritorno: dopo può scendere dalla sbarra
+  for (let i = last.desc; i <= to; i++) if (Number.isFinite(wy[i]) && Math.abs(wy[i] - ref) > 0.4 * b.arm) return reps.slice(0, -1);
   return reps;
 };
 const firstFrom = (arr, from, cond) => { for (let i = Math.max(0, from); i < arr.length; i++) if (cond(i)) return i; return -1; };
@@ -204,6 +205,19 @@ const lastBefore = (from, cond) => { for (let i = from; i >= 0; i--) if (cond(i)
 export function analyzeBench(frames, width, height, cfg = BENCH) {
   const b = prepare(frames, width, height, 'panca', ['S', 'E', 'W']);
   if (b.error) return b.error;
+  // In panca l'atleta è sdraiato: busto orizzontale (di lato) o, ripreso dai piedi o dalla testa, busto
+  // cortissimo rispetto alle spalle. Se la persona vista sta in piedi (lo spotter: il primo modello a
+  // volte non vede chi è sdraiato, 8776, 8778) non è una panca: si dice "non riesco" e parte il secondo occhio.
+  {
+    const ly = [], ends = [];
+    for (const f of frames) {
+      const l = f.lm; if (!l) continue;
+      const sx = (l[11].x + l[12].x) / 2 * width, sy = (l[11].y + l[12].y) / 2 * height, hx = (l[23].x + l[24].x) / 2 * width, hy = (l[23].y + l[24].y) / 2 * height;
+      ly.push(Math.abs(sx - hx) / (Math.abs(sx - hx) + Math.abs(sy - hy) + 1e-6));
+      ends.push(Math.abs(l[11].x - l[12].x) * width / (Math.hypot(sx - hx, sy - hy) + 1e-6));
+    }
+    if (ly.length && median(ly) < 0.4 && median(ends) < 0.9) return unclear('Non vedo nessuno sdraiato sulla panca. Riprendi la panca di lato, con tutto il corpo nell\'inquadratura.', 'panca');
+  }
   const { t, dt, series: { S, E, W, H, A, T }, arm, torso, elbow } = b;
   let bar = b.y(W);
   // il polso del lato scelto fuori dall'immagine o coperto (9282): il bilanciere è orizzontale, la
@@ -481,7 +495,10 @@ function hangPhases(b, cfg, allowAbove = false) {
   const reps = countReps(t, rel.map(r => -r / arm), { minAmp: 0.35 }).filter(r => {
     let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
     if (!(seen >= Math.max(3, 0.6 * (r.end - r.fd + 1)))) return false;
-    if (!(rel[r.desc] >= 0.3 * arm)) return false; // appeso alla partenza
+    // appeso alla partenza (il punto più vicino visto, entro mezzo secondo)
+    let r0 = NaN;
+    for (let d = 0; !Number.isFinite(r0) && d < t.length; d++) for (const i of [r.desc - d, r.desc + d]) if (Number.isFinite(rel[i]) && Math.abs(t[i] - t[r.desc]) <= 0.5) { r0 = rel[i]; break; }
+    if (!(r0 >= 0.3 * arm)) return false;
     // mani sulla sbarra: a trazioni nel punto più alto; nel muscle up alla partenza (sopra la sbarra i
     // polsi ruotano e il modello li vede male)
     return onBar(allowAbove ? { bottom: r.desc } : r);
