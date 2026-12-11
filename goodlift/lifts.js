@@ -367,6 +367,26 @@ export function analyzeDeadlift(frames, width, height, cfg = DEADLIFT) {
   const firstData = hasData.indexOf(true);
   // Per lo stacco la ripetizione va da terra alla chiusura: "giù" = bilanciere vicino a terra.
   const onFloor = t.map((_, i) => bar[i] > floor - cfg.liftRatio * body);
+  // Bilanciere seguito nell'immagine (app.js, plates.js trackBar): si contano le tirate sul disco, che è
+  // il bilanciere vero (le mani il modello le vede male: 6139 e n03 contavano 1 e 3 tirate su 5 e 9).
+  // Tirata = il disco sale da terra (almeno il 10% del corpo) e ci torna, salita vista davvero.
+  if (frames.barTracked) {
+    const rs = countReps(t, bar.map(y => -y / body), { minAmp: 0.1, maxGap: 1 }).map(r => {
+      let lk = -1, seenLegs = false;
+      for (let i = r.fd; i <= r.end; i++) { if (Number.isFinite(knee[i]) && Number.isFinite(hip[i])) seenLegs = true; if (locked[i]) { lk = i; break; } }
+      if (lk < 0 && !seenLegs) lk = r.bottom; // gambe non viste: la chiusura non si giudica
+      // la tirata parte dall'ultimo istante con il bilanciere a terra prima di salire
+      const low = -bar[r.desc] / body;
+      let ls = r.desc;
+      for (let i = r.bottom; i >= r.desc; i--) if (Number.isFinite(bar[i]) && -bar[i] / body <= low + 0.15 * r.amp) { ls = i; break; }
+      // una tirata vera si vede passare per le altezze intermedie (almeno 2 fotogrammi tra il 20% e l'80%
+      // della salita); un salto di colpo è il disco scambiato con un altro cerchio (6139 nel browser)
+      let mid = 0;
+      for (let i = ls; i <= r.bottom; i++) { const v = -bar[i] / body - low; if (v >= 0.2 * r.amp && v <= 0.8 * r.amp) mid++; }
+      return { ls, lk, seen: r.desc > 0, mid };
+    }).filter(r => r.mid >= 2);
+    return judgeDeadlift(rs);
+  }
   const reps = [];
   let from = firstData;
   while (from >= 0 && from < t.length) {
@@ -405,65 +425,69 @@ export function analyzeDeadlift(frames, width, height, cfg = DEADLIFT) {
     if (r.lk >= 0) for (let i = r.lk; i < t.length && t[i] - t[r.lk] <= 2; i++) if (Number.isFinite(hx[i]) && Number.isFinite(endX) && Math.abs(hx[i] - endX) > 0.3 * body) away = true;
     if (shortTouch && away) reps.pop();
   }
-  if (!reps.length) return unclear('Non ho visto uno stacco: il bilanciere non si stacca da terra.', 'stacco');
-  const toes = median(t.map((_, i) => T[i] && Hl[i] ? T[i].x - Hl[i].x : NaN));
+  return judgeDeadlift(reps);
 
-  const aheads = [];
-  const judged = reps.map(({ ls: liftStart, lk: lockIdx, seen: startSeen }, k) => {
-    const checks = [], warnings = [];
-    const drop = reversal(t, bar, liftStart, lockIdx >= 0 ? lockIdx : t.length - 1, cfg.dropRatio * body, cfg.dropMinSec);
-    checks.push(drop >= 0
-      ? { id: 'noDrop', label: 'Tirata senza discese del bilanciere', status: 'fail', detail: 'Il bilanciere è sceso durante la tirata.', t: [t[drop], t[drop]] }
-      : { id: 'noDrop', label: 'Tirata senza discese del bilanciere', status: startSeen ? 'pass' : 'unknown', detail: startSeen ? 'Tirata continua.' : 'Il video inizia con il bilanciere già staccato da terra.' });
+  function judgeDeadlift(reps) {
+    if (!reps.length) return unclear('Non ho visto uno stacco: il bilanciere non si stacca da terra.', 'stacco');
+    const toes = median(t.map((_, i) => T[i] && Hl[i] ? T[i].x - Hl[i].x : NaN));
 
-    if (lockIdx < 0) {
-      let peak = liftStart; for (let i = liftStart; i < t.length; i++) if (bar[i] < bar[peak]) peak = i;
-      const short = t[t.length - 1] - t[peak] < 0.6;
-      checks.push({ id: 'lockout', label: 'Chiusura a gambe e anche tese', status: short ? 'unknown' : 'fail', detail: short ? 'Il video finisce prima della chiusura.' : 'Chiusura incompleta: ginocchia o anche non distese.' });
-    } else checks.push({ id: 'lockout', label: 'Chiusura a gambe e anche tese', status: 'pass', detail: 'Ginocchia e anche distese.', t: [t[lockIdx], t[lockIdx]] });
+    const aheads = [];
+    const judged = reps.map(({ ls: liftStart, lk: lockIdx, seen: startSeen }, k) => {
+      const checks = [], warnings = [];
+      const drop = reversal(t, bar, liftStart, lockIdx >= 0 ? lockIdx : t.length - 1, cfg.dropRatio * body, cfg.dropMinSec);
+      checks.push(drop >= 0
+        ? { id: 'noDrop', label: 'Tirata senza discese del bilanciere', status: 'fail', detail: 'Il bilanciere è sceso durante la tirata.', t: [t[drop], t[drop]] }
+        : { id: 'noDrop', label: 'Tirata senza discese del bilanciere', status: startSeen ? 'pass' : 'unknown', detail: startSeen ? 'Tirata continua.' : 'Il video inizia con il bilanciere già staccato da terra.' });
 
-    let ahead = NaN;
-    if (lockIdx >= 0) {
-      const facing = Number.isFinite(toes) && Math.abs(toes) > 2 ? Math.sign(toes)
-        : Math.sign(median(t.slice(liftStart, liftStart + 6).map((_, j) => K[liftStart + j] && H[liftStart + j] ? K[liftStart + j].x - H[liftStart + j].x : NaN)) || 1);
-      const vals = [];
-      for (let i = lockIdx; i < t.length && t[i] - t[lockIdx] <= 0.6; i++) if (S[i] && W[i]) vals.push((S[i].x - W[i].x) * facing);
-      ahead = median(vals);
-    }
-    aheads.push(ahead);
-    if (b.frontal) checks.push({ id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'unknown', detail: 'Da davanti non si vede se la spalla è dietro il bilanciere: per questo controllo riprendi di lato.' });
-    else if (!Number.isFinite(ahead)) checks.push({ id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'unknown', detail: 'In chiusura non vedo bene spalla e bilanciere.' });
-    else checks.push(ahead > cfg.shoulderTolRatio * body
-      ? { id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'fail', detail: 'In chiusura la spalla resta davanti al bilanciere.', t: [t[lockIdx], t[lockIdx]] }
-      : { id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'pass', detail: 'In chiusura la spalla è dietro il bilanciere.', t: [t[lockIdx], t[lockIdx]] });
+      if (lockIdx < 0) {
+        let peak = liftStart; for (let i = liftStart; i < t.length; i++) if (bar[i] < bar[peak]) peak = i;
+        const short = t[t.length - 1] - t[peak] < 0.6;
+        checks.push({ id: 'lockout', label: 'Chiusura a gambe e anche tese', status: short ? 'unknown' : 'fail', detail: short ? 'Il video finisce prima della chiusura.' : 'Chiusura incompleta: ginocchia o anche non distese.' });
+      } else checks.push({ id: 'lockout', label: 'Chiusura a gambe e anche tese', status: 'pass', detail: 'Ginocchia e anche distese.', t: [t[lockIdx], t[lockIdx]] });
 
-    // comando «giù»: in chiusura si resta fermi finché il giudice non lo dà. Se il bilanciere riparte
-    // verso terra quasi subito: valida, ma in arancione (occhio ai comandi)
-    if (lockIdx >= 0) {
-      const lockY = Math.min(...bar.slice(lockIdx, lockIdx + 3).filter(Number.isFinite));
-      const goes = firstFrom(bar, lockIdx, i => bar[i] > lockY + 0.06 * body);
-      if (goes >= 0) {
-        const hold = t[goes] - t[lockIdx];
-        checks.push(hold >= 0.4
-          ? { id: 'downCmd', label: 'Fermo in chiusura (comando «giù»)', status: 'pass', detail: `Fermo di ${fmt(hold)} s in chiusura.`, t: [t[lockIdx], t[goes]] }
-          : { id: 'downCmd', label: 'Fermo in chiusura (comando «giù»)', status: 'cmd', detail: `Riabbassi subito (${fmt(hold)} s): in gara resta fermo finché il giudice non dà il comando «giù».`, t: [t[lockIdx], t[goes]] });
+      let ahead = NaN;
+      if (lockIdx >= 0) {
+        const facing = Number.isFinite(toes) && Math.abs(toes) > 2 ? Math.sign(toes)
+          : Math.sign(median(t.slice(liftStart, liftStart + 6).map((_, j) => K[liftStart + j] && H[liftStart + j] ? K[liftStart + j].x - H[liftStart + j].x : NaN)) || 1);
+        const vals = [];
+        for (let i = lockIdx; i < t.length && t[i] - t[lockIdx] <= 0.6; i++) if (S[i] && W[i]) vals.push((S[i].x - W[i].x) * facing);
+        ahead = median(vals);
       }
-    }
-    // chiusa ma il video finisce prima che il bilanciere torni a terra: valida, con una nota
-    if (lockIdx >= 0 && firstFrom(onFloor, lockIdx, i => onFloor[i]) < 0) warnings.push('Il video finisce prima che riporti il bilanciere a terra: non l\'ho potuto vedere, ma l\'alzata è già completa.');
-    return { checks, warnings, key: { start: t[liftStart], focus: lockIdx >= 0 ? t[lockIdx] : t[liftStart], end: lockIdx >= 0 ? t[lockIdx] : null } };
-  });
+      aheads.push(ahead);
+      if (b.frontal) checks.push({ id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'unknown', detail: 'Da davanti non si vede se la spalla è dietro il bilanciere: per questo controllo riprendi di lato.' });
+      else if (!Number.isFinite(ahead)) checks.push({ id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'unknown', detail: 'In chiusura non vedo bene spalla e bilanciere.' });
+      else checks.push(ahead > cfg.shoulderTolRatio * body
+        ? { id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'fail', detail: 'In chiusura la spalla resta davanti al bilanciere.', t: [t[lockIdx], t[lockIdx]] }
+        : { id: 'shoulder', label: 'Spalla dietro il bilanciere', status: 'pass', detail: 'In chiusura la spalla è dietro il bilanciere.', t: [t[lockIdx], t[lockIdx]] });
 
-  return assemble('stacco', b, judged, [], {
-    path: { a: 'W', label: 'Traiettoria bilanciere' },
-    trail: 'W',
-    focus: {
-      a: 'S', b: 'H',
-      vline: i => W[i] ? W[i].x : null, // linea verticale del bilanciere
-      label: () => { const a = aheads.find(Number.isFinite); return !Number.isFinite(a) ? null : a > cfg.shoulderTolRatio * body ? ['SPALLA DAVANTI AL BILANCIERE', true] : ['SPALLA DIETRO IL BILANCIERE', false]; },
-    },
-    dropText: 'IL BILANCIERE SCENDE',
-  });
+      // comando «giù»: in chiusura si resta fermi finché il giudice non lo dà. Se il bilanciere riparte
+      // verso terra quasi subito: valida, ma in arancione (occhio ai comandi)
+      if (lockIdx >= 0) {
+        const lockY = Math.min(...bar.slice(lockIdx, lockIdx + 3).filter(Number.isFinite));
+        const goes = firstFrom(bar, lockIdx, i => bar[i] > lockY + 0.06 * body);
+        if (goes >= 0) {
+          const hold = t[goes] - t[lockIdx];
+          checks.push(hold >= 0.4
+            ? { id: 'downCmd', label: 'Fermo in chiusura (comando «giù»)', status: 'pass', detail: `Fermo di ${fmt(hold)} s in chiusura.`, t: [t[lockIdx], t[goes]] }
+            : { id: 'downCmd', label: 'Fermo in chiusura (comando «giù»)', status: 'cmd', detail: `Riabbassi subito (${fmt(hold)} s): in gara resta fermo finché il giudice non dà il comando «giù».`, t: [t[lockIdx], t[goes]] });
+        }
+      }
+      // chiusa ma il video finisce prima che il bilanciere torni a terra: valida, con una nota
+      if (lockIdx >= 0 && firstFrom(onFloor, lockIdx, i => onFloor[i]) < 0) warnings.push('Il video finisce prima che riporti il bilanciere a terra: non l\'ho potuto vedere, ma l\'alzata è già completa.');
+      return { checks, warnings, key: { start: t[liftStart], focus: lockIdx >= 0 ? t[lockIdx] : t[liftStart], end: lockIdx >= 0 ? t[lockIdx] : null } };
+    });
+
+    return assemble('stacco', b, judged, [], {
+      path: { a: 'W', label: 'Traiettoria bilanciere' },
+      trail: 'W',
+      focus: {
+        a: 'S', b: 'H',
+        vline: i => W[i] ? W[i].x : null, // linea verticale del bilanciere
+        label: () => { const a = aheads.find(Number.isFinite); return !Number.isFinite(a) ? null : a > cfg.shoulderTolRatio * body ? ['SPALLA DAVANTI AL BILANCIERE', true] : ['SPALLA DIETRO IL BILANCIERE', false]; },
+      },
+      dropText: 'IL BILANCIERE SCENDE',
+    });
+  }
 }
 
 // ── TRAZIONI ───────────────────────────────────────────────────────────

@@ -326,3 +326,13 @@ Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `
   8778, 8887, n07, n24, n42: polsi visti male → servirebbe seguire il bilanciere), dip (n05 la salita sulle
   parallele sembra un dip; n06 si sistema/cammina in piedi: le caviglie di MediaPipe non sono affidabili
   per dire "piedi a terra"), squat 8785 (anca e caviglia sbagliate dietro il disco).
+- 12 dic: **stacco contato sul disco** (plates.js). `findCircle`: punteggio = frazione di circonferenza
+  vista (64 punti, bordo nella direzione del raggio; prima un cerchio perfetto prendeva 0,11), rifinito
+  con ovali verticali (disco visto di sbieco). `trackBar`: sceglie il disco tra i cerchi vicino alle mani
+  raggruppandoli per posizione orizzontale e grandezza, vince il gruppo che si muove su e giù; poi raggio
+  fisso, stessa verticale, all'altezza delle mani, non inventa se non lo trova. `barFromPlate`: altezza
+  bilanciere = disco (+ scarto medio dal polso). Nello stacco (`frames.barTracked`) tirate = countReps sul
+  disco (≥10% del corpo, salita vista senza buchi > 1 s, almeno 2 fotogrammi a metà salita: un salto da
+  un cerchio a un altro non è una tirata), partenza = ultimo istante a terra. Risultato nel browser:
+  6139 5/5 valide, n03 9, 9383 1, n12 1 (prima 1, 3-8, 2, 1). Sulla panca il disco NON funziona (coperto
+  dai montanti: 9428 1 invece di 8): non usato. Prova senza browser: tools in scratchpad (grigi da ffmpeg).

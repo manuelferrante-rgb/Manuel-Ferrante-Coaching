@@ -3,7 +3,7 @@
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
 import { LIFTS, LM, SQUAT, recognize } from './engine.js';
 import { pickPerson, countPeople, endMessage, detectLift, unclear } from './core.js';
-import { trackPlate, trackPatch } from './plates.js';
+import { trackPlate, trackPatch, barFromPlate } from './plates.js';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 
@@ -341,8 +341,8 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   if (state.lift === 'panca' && result.verdict !== 'unclear') {
     try { const r3 = benchWithPlate(raw, prep, clean, result, vw, vh); if (r3) ({ clean, result } = r3); } catch (e) { console.warn(e); }
   }
-  if (state.lift === 'stacco' && result.reps?.length > 1) {
-    try { const r3 = deadliftWithPlate(raw, clean, result, vw, vh); if (r3) ({ result } = r3); } catch (e) { console.warn(e); }
+  if (state.lift === 'stacco' && result.verdict !== 'unclear') {
+    try { const r3 = deadliftWithPlate(raw, prep, result, vw, vh); if (r3) ({ result } = r3); } catch (e) { console.warn(e); }
   }
   // anche dopo il secondo occhio nessuno fa una delle sei alzate (es. curl coi manubri): meglio
   // chiedere che inventare un verdetto
@@ -478,28 +478,19 @@ function plateTrack(result, raw, vw, vh) {
   return { found, sc, body };
 }
 
-// Stacco: le mani salgono anche quando si lascia il bilanciere e ci si rialza (fine serie) o si
-// arriva al bilanciere. Se il disco si vede, una ripetizione vera lo fa salire: le altre non contano.
-function deadliftWithPlate(raw, clean, result, vw, vh) {
-  if (!(result.reps?.length >= 2)) return null; // una sola ripetizione: niente da scartare
-  const P = plateTrack(result, raw, vw, vh); if (!P) return null;
-  let { found, sc, body } = P;
-  // disco non trovato come cerchio (visto di sbieco, giallo su sfondo chiaro): si segue il pezzo di
-  // immagine con mani, bilanciere e disco, partendo dalla chiusura della prima ripetizione (9383)
-  if (found.filter(Boolean).length < 0.5 * raw.length) found = deadliftPatch(raw, clean, result, vw, vh, sc);
-  if (!found || found.filter(Boolean).length < 0.5 * raw.length) return null;
-  const y = found.map(c => c ? c.y / sc : NaN); // pixel del video (copia non stabilizzata)
-  const near = (tt) => { let best = NaN, bd = 0.25; clean.forEach((f, i) => { const d = Math.abs(f.t - tt); if (Number.isFinite(y[i]) && d <= bd) { bd = d; best = y[i]; } }); return best; };
-  const fake = (result.reps || []).filter(r => {
-    const a = near(r.key?.start), b = near(r.key?.focus);
-    return Number.isFinite(a) && Number.isFinite(b) && a - b < 0.06 * body / sc;
-  });
-  state.deadPlate = { reps: (result.reps || []).length, fake: fake.map(r => r.n) }; // per ?debug
-  if (!fake.length || fake.length === result.reps.length) return null;
-  const keep = clean.slice(); keep.skipReps = fake.map(r => r.key.start);
-  const r2 = LIFTS.stacco.analyze(keep, vw, vh);
+// Stacco: l'altezza del bilanciere si prende dal disco seguito nell'immagine (plates.js barFromPlate).
+function deadliftWithPlate(raw, prep, result, vw, vh) {
+  if (!raw.some(f => f.gray)) return null;
+  const gh = Math.round(GRAY_W * vh / vw);
+  const sel = pickPerson(prep.frames, 'stacco', vw, vh); // punti stabilizzati, stessi indici di raw
+  const B = barFromPlate(sel, raw.map(f => f.gray), GRAY_W, gh, vw, vh, prep.shift);
+  state.deadPlate = { found: B?.found ?? 0, frames: raw.length }; // per ?debug
+  if (!B) return null;
+  const r2 = LIFTS.stacco.analyze(B.filled, vw, vh);
+  state.deadPlate.before = (result.reps || []).length; state.deadPlate.after = (r2.reps || []).length;
+  if (r2.verdict === 'unclear') return null;
   if (r2.replay) r2.replay.shift = result.replay?.shift;
-  return r2.verdict === 'unclear' ? null : { clean, result: r2 };
+  return { result: r2 };
 }
 
 // arancione: "ai comandi" (fermo al petto, giù nello stacco) o "alla tecnica" (gomito in panca, ginocchia
@@ -507,21 +498,6 @@ function deadliftWithPlate(raw, clean, result, vw, vh) {
 function cmdWord(result) {
   const cs = (result.reps || [result]).flatMap(r => r.checks || []).filter(c => c.status === 'cmd');
   return cs.length && cs.every(c => c.id === 'chestHold' || c.id === 'downCmd') ? 'ai comandi' : 'alla tecnica';
-}
-
-function deadliftPatch(raw, clean, result, vw, vh, sc) {
-  const gh = Math.round(GRAY_W * vh / vw), sh = result.replay?.shift;
-  const vis = lm => Math.max(lm[15]?.visibility ?? 0, lm[16]?.visibility ?? 0);
-  const top = result.reps[0].key?.focus; if (!Number.isFinite(top)) return null;
-  let st = -1;
-  clean.forEach((f, i) => { if (f.lm && raw[i]?.gray && vis(f.lm) > 0.6 && Math.abs(f.t - top) <= 0.4 && (st < 0 || Math.abs(f.t - top) < Math.abs(clean[st].t - top))) st = i; });
-  if (st < 0) return null;
-  const L = clean[st].lm, K = (L[15].visibility ?? 0) >= (L[16].visibility ?? 0) ? 15 : 16, o = sh?.[st] || { x: 0, y: 0 };
-  const arm = 2 * Math.hypot((L[11].x - L[13].x) * vw, (L[11].y - L[13].y) * vh) * sc;
-  const w0 = { x: (L[K].x * vw + o.x) * sc, y: (L[K].y * vh + o.y) * sc };
-  const tr = trackPatch(raw, GRAY_W, gh, st, { x: w0.x, y: w0.y, w: 0.8 * arm, h: 0.5 * arm });
-  state.deadPatch = { start: st, n: tr.filter(Boolean).length, track: tr.map(c => c && Math.round(c.y)) }; // per ?debug
-  return tr;
 }
 
 function attachPlate(result, raw, vw, vh) {

@@ -6,7 +6,9 @@
 // dell'immagine (in piccolo, in scala di grigi) vicino a dove ce lo aspettiamo, e poi lo si
 // segue da un fotogramma all'altro cercando solo lì intorno. Niente DOM: si testa in Node.
 
-// Bordi: gradiente di Sobel; si tengono i pixel con gradiente forte.
+const median = v => { const s = v.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
+
+// Bordi: gradiente di Sobel; si tengono i pixel con gradiente forte (anche come mappa, per il controllo).
 function edges(gray, w, h) {
   const out = [];
   let sum = 0, n = 0;
@@ -21,24 +23,45 @@ function edges(gray, w, h) {
     }
   }
   const thr = Math.max(60, 2.2 * sum / n);
+  const on = new Uint8Array(w * h);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
     const i = y * w + x;
-    if (mag[i] > thr) out.push({ x, y, dx: gxs[i] / mag[i], dy: gys[i] / mag[i] });
+    if (mag[i] > thr) { out.push({ x, y, dx: gxs[i] / mag[i], dy: gys[i] / mag[i] }); on[i] = 1; }
   }
+  out.on = on; out.gx = gxs; out.gy = gys; out.mag = mag;
   return out;
 }
 
+// Quanta circonferenza si vede davvero: su 64 punti del cerchio, in quanti c'è un bordo (entro 2 pixel)
+// con il gradiente nella direzione del raggio. 1 = cerchio intero, 0,5 = metà coperta (braccia, gambe).
+// (Prima il punteggio contava i voti di Hough: anche un cerchio disegnato perfetto prendeva 0,11 e il
+// disco non veniva mai trovato.)
+function coverage(E, w, h, cx, cy, r, ry = r) {
+  let hit = 0;
+  for (let k = 0; k < 64; k++) {
+    const a = k * Math.PI / 32, ux = Math.cos(a), uy = Math.sin(a);
+    for (let d = -2; d <= 2; d++) {
+      const x = Math.round(cx + (r + d) * ux), y = Math.round(cy + (ry + d) * uy);
+      if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+      const i = y * w + x;
+      if (E.on[i] && Math.abs(E.gx[i] * ux + E.gy[i] * uy) >= 0.7 * E.mag[i]) { hit++; break; }
+    }
+  }
+  return hit / 64;
+}
+
 // Miglior cerchio con centro dentro `area` ({x, y, r}) e raggio tra rMin e rMax.
-// score = frazione della circonferenza sostenuta da bordi (0–1).
-export function findCircle(gray, w, h, area, rMin, rMax) {
-  const E = edges(gray, w, h);
+// Hough per i candidati (i 3 migliori per ogni raggio), poi score = frazione di circonferenza vista.
+// Vince chi si vede di più, con un premio alla grandezza (√r): i cerchietti piccoli (punta del
+// bilanciere, faretti) si vedono "interi" facilmente, il disco è il cerchio grande.
+export function findCircle(gray, w, h, area, rMin, rMax, E = edges(gray, w, h)) {
   const rs = [];
   for (let r = Math.max(4, Math.round(rMin)); r <= Math.round(rMax); r += r < 20 ? 1 : 2) rs.push(r);
   if (!rs.length) return null;
   const x0 = Math.max(0, Math.floor(area.x - area.r)), x1 = Math.min(w - 1, Math.ceil(area.x + area.r));
   const y0 = Math.max(0, Math.floor(area.y - area.r)), y1 = Math.min(h - 1, Math.ceil(area.y + area.r));
   const aw = x1 - x0 + 1, ah = y1 - y0 + 1;
-  if (aw < 2 || ah < 2) return null;
+  if (aw < 5 || ah < 5) return null;
   const acc = rs.map(() => new Float32Array(aw * ah));
   const r2 = area.r * area.r;
   for (const e of E) {
@@ -52,18 +75,89 @@ export function findCircle(gray, w, h, area, rMin, rMax) {
       }
     }
   }
-  let best = null;
+  const cands = [];
   for (let k = 0; k < rs.length; k++) {
-    const a = acc[k], r = rs[k];
-    for (let y = 1; y < ah - 1; y++) for (let x = 1; x < aw - 1; x++) {
-      const i = y * aw + x;
-      // un po' di tolleranza: somma 3×3 (i bordi veri non cadono tutti sullo stesso pixel)
-      const v = a[i] + 0.5 * (a[i - 1] + a[i + 1] + a[i - aw] + a[i + aw]);
-      const score = v / (2 * Math.PI * r * 1.6);
-      if (!best || score > best.score) best = { x: x + x0, y: y + y0, r, score };
+    const a = acc[k], r = rs[k], top = [];
+    for (let y = 2; y < ah - 2; y++) for (let x = 2; x < aw - 2; x++) {
+      let v = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) v += a[(y + dy) * aw + x + dx];
+      if (v > 0 && (top.length < 3 || v > top[2].v)) { top.push({ x: x + x0, y: y + y0, r, v }); top.sort((p, q) => q.v - p.v); top.length = Math.min(3, top.length); }
+    }
+    cands.push(...top);
+  }
+  let best = null, bv = -1;
+  for (const c of cands) {
+    const score = coverage(E, w, h, c.x, c.y, c.r), v = score * Math.sqrt(c.r);
+    if (v > bv) { bv = v; best = { x: c.x, y: c.y, r: c.r, ry: c.r, score }; }
+  }
+  return best && refine(E, w, h, best);
+}
+
+// Visto di sbieco il disco è un ovale (più alto che largo): un cerchio ci sta sia in alto sia in basso e
+// il centro "salta". Attorno al cerchio trovato si provano ovali verticali e si tiene quello che combacia
+// meglio con il bordo: il centro dell'ovale è il centro vero del disco (la punta del bilanciere).
+function refine(E, w, h, c) {
+  let best = c;
+  for (let q = 1; q <= 1.41; q += 0.08) for (let rx = Math.round(0.8 * c.r); rx <= Math.round(1.05 * c.r); rx++) {
+    const ry = rx * q;
+    for (let dy = -Math.round(0.4 * c.r); dy <= Math.round(0.4 * c.r); dy++) for (let dx = -2; dx <= 2; dx++) {
+      const sc = coverage(E, w, h, c.x + dx, c.y + dy, rx, ry);
+      if (sc > best.score + 0.02 || (sc >= best.score - 0.005 && sc > best.score && ry > best.ry)) best = { x: c.x + dx, y: c.y + dy, r: rx, ry, score: sc };
     }
   }
   return best;
+}
+
+// Segue il bilanciere (il disco) partendo dalle mani dell'atleta: il disco sta sul bilanciere, quindi
+// vicino alle mani; la sua grandezza non cambia. frames: [{ gray, seed: {x, y} | null }] (seed = polso
+// dell'atleta visto bene, nella scala dei grigi); body = lunghezza del corpo nella stessa scala.
+// Restituisce per fotogramma il centro {x, y, r, score} o null (non trovato: non si inventa).
+export function trackBar(frames, w, h, body, { minScore = 0.45 } = {}) {
+  const out = frames.map(() => null);
+  if (!frames.length || !(body > 0)) return out;
+  // 1) quale disco: i cerchi migliori vicino alle mani su una trentina di fotogrammi sparsi, raggruppati
+  //    per posizione orizzontale e grandezza (il bilanciere sale e scende in verticale, il disco non
+  //    cambia grandezza). Vince il gruppo più numeroso tra quelli che si muovono su e giù: un cerchio
+  //    fermo sullo sfondo o un disco per terra non è il bilanciere.
+  const idx = frames.map((f, i) => i).filter(i => frames[i].seed && frames[i].gray);
+  if (idx.length < 5) return out;
+  const step = Math.max(1, Math.floor(idx.length / 30)), found = [];
+  for (let k = 0; k < idx.length; k += step) {
+    const f = frames[idx[k]];
+    const c = findCircle(f.gray, w, h, { x: f.seed.x, y: f.seed.y, r: 0.6 * body }, 0.06 * body, 0.4 * body);
+    if (c && c.score >= minScore) found.push({ ...c, i: idx[k] });
+  }
+  if (found.length < 3) return out;
+  let pick = null;
+  for (const c of found) {
+    const g = found.filter(o => Math.abs(o.r - c.r) <= 0.15 * c.r && Math.abs(o.x - c.x) <= 0.5 * c.r);
+    const ys = g.map(o => o.y), moves = Math.max(...ys) - Math.min(...ys) >= 0.12 * body;
+    const v = g.length * (moves ? 2 : 1);
+    if (!pick || v > pick.v) pick = { v, n: g.length, r: median(g.map(o => o.r)), x: median(g.map(o => o.x)) };
+  }
+  if (pick.n < 3) return out;
+  const r0 = pick.r, x0 = pick.x;
+  const rMin = 0.88 * r0, rMax = 1.12 * r0;
+  // 2) in ogni fotogramma: vicino al disco di prima (si muove poco tra un fotogramma e l'altro) o, se
+  //    perso, vicino alle mani. Il disco deve stare all'altezza delle mani (entro un raggio e mezzo):
+  //    così non ci si aggancia a un disco fermo per terra o sulla rastrelliera.
+  const near = (c, seed) => !seed || Math.abs(c.y - seed.y) <= 1.5 * r0 + 0.25 * body;
+  const pass = (from, to, step) => {
+    let prev = null;
+    for (let i = from; i !== to; i += step) {
+      const f = frames[i]; if (!f.gray) continue;
+      const E = edges(f.gray, w, h);
+      let c = null;
+      if (prev) c = findCircle(f.gray, w, h, { x: prev.x, y: prev.y, r: Math.max(4, 0.6 * r0) }, rMin, rMax, E);
+      if ((!c || c.score < minScore || Math.abs(c.x - x0) > 0.5 * r0) && f.seed) c = findCircle(f.gray, w, h, { x: x0, y: f.seed.y, r: 0.6 * body }, rMin, rMax, E);
+      if (c && c.score >= minScore && near(c, f.seed) && Math.abs(c.x - x0) <= 0.5 * r0) {
+        if (!out[i] || c.score > out[i].score) out[i] = c;
+        prev = c;
+      } else if (prev && f.seed && Math.abs(prev.y - f.seed.y) > 3 * r0) prev = null; // perso: si riparte dalle mani
+    }
+  };
+  pass(0, frames.length, 1);
+  return out;
 }
 
 // Segue il disco in tutti i fotogrammi.
@@ -135,4 +229,35 @@ export function trackPatch(frames, w, h, start, box, { search = 0.6, minScore = 
   };
   follow(1); follow(-1);
   return out;
+}
+
+// Stacco: si segue il disco nell'immagine (trackBar, partendo dalle mani dell'atleta) e
+// l'altezza del bilanciere si prende da lui: le mani il modello le vede male (6139: 1 tirata su 5 dai
+// polsi, 5 su 5 dal disco). Gambe e spalla restano giudicate sul corpo.
+export function barFromPlate(clean, gray, gw, gh, vw, vh, shift) {
+  const sc = gw / vw;
+  const sh = i => shift?.[i] ? { x: shift[i].dx * vw, y: shift[i].dy * vh } : { x: 0, y: 0 };
+  const vis = (l, k) => l[k]?.visibility ?? 0;
+  const lens = clean.filter(f => f.lm).map(f => Math.hypot((f.lm[23].x - f.lm[27].x) * vw, (f.lm[23].y - f.lm[27].y) * vh) * 1.9).sort((a, b) => a - b);
+  if (!lens.length) return null;
+  const body = lens[lens.length >> 1] * sc;
+  const seeds = clean.map((f, i) => {
+    const l = f.lm; if (!l) return null;
+    const k = vis(l, 15) >= vis(l, 16) ? 15 : 16; if (vis(l, k) < 0.5) return null;
+    return { x: (l[k].x * vw + sh(i).x) * sc, y: (l[k].y * vh + sh(i).y) * sc };
+  });
+  const tr = trackBar(gray.map((g, i) => ({ gray: g, seed: seeds[i] })), gw, gh, body);
+  if (tr.filter(Boolean).length < 0.4 * clean.length) return null;
+  const py = i => tr[i] ? tr[i].y / sc - sh(i).y : NaN; // pixel del video, punti stabilizzati
+  const offs = clean.map((f, i) => f.lm && Math.max(vis(f.lm, 15), vis(f.lm, 16)) > 0.6 && Number.isFinite(py(i)) ? Math.min(f.lm[15].y, f.lm[16].y) * vh - py(i) : NaN).filter(Number.isFinite).sort((a, b) => a - b);
+  const off = offs.length ? offs[offs.length >> 1] : 0;
+  const filled = clean.map((f, i) => {
+    if (!f.lm) return f;
+    const lm = f.lm.map(p => ({ ...p }));
+    for (const k of [15, 16]) lm[k] = Number.isFinite(py(i)) ? { ...lm[k], y: (py(i) + off) / vh, visibility: Math.max(0.9, lm[k].visibility ?? 0) } : { ...lm[k], visibility: 0 };
+    if (f.lm.orig) Object.defineProperty(lm, 'orig', { value: f.lm.orig });
+    return { ...f, lm };
+  });
+  filled.barTracked = true;
+  return { filled, found: tr.filter(Boolean).length };
 }

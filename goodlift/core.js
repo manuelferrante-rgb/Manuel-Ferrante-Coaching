@@ -355,7 +355,7 @@ export function pickPerson(frames, lift, width = 1, height = 1) {
 // altre della serie (prendere il bilanciere, riappoggiarlo, aggiustarsi) non contano.
 // → [{ desc, fd, bottom, up, end }] come findReps: desc = partenza, bottom = punto più lontano,
 //   up = tornato indietro (-1 se il video finisce prima), end = dove comincia la successiva.
-export function countReps(t, v, { minAmp, rel = 0.45 } = {}) {
+export function countReps(t, v, { minAmp, rel = 0.45, maxGap = Infinity } = {}) {
   const n = t.length;
   // buchi brevi (≤ 0,6 s) riempiti in linea retta, poi una media su 5 fotogrammi
   const f = v.map(x => (Number.isFinite(x) ? x : NaN));
@@ -398,7 +398,10 @@ export function countReps(t, v, { minAmp, rel = 0.45 } = {}) {
     }
     if (top < 0) break;
     const amp = s[top] - s[a.i];
-    if (amp >= minAmp) {
+    // (maxGap: la salita deve essersi vista, senza buchi più lunghi di così tra partenza e punto più lontano)
+    let fd0 = a.i; for (let i = top; i >= a.i; i--) if (Number.isFinite(s[i]) && s[i] < s[a.i] + 0.25 * amp) { fd0 = i; break; } // ultima partenza prima del punto più lontano
+    let gap = 0; for (let i = fd0, last = fd0; i <= top; i++) if (Number.isFinite(v[i])) { gap = Math.max(gap, t[i] - t[last]); last = i; }
+    if (amp >= minAmp && gap <= maxGap) {
       let up = -1;
       if (z) for (let i = top; i <= z.i; i++) if (Number.isFinite(s[i]) && s[i] <= s[top] - 0.5 * amp) { up = i; break; }
       let fd = a.i; for (let i = a.i; i <= top; i++) if (Number.isFinite(s[i]) && s[i] >= s[a.i] + 0.25 * amp) { fd = i; break; }
