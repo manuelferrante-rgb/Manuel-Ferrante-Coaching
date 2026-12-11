@@ -62,7 +62,7 @@ export function analyzeSquat(frames, width, height, cfg = SQUAT) {
   }
   const b = buildSeries(frames, width, height, cfg.minVisibility);
   const { t, dt, series, visibility, hipSpread } = b;
-  const { H, K, A, W } = series;
+  const { H, K, A, W, S } = series;
 
   // Punti impossibili: di profilo tibia e femore non si accorciano. Se il modello "schiaccia"
   // il ginocchio sulla caviglia o sull'anca (succede quando i dischi coprono le gambe),
@@ -142,6 +142,21 @@ export function analyzeSquat(frames, width, height, cfg = SQUAT) {
     if (up < 0 && r.up >= 0 && !seenKnee) up = r.up; // ginocchia non viste: basta la risalita
     return { ...r, up };
   });
+  // Fine serie: con il bilanciere sulla schiena i polsi stanno all'altezza delle spalle. Se nell'ultimo
+  // piegamento i polsi, visti con sicurezza in tanti fotogrammi in buca, stanno alle ginocchia, il
+  // bilanciere non c'è più: ci si riposa piegati (mani sulle ginocchia). Il modello a volte mette i polsi
+  // in basso per un paio di fotogrammi anche con il bilanciere (7648): ne servono almeno 5, quasi tutti giù.
+  while (reps.length) {
+    const r = reps[reps.length - 1];
+    let lo = 0, n = 0;
+    for (let i = r.fd; i <= r.end; i++) {
+      const l = frames[i].lm;
+      if (!l || !W[i] || !K[i] || !S?.[i] || Math.max(l[15]?.visibility ?? 0, l[16]?.visibility ?? 0) < 0.9) continue;
+      n++; if (Math.abs(W[i].y - K[i].y) < Math.abs(W[i].y - S[i].y)) lo++;
+    }
+    if (!(n >= 5 && lo >= 0.8 * n)) break;
+    reps.pop();
+  }
   // Geometria: in uno squat il femore arriva vicino al parallelo. Un piegamento in cui resta molto più
   // alto di quello degli altri squat della serie (prendere o rimettere il bilanciere, piegarsi a fine
   // serie) non è uno squat.
