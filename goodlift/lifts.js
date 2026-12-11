@@ -492,6 +492,19 @@ function hangPhases(b, cfg, allowAbove = false) {
   // Ripetizioni: le spalle salgono verso le mani e tornano giù (in braccia). Si parte appesi (mani sopra
   // le spalle) e nel punto più alto le mani sono ancora sulla sbarra: così non contano i momenti in
   // piedi, il salto alla sbarra o la discesa a fine serie.
+  // Muscle up: sopra la sbarra = spalle sopra le mani E anca all'altezza della sbarra (veri: anca tra
+  // -0,1 e 0,3 braccia dalla sbarra; in piedi a terra con le mani lungo i fianchi le spalle sono "sopra le
+  // mani" ma l'anca sta 2-4 braccia più in basso, n21, 7636). Il punto chiave è il più alto tra questi.
+  const hy = b.y(b.series.H);
+  const topOf = r => {
+    let best = -1;
+    for (let i = r.fd; i <= r.end; i++) {
+      if (!(rel[i] <= -0.1 * arm)) continue;
+      if (Number.isFinite(grip) && Number.isFinite(hy[i]) && hy[i] - grip > 1.2 * arm) continue;
+      if (best < 0 || rel[i] < rel[best]) best = i;
+    }
+    return best;
+  };
   const reps = countReps(t, rel.map(r => -r / arm), { minAmp: 0.35 }).filter(r => {
     let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
     if (!(seen >= Math.max(3, 0.6 * (r.end - r.fd + 1)))) return false;
@@ -501,8 +514,9 @@ function hangPhases(b, cfg, allowAbove = false) {
     if (!(r0 >= 0.3 * arm)) return false;
     // mani sulla sbarra: a trazioni nel punto più alto; nel muscle up alla partenza (sopra la sbarra i
     // polsi ruotano e il modello li vede male)
-    return onBar(allowAbove ? { bottom: r.desc } : r);
-  });
+    if (!allowAbove) return onBar(r);
+    return onBar({ bottom: r.desc }) && topOf(r) >= 0;
+  }).map(r => allowAbove ? { ...r, bottom: topOf(r) } : r);
   if (!allowAbove) reps.splice(0, reps.length, ...dropLastIfHandsLeave(b, reps));
   return { sy, hang, low, reps };
 }
