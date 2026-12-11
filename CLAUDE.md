@@ -312,3 +312,17 @@ Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `
   trova il disco, ma seguirlo salta su altri cerchi (6139) o si aggancia a un disco fermo (n03): tolto,
   da rifare bene. Provato anche a seguire sempre il bilanciere in panca con trackPatch e lo stacco con i
   polsi + countReps: peggio, tolti.
+- 11 dic (sera): **analisi a salti** (app.js `sampleSeeking`): fotogrammi sempre agli stessi istanti
+  (1/12 s), da fermo 3 alla volta con ritorno indietro quando riparte il movimento; MediaPipe in modalità
+  veloce col tempo del video. Due prove = punti identici. `?play` = vecchia analisi mentre il video scorre.
+  Più lenta nella sandbox (~0,45 s/fotogramma col modello heavy su CPU; n04 da 107 s non finisce in 40 min):
+  da verificare sul telefono. Dopo un salto non si aspetta più requestVideoFrameCallback (a video fermo
+  non arriva: 0,4 s persi a fotogramma).
+- Muscle up: sopra la sbarra = spalle sopra le mani E anca entro 1,2 braccia dalla sbarra (veri −0,1…0,3;
+  in piedi con le mani lungo i fianchi 2-4): niente più ripetizioni in più a fine serie (n21, 7828, n18).
+  Tolto il limite "ultima ripetizione > 1,6× le altre": i polsi messi male dal modello a fine video
+  facevano sembrare enormi ripetizioni vere (7836, n07).
+- Con la nuova analisi (punti salvati in out5): 43/55. Restano: stacco (9383, 6139, n03), panca (jasmin,
+  8778, 8887, n07, n24, n42: polsi visti male → servirebbe seguire il bilanciere), dip (n05 la salita sulle
+  parallele sembra un dip; n06 si sistema/cammina in piedi: le caviglie di MediaPipe non sono affidabili
+  per dire "piedi a terra"), squat 8785 (anca e caviglia sbagliate dietro il disco).
