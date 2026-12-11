@@ -321,7 +321,8 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
 
     // ripresa da lontano (braccio di pochi pixel, 7644): il 4% del braccio è meno dell'errore del
     // modello sul polso; la discesa deve superare anche l'1,2% dell'immagine
-    const drop = reversal(t, bar, pb, repEnd, Math.max(cfg.dropRatio * arm, 0.012 * height), cfg.dropMinSec);
+    // solo fino alla chiusura: dopo, il bilanciere che riscende è la ripetizione dopo (o il ritorno sui ganci)
+    const drop = reversal(t, bar, pb, upIdx >= 0 ? upIdx : repEnd, Math.max(cfg.dropRatio * arm, 0.012 * height), cfg.dropMinSec);
     checks.push(drop >= 0
       ? { id: 'noDrop', label: 'Spinta senza discese del bilanciere', status: 'fail', detail: 'Il bilanciere è sceso durante la spinta.', t: [t[drop], t[drop]] }
       : { id: 'noDrop', label: 'Spinta senza discese del bilanciere', status: 'pass', detail: 'Spinta continua.' });

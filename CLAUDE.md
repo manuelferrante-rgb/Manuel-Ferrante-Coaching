@@ -365,3 +365,8 @@ Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `
   - Restano (limiti del modello): profondità squat entro ±5-10° (7646, 9448, 9450, n26: stesso valore, verdetti
     opposti), panca n42 (luce rossa, ripresa dalla testa: polsi rumorosi), Jasmin panca (2 invece di 1),
     8785 (anca dietro il disco), n06 (7 invece di 6).
+  - Prova completa nel browser (out7, codice del 12 dic): conteggio 51/55, "non riesco" 0, verdetti 186/209.
+    Sbagliati: Jasmin panca (2ª tagliata dal video: "il video finisce prima", voluto), 8785, n06, n42; n04
+    (107 s) non finisce in 15 min nella sandbox (lentezza da verificare sul telefono). Dopo la prova: in panca
+    "bilanciere sceso durante la spinta" si cerca solo fino alla chiusura (prima prendeva la discesa della
+    ripetizione dopo: 9428 tre no rep falsi). 9282 resta NN (polso fuori dall'immagine).
