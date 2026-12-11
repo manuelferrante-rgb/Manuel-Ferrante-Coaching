@@ -314,6 +314,9 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
     } else if (depth >= cfg.elbowOrangeDeg) {
       // Manuel (4 dic, 7836): regola accessoria che anche in gara si arbitra in modi diversi → arancione
       checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'cmd', detail: 'Gomito un po\' sopra la spalla: in gara porta l\'omero almeno parallelo al terreno.', t: [t[depthIdx], t[depthIdx]], value: depth });
+    } else if (reps.length >= 3 && reps[k].amp >= 0.85 * median(reps.map(r => r.amp))) {
+      // il bilanciere scende quanto nelle altre ripetizioni (7836): il gomito "alto" è un errore del modello
+      checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'cmd', detail: 'Il gomito sembra sopra la spalla, ma il bilanciere scende come nelle altre: controllalo nel video.', t: [t[depthIdx], t[depthIdx]], value: depth });
     } else checks.push({ id: 'depth', label: 'Gomito all\'altezza della spalla', status: 'fail', close: depth >= cfg.elbowOrangeDeg - cfg.elbowBorderlineDeg, detail: 'Discesa corta: il gomito resta sopra la spalla.', t: [t[depthIdx], t[depthIdx]], value: depth });
 
     // ripresa da lontano (braccio di pochi pixel, 7644): il 4% del braccio è meno dell'errore del
@@ -658,7 +661,11 @@ export function analyzePullup(frames, width, height, cfg = PULLUP) {
       if (Math.abs(t[i] - t[topIdx]) > 0.3 || !S[i] || !W[i]) continue;
       rel = Math.min(rel, (S[i].y - W[i].y) / arm);
     }
-    const faceAtBar = !!N[chinIdx] && barAt(N[chinIdx].x) - N[chinIdx].y >= -0.12 * arm && margin > -0.25 * arm && rel <= cfg.chinGuessOkRatio;
+    // Telefono molto più in basso della sbarra (7640): il mento, dietro la sbarra, sembra più basso di
+    // quanto è. Conta la geometria del corpo: spalle arrivate vicino alle mani come nelle trazioni valide
+    // (0,25-0,41 braccia nei video di Manuel) e faccia vicino alla sbarra.
+    const nose = N[chinIdx] ? (barAt(N[chinIdx].x) - N[chinIdx].y) / arm : -Infinity;
+    const faceAtBar = (nose >= -0.12 && margin > -0.25 * arm && rel <= cfg.chinGuessOkRatio) || (nose >= -0.35 && margin > -0.4 * arm && rel <= cfg.chinGuessOkRatio + 0.02);
     margins.push(margin);
     if (faceAtBar && margin < cfg.chinMarginRatio * arm) guessed.push({ a: t[chinIdx] - 0.45, b: t[chinIdx] + 0.45, ok: true });
     checks.push(margin >= cfg.chinMarginRatio * arm
