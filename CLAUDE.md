@@ -347,3 +347,21 @@ Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `
   basso (prospettiva); da stimare l'altezza del telefono, non fatto. Panca vista dai piedi/testa: linea del
   bilanciere tra le mani (`trackBarLine`/`barFromLine`, solo mani separate ≥90% e linea ≥80%): 8887 giusto.
   Verdetti d'accordo con Manuel (punti out5): 137/169 (prima 124).
+- 11-12 dic (notte), "Fai TUTTO" di Manuel. Prove sui punti salvati (out5): conteggio 48/55 (prima 43), verdetti
+  179/194 (prima 149/169). Cambiato:
+  - countReps: un picco proprio alla fine del video (≤0,5 s, il modello sbaglia mentre si rimette il bilanciere)
+    non è il punto più lontano (8778: 6ª ritrovata); riferimento dell'ultima aperta = mediana vera (9501).
+  - Squat: ultimo piegamento con i polsi alle ginocchia (≥5 fotogrammi sicuri, ≥80%) = riposo, non conta
+    (test "si riposa piegato" ora passa; 7648 non toccato).
+  - Panca: atleta perso ≤1,6 s al petto ma presente prima e dopo = ripetizione (n07); prima ripetizione appena
+    sdraiato (entrato da <2 s, la dopo >8 s più tardi) = mani che vanno al bilanciere, non conta (n24);
+    ultima mentre si tira su (busto dritto prima e dopo) non conta (n24); gomito "sopra la spalla" con discesa
+    del bilanciere come le altre (≥0,85 mediana, ≥3 rip.) = arancione, non no rep (7836).
+  - Dip: polsi che si muovono più delle spalle (>0,25 braccia e >1,2× spalle) = non è un dip (n05 salita, n06
+    cintura); chiusura col gomito ben teso (≥ soglia+10°) anche a 0,2 braccia dalla cima (n05).
+  - Trazioni: telefono basso (7640, 9503): valida a impressione se naso entro 0,35 braccia dalla sbarra, mento
+    stimato entro 0,4 e spalle entro 0,42 braccia dalle mani. 7640 #8 (no rep per Manuel) ora esce valida:
+    con questi punti non si distingue dalle altre.
+  - Restano (limiti del modello): profondità squat entro ±5-10° (7646, 9448, 9450, n26: stesso valore, verdetti
+    opposti), panca n42 (luce rossa, ripresa dalla testa: polsi rumorosi), Jasmin panca (2 invece di 1),
+    8785 (anca dietro il disco), n06 (7 invece di 6).
