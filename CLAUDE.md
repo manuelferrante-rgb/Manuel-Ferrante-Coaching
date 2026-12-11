@@ -336,3 +336,14 @@ Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `
   un cerchio a un altro non è una tirata), partenza = ultimo istante a terra. Risultato nel browser:
   6139 5/5 valide, n03 9, 9383 1, n12 1 (prima 1, 3-8, 2, 1). Sulla panca il disco NON funziona (coperto
   dai montanti: 9428 1 invece di 8): non usato. Prova senza browser: tools in scratchpad (grigi da ffmpeg).
+- 12 dic: **geometria**. Squat: il punto anca del modello sta più in alto dell'articolazione (~14% del
+  femore) → femore misurato ~8° più alto del vero: correzione fissa `SQUAT.hipOffsetDeg = 8` (su 41
+  ripetizioni con verdetto di Manuel: 21/41 d'accordo senza, 34/41 con). I test sintetici usano
+  D0 = depthMinDeg − hipOffsetDeg (le pose finte sono "punti del modello"). Restano errori entro ±4°
+  (rumore del modello). Dip: con la soglia attuale (4°) 28/29 d'accordo, non toccato. Trazioni: il mento si
+  confronta con il centro del bilanciere (metà tra le mani: la testa sta lì), non con il punto della sbarra
+  sopra il mento nell'immagine (ripresa di tre quarti, sbarra in diagonale: 7832 ora tutte valide).
+  7640 resta no rep: telefono molto più in basso della sbarra → il mento, dietro la sbarra, sembra più
+  basso (prospettiva); da stimare l'altezza del telefono, non fatto. Panca vista dai piedi/testa: linea del
+  bilanciere tra le mani (`trackBarLine`/`barFromLine`, solo mani separate ≥90% e linea ≥80%): 8887 giusto.
+  Verdetti d'accordo con Manuel (punti out5): 137/169 (prima 124).

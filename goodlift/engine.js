@@ -19,6 +19,10 @@ export const SQUAT = {
   barDropMinSec: 0.08,     // la discesa in salita conta solo se dura almeno così (filtra il rumore)
   // Profondità, misurata sulla linea anca–ginocchio di MediaPipe: giudizio severo, come in gara.
   depthMinDeg: 1,          // severo: il femore deve rompere il parallelo (anca sotto il ginocchio)
+  // Il punto "anca" del modello non è il centro dell'articolazione: sta più in alto, verso il bordo del
+  // bacino (~14% del femore). Il femore misurato risulta quindi ~8° più alto del vero. Misurato sui video
+  // di Manuel (41 ripetizioni con il suo verdetto, 12 dic): senza correzione 21/41 d'accordo, con 8° 34/41.
+  hipOffsetDeg: 8,
   depthBorderlineDeg: 4,   // nei primi 4° oltre la soglia è "al limite"
   barDropRatio: 0.018,     // discesa tollerata in salita (~3 cm su un corpo di 1,7 m)
   minVisibility: 0.3,
@@ -101,9 +105,10 @@ export function analyzeSquat(frames, width, height, cfg = SQUAT) {
     legs.forEach(([h, k], s) => { const a = pt(f, h), b = pt(f, k); if (!a || !b || !(legRef[s] > 0)) return; const r = dist(a, b) / legRef[s]; if (!best || r > best.r) best = { r, a, b }; });
     return best && best.r >= 0.6 ? deg(Math.atan2(best.a.y - best.b.y, Math.abs(best.a.x - best.b.x))) : NaN;
   });
-  const femur = t.map((_, i) => !H[i] || !K[i] ? NaN : frontal
+  const femur0 = t.map((_, i) => !H[i] || !K[i] ? NaN : frontal
     ? deg(Math.asin(Math.max(-1, Math.min(1, (H[i].y - K[i].y) / thighRef))))
     : Number.isFinite(bestLeg[i]) ? bestLeg[i] : deg(Math.atan2(H[i].y - K[i].y, Math.abs(H[i].x - K[i].x))));
+  const femur = femur0.map(f => f + cfg.hipOffsetDeg); // angolo vero del femore (punto anca corretto)
   // Il bilanciere sta sulla schiena e sale e scende con l'anca, che a differenza delle spalle
   // non viene coperta dai dischi. Se l'anca scende durante la salita, è sceso anche il bilanciere.
   const bar = t.map((_, i) => H[i]?.y);

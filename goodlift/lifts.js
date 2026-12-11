@@ -580,8 +580,10 @@ export function analyzePullup(frames, width, height, cfg = PULLUP) {
     return ps.length >= 5 ? { x: median(ps.map(p => p.x)), y: median(ps.map(p => p.y)) } : null;
   };
   const hl = hand(15), hr = hand(16);
-  const barAt = x => hl && hr && Math.abs(hr.x - hl.x) > 0.15 * arm && Number.isFinite(x)
-    ? hl.y + (hr.y - hl.y) * (x - hl.x) / (hr.x - hl.x) - cfg.barAboveWristRatio * arm : barY;
+  // La testa sta in mezzo alle mani: il punto della sbarra che conta per il mento è il centro del
+  // bilanciere, a metà tra le due mani. Ripresa di tre quarti (sbarra in diagonale) il mento nell'immagine
+  // cade vicino alla mano più vicina al telefono, ma la sbarra davanti alla testa è il centro (7640).
+  const barAt = () => hl && hr ? (hl.y + hr.y) / 2 - cfg.barAboveWristRatio * arm : barY;
   const chin = t.map((_, i) => M[i] && N[i] ? M[i].y + cfg.chinBelowMouth * Math.max(0, M[i].y - N[i].y) : N[i] ? N[i].y + 0.12 * arm : NaN);
   const thigh = t.map((_, i) => H[i] && K[i] ? deg(Math.atan2(K[i].x - H[i].x, K[i].y - H[i].y)) : NaN);
   const margins = [], guessed = [];
