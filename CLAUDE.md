@@ -300,3 +300,15 @@ Strumenti: `tests/verifica/browser.cjs` (Playwright, salva risultato e punti), `
   n24 (mani che si sistemano prima di staccare: seguire il disco); stacco (6139, n03); muscle up (n21).
   Poi punto 3 del piano: geometria oggettiva (femore/omero, punti coperti). Test squat "si riposa piegato"
   fallisce: la regola dei polsi sotto l'anca sbagliava su 7648/7650 (polsi messi male dal modello) ed è tolta.
+- 11 dic: panca valida solo con chi è sdraiato (busto orizzontale ≥0,4 o spalle/busto ≥0,9 visto da
+  piedi/testa), se no "non riesco" → secondo occhio (8776, 8778 giusti). Ultima ripetizione >1,6× le
+  altre = mani che lasciano il bilanciere, non conta. Trazioni: "appeso alla partenza" sul punto visto
+  più vicino (9051), mani che lasciano la sbarra controllate solo fino al ritorno giù (n11).
+- Browser 11 dic: 35/56 (10 dic 38/56). **Il risultato cambia da una prova all'altra** (campionamento
+  in tempo reale, 8-10 fotogrammi/s): 9501 da 3 a 1, 8885 da 7 a 5. Prima di tarare altro serve
+  campionare a tempi fissi (stesso video = stesso risultato). Nei punti salvati (Node) 38/56.
+- Disco (plates.js): il punteggio del cerchio non funzionava (un cerchio disegnato perfetto: 0,11 <
+  soglia 0,33 → disco mai trovato). Provato a contare il punteggio come frazione di circonferenza vista:
+  trova il disco, ma seguirlo salta su altri cerchi (6139) o si aggancia a un disco fermo (n03): tolto,
+  da rifare bene. Provato anche a seguire sempre il bilanciere in panca con trackPatch e lo stacco con i
+  polsi + countReps: peggio, tolti.
