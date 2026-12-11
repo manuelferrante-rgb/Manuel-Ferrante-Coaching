@@ -24,9 +24,12 @@ export const BENCH = {
   // Gomito all'altezza della spalla: regola accessoria. Sdraiati la misura è meno precisa, quindi
   // è no rep solo se il gomito resta chiaramente sopra la spalla; vicino alla soglia è "al limite".
   elbowMinDeg: -3, elbowBorderlineDeg: 4, elbowFailDeg: -12, elbowOrangeDeg: -30,
-  dropRatio: 0.04, dropMinSec: 0.08,   // discesa del bilanciere durante la spinta
-  buttRiseRatio: 0.15,                 // il bacino non si alza più del 15% del busto (provvisoria)
-  feetRiseRatio: 0.12,                 // i piedi non si alzano più del 12% del busto (provvisoria)
+  dropRatio: 0.08, dropMinSec: 0.15,   // discesa vera del bilanciere durante la spinta (sotto: tremolio del modello)
+  // Sedere e piedi: il tremolio del modello su bacino e piedi arriva a 0,7-1,2 busti in panche valide
+  // (12 dic, tutte le panche di Manuel): non abbastanza preciso per un no rep. Oltre mezzo busto =
+  // arancione "occhio alla tecnica" con l'invito a controllare nel video.
+  buttRiseRatio: 0.5,
+  feetRiseRatio: 0.5,
 };
 
 export const DEADLIFT = {
@@ -64,7 +67,7 @@ export const DIP = {
   // dell'articolazione, più basso del bordo del deltoide → serve qualche grado oltre l'orizzontale
   // (Manuel, 4 dic: 9433 con 3,7° no rep; 7642 3,2-3,7° no rep, 4,4-6° dubbie).
   depthMinDeg: 4, depthBorderlineDeg: 3,
-  dropRatio: 0.04, dropMinSec: 0.08,
+  dropRatio: 0.08, dropMinSec: 0.15, // discesa vera (sotto: tremolio del modello, 7834)
 };
 
 export const MUSCLEUP = {
@@ -74,12 +77,14 @@ export const MUSCLEUP = {
   stillRatio: 0.045,
   kipRatio: 0.07, kipWindowSec: 0.7,
   aboveBarRatio: 0.12,                 // sopra la sbarra: spalle sopra il polso di almeno così
+  supportHipRatio: 0.3,                // …e anca entro 0,3 braccia dalle mani (in appoggio, non sporto con lo slancio)
   highAboveRatio: 0.45,                // …o molto sopra (gomito misurato male), anche senza braccia tese
   topElbowDeg: 150, topRelDeg: 15,
   // ginocchio: tolleranza + il rumore della misura; poco oltre = valida in arancione (Manuel, 4 dic:
   // 9501 1ª-2ª valide con ~25-33°, 9398 ~26-36° no rep o arancione, 3ª di 9501 ~87° no rep)
-  kneeTolDeg: 20, kneeNoiseMinDeg: 4, kneeOrangeDeg: 20,
-  hipSnapDegPerSec: 520,               // anca: flessione fluida sì, scatto no (provvisoria)
+  // ginocchio piegato (dai verdetti di Manuel, 12 dic): fino a ~19° valida (9501: 18-19°), da ~20° arancione
+  // "occhio al kip" (7636 20°, 7828 21°, 9398 27-28°), oltre 45° no rep (9501, 3ª: 85°)
+  kneeOrangeFromDeg: 19.5, kneeFailDeg: 45, kneeNoiseMinDeg: 4,
 };
 
 // ── strumenti comuni ───────────────────────────────────────────────────
@@ -132,12 +137,12 @@ function reversal(t, y, from, to, thr, minSec) {
 
 // Velocità angolare massima (°/s) di una serie di angoli tra from e to.
 function peakRate(t, a, from, to) {
+  // velocità tenuta per almeno due fotogrammi di fila: un salto di un fotogramma solo è il modello che
+  // sbaglia un punto (9051: 1277°/s in un fotogramma, trazione valida), non uno scatto vero
+  const r = [];
+  for (let i = Math.max(1, from); i <= to; i++) r[i] = Number.isFinite(a[i]) && Number.isFinite(a[i - 1]) ? Math.abs(a[i] - a[i - 1]) / (t[i] - t[i - 1]) : NaN;
   let peak = 0, at = -1;
-  for (let i = Math.max(1, from); i <= to; i++) {
-    if (!Number.isFinite(a[i]) || !Number.isFinite(a[i - 1])) continue;
-    const r = Math.abs(a[i] - a[i - 1]) / (t[i] - t[i - 1]);
-    if (r > peak) { peak = r; at = i; }
-  }
+  for (let i = Math.max(1, from); i < to; i++) { const v = Math.min(r[i], r[i + 1]); if (v > peak) { peak = v; at = i; } }
   return { peak, at };
 }
 
@@ -235,7 +240,11 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
   // bilanciere seguito nell'immagine (app.js: mani coperte dal rack o dai dischi): i gomiti visti dal
   // modello non sono affidabili, chiusura e ripetizione si leggono dal bilanciere
   const tracked = !!frames.barTracked;
-  const locked = t.map((_, i) => (tracked || elbow[i] >= lockElb) && bar[i] <= top + cfg.topRatio * arm);
+  // Chiusura a braccia tese = il bilanciere torna alla sua altezza massima (come nelle altre ripetizioni).
+  // Il gomito visto di scorcio (ripresa dai piedi, di tre quarti) sembra piegato anche quando è teso: non
+  // si usa (7644, 7836, n16, 9282 davano "non hai chiuso" in ripetizioni valide).
+  void lockElb;
+  const locked = t.map((_, i) => bar[i] <= top + cfg.topRatio * arm);
   // Ripetizioni: andata e ritorno del bilanciere, in braccia.
   const reps = countReps(t, bar.map(y => y / arm), { minAmp: 0.18 }).filter(r => {
     let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
@@ -319,12 +328,12 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
     // "vista" al 100% ma ginocchia e caviglie a zero, 9284). Senza le gambe non si giudica.
     const butt = b.visibility.H >= 0.5 && b.visibility.K >= 0.3 ? riseOf(hy) : null;
     checks.push(!butt ? { id: 'butt', label: 'Sedere sempre sulla panca', status: 'unknown', detail: 'Non vedo bene il bacino.' }
-      : butt.rise > cfg.buttRiseRatio * torso ? { id: 'butt', label: 'Sedere sempre sulla panca', status: 'fail', detail: 'Il sedere si è staccato dalla panca.', t: [t[butt.at], t[butt.at]] }
-        : { id: 'butt', label: 'Sedere sempre sulla panca', status: 'pass', detail: 'Il sedere resta sulla panca.' });
+      : butt.rise > cfg.buttRiseRatio * torso ? { id: 'butt', label: 'Sedere sempre sulla panca', status: 'cmd', detail: 'Sembra che il sedere si alzi dalla panca: controllalo nel video (da qui il punto del bacino non è abbastanza preciso per dare no rep).', t: [t[butt.at], t[butt.at]], value: butt.rise / torso }
+        : { id: 'butt', label: 'Sedere sempre sulla panca', status: 'pass', detail: 'Il sedere resta sulla panca.', value: butt.rise / torso });
     const feet = (b.visibility.T >= 0.5 || b.visibility.A >= 0.5) ? riseOf(foot) : null;
     checks.push(!feet ? { id: 'feet', label: 'Piedi sempre a terra', status: 'unknown', detail: 'Non vedo bene i piedi.' }
-      : feet.rise > cfg.feetRiseRatio * torso ? { id: 'feet', label: 'Piedi sempre a terra', status: 'fail', detail: 'Un piede si è alzato da terra.', t: [t[feet.at], t[feet.at]] }
-        : { id: 'feet', label: 'Piedi sempre a terra', status: 'pass', detail: 'I piedi restano a terra.' });
+      : feet.rise > cfg.feetRiseRatio * torso ? { id: 'feet', label: 'Piedi sempre a terra', status: 'cmd', detail: 'Sembra che un piede si alzi: controllalo nel video (da qui il punto del piede non è abbastanza preciso per dare no rep).', t: [t[feet.at], t[feet.at]], value: feet.rise / torso }
+        : { id: 'feet', label: 'Piedi sempre a terra', status: 'pass', detail: 'I piedi restano a terra.', value: feet.rise / torso });
     return { checks, warnings, key };
   });
 
@@ -598,8 +607,8 @@ export function analyzePullup(frames, width, height, cfg = PULLUP) {
       const sw = peakRate(t, thigh, from, topIdx), kk = peakRate(t, b.knee, from, topIdx);
       const bad = sw.peak > cfg.legSwingDegPerSec ? sw : kk.peak > cfg.kneeKickDegPerSec ? kk : null;
       checks.push(bad
-        ? { id: 'legs', label: 'Gambe senza scatti', status: 'fail', detail: 'Scatto delle gambe che aiuta la tirata.', t: [t[bad.at], t[bad.at]] }
-        : { id: 'legs', label: 'Gambe senza scatti', status: 'pass', detail: 'Gambe ferme o in movimento fluido.' });
+        ? { id: 'legs', label: 'Gambe senza scatti', status: 'fail', detail: 'Scatto delle gambe che aiuta la tirata.', t: [t[bad.at], t[bad.at]], value: Math.max(sw.peak, kk.peak) }
+        : { id: 'legs', label: 'Gambe senza scatti', status: 'pass', detail: 'Gambe ferme o in movimento fluido.', value: Math.max(sw.peak, kk.peak) });
     }
 
     let best = Infinity, chinIdx = topIdx;
@@ -763,7 +772,11 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
   // (rispetto alla sbarra vera, non al polso: nell'oscillazione il modello a volte mette i polsi giù)
   const ov = i => sy[i] < barY - cfg.aboveBarRatio * arm && sy[i] < wy[i] - cfg.aboveBarRatio * arm;
   const over = t.map((_, i) => ov(i) && (ov(i - 1) || ov(i + 1)));
-  const above = t.map((_, i) => lockedTop[i] || over[i]);
+  // In appoggio sopra la sbarra l'anca arriva vicino alle mani (veri: 0,1-0,2 braccia sotto). Sporgersi
+  // sopra la sbarra con lo slancio e ricadere lascia l'anca lontana (9398, 3ª: 0,4): non è sopra.
+  const hy = b.y(b.series.H);
+  const support = i => !Number.isFinite(hy[i]) || !Number.isFinite(wy[i]) || hy[i] - wy[i] <= cfg.supportHipRatio * arm;
+  const above = t.map((_, i) => (lockedTop[i] || over[i]) && support(i));
   // Durante la transizione le braccia possono distendersi un attimo: non è una nuova ripetizione.
   // Una tirata che non arriva sopra la sbarra si unisce a quella che segue subito dopo.
   for (let k = 0; k < pulls.length - 1;) {
@@ -787,7 +800,7 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
       const refK = knee.slice(refFrom, pullStart + 1).filter(Number.isFinite);
       const base = median(refK);
       const sd = refK.length > 2 ? Math.sqrt(refK.reduce((a, v) => a + (v - base) ** 2, 0) / refK.length) : 0;
-      const noise = Math.max(cfg.kneeNoiseMinDeg, 2 * sd);
+      void sd;
       let minK = Infinity, at = -1;
       // solo dove ginocchio e caviglia si vedono bene: nella transizione veloce il modello li inventa
       // (9501: "ginocchio a 5°" con visibilità 0,3)
@@ -799,17 +812,12 @@ export function analyzeMuscleUp(frames, width, height, cfg = MUSCLEUP) {
       if (low.length) [minK, at] = low[Math.min(1, low.length - 1)];
       const bend = base - minK;
       checks.push(!Number.isFinite(bend) ? { id: 'knee', label: 'Ginocchia tese', status: 'unknown', detail: 'Non vedo bene le gambe.' }
-        : bend > cfg.kneeTolDeg + noise + cfg.kneeOrangeDeg ? { id: 'knee', label: 'Ginocchia tese', status: 'fail', detail: `Ginocchio piegato di circa ${fmt(bend, 0)}° durante l'alzata.`, t: [t[at], t[at]], value: bend }
-        : bend > cfg.kneeTolDeg + noise ? { id: 'knee', label: 'Ginocchia tese', status: 'cmd', detail: `Ginocchio un po' piegato (circa ${fmt(bend, 0)}°): un giudice severo può non darla.`, t: [t[at], t[at]], value: bend }
-          : { id: 'knee', label: 'Ginocchia tese', status: 'pass', detail: 'Ginocchia tese per tutta l\'alzata.' });
+        : bend > cfg.kneeFailDeg ? { id: 'knee', label: 'Ginocchia tese', status: 'fail', detail: `Ginocchio piegato di circa ${fmt(bend, 0)}° durante l'alzata.`, t: [t[at], t[at]], value: bend }
+        : bend > cfg.kneeOrangeFromDeg ? { id: 'knee', label: 'Ginocchia tese', status: 'cmd', detail: `Ginocchio un po' piegato (circa ${fmt(bend, 0)}°): un giudice severo può non darla.`, t: [t[at], t[at]], value: bend }
+          : { id: 'knee', label: 'Ginocchia tese', status: 'pass', detail: 'Ginocchia tese per tutta l\'alzata.', value: bend });
     }
-    const hs = peakRate(t, hip, Math.max(0, pullStart - Math.round(0.3 / b.dt)), stop);
-    checks.push(!(b.visibility.H >= 0.4 && b.visibility.K >= 0.4)
-      ? { id: 'snap', label: 'Movimento fluido, senza scatti', status: 'unknown', detail: 'Non vedo bene anca e gambe.' }
-      : hs.peak > cfg.hipSnapDegPerSec
-        ? { id: 'snap', label: 'Movimento fluido, senza scatti', status: 'fail', detail: 'Scatto/kip dell\'anca che spezza l\'alzata.', t: [t[hs.at], t[hs.at]] }
-        : { id: 'snap', label: 'Movimento fluido, senza scatti', status: 'pass', detail: 'Movimento fluido.' });
-
+    // anca: si può flettere (Manuel: "anca si flette il giusto", fino a ~80°): conta il ginocchio. Lo
+    // "scatto d'anca" non dà più no rep (9398, 9501).
     if (topIdx < 0) {
       const short = t[t.length - 1] - t[pullStart] < 1.2;
       checks.push({ id: 'top', label: 'Sopra la sbarra a braccia tese', status: short ? 'unknown' : 'fail', detail: short ? 'Il video finisce prima della chiusura.' : 'Non sei arrivato sopra la sbarra a braccia tese.' });

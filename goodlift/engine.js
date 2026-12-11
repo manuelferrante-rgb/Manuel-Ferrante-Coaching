@@ -16,7 +16,7 @@ export const SQUAT = {
   lockoutHipDropRatio: 0.045, // in piedi: anca entro il 4,5% del corpo dalla sua posizione più alta
   squattingKneeDeg: 125,   // sotto quest'angolo sei "in squat" (usato dai comandi vocali live)
   squatDropRatio: 0.12,    // sei "in squat" quando l'anca è scesa del 12% della lunghezza del corpo
-  barDropMinSec: 0.08,     // la discesa in salita conta solo se dura almeno così (filtra il rumore)
+  barDropMinSec: 0.15,     // la discesa in salita conta solo se dura almeno così (filtra il rumore, 7650)
   // Profondità, misurata sulla linea anca–ginocchio di MediaPipe: giudizio severo, come in gara.
   depthMinDeg: 1,          // severo: il femore deve rompere il parallelo (anca sotto il ginocchio)
   // Il punto "anca" del modello non è il centro dell'articolazione: sta più in alto, verso il bordo del
@@ -24,7 +24,7 @@ export const SQUAT = {
   // di Manuel (41 ripetizioni con il suo verdetto, 12 dic): senza correzione 21/41 d'accordo, con 8° 34/41.
   hipOffsetDeg: 8,
   depthBorderlineDeg: 4,   // nei primi 4° oltre la soglia è "al limite"
-  barDropRatio: 0.018,     // discesa tollerata in salita (~3 cm su un corpo di 1,7 m)
+  barDropRatio: 0.03,      // discesa tollerata in salita (~5 cm su un corpo di 1,7 m: sotto è tremolio del modello)
   minVisibility: 0.3,
 };
 
