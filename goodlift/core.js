@@ -397,6 +397,14 @@ export function countReps(t, v, { minAmp, rel = 0.45, maxGap = Infinity } = {}) 
       if (top >= 0 && s[p.i] <= s[a.i] + 0.3 * (s[top] - s[a.i])) { z = p; break; }
     }
     if (top < 0) break;
+    // un picco proprio alla fine del video (l'atleta rimette il bilanciere o scende: il modello sbaglia
+    // i punti) non è il punto più lontano: si prende quello vero, prima
+    let lastSeen = n - 1; while (lastSeen > 0 && !Number.isFinite(s[lastSeen])) lastSeen--;
+    if (!z && t[lastSeen] - t[top] <= 0.5) {
+      let alt = -1;
+      for (let q = k + 1; q < turns.length; q++) { const p = turns[q]; if (!p.low && p.i < top && s[p.i] >= s[a.i] + 0.5 * (s[top] - s[a.i]) && (alt < 0 || s[p.i] > s[alt])) alt = p.i; }
+      if (alt >= 0) top = alt;
+    }
     const amp = s[top] - s[a.i];
     // (maxGap: la salita deve essersi vista, senza buchi più lunghi di così tra partenza e punto più lontano)
     let fd0 = a.i; for (let i = top; i >= a.i; i--) if (Number.isFinite(s[i]) && s[i] < s[a.i] + 0.25 * amp) { fd0 = i; break; } // ultima partenza prima del punto più lontano
@@ -428,7 +436,7 @@ export function countReps(t, v, { minAmp, rel = 0.45, maxGap = Infinity } = {}) 
   }
   if (last && last.up < 0) {
     const closed = reps.filter(r => r.up >= 0).map(r => r.amp).sort((x, y) => x - y);
-    const ref = closed.length ? closed[closed.length >> 1] : minAmp;
+    const ref = closed.length ? (closed[(closed.length - 1) >> 1] + closed[closed.length >> 1]) / 2 : minAmp;
     let seen = 0; for (let i = last.bottom; i < n; i++) if (Number.isFinite(v[i])) seen++;
     const stays = t[n - 1] - t[last.bottom] <= 1.5 || seen * ((t[n - 1] - t[0]) / Math.max(1, n - 1)) >= 1;
     // …e con il ritmo delle altre: scendere piano piano per appoggiarsi non è una ripetizione

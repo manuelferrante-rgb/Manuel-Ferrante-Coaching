@@ -213,12 +213,13 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
   // In panca l'atleta è sdraiato: busto orizzontale (di lato) o, ripreso dai piedi o dalla testa, busto
   // cortissimo rispetto alle spalle. Se la persona vista sta in piedi (lo spotter: il primo modello a
   // volte non vede chi è sdraiato, 8776, 8778) non è una panca: si dice "non riesco" e parte il secondo occhio.
+  const lying = [];
   {
     const ly = [], ends = [];
     for (const f of frames) {
-      const l = f.lm; if (!l) continue;
+      const l = f.lm; if (!l) { lying.push(NaN); continue; }
       const sx = (l[11].x + l[12].x) / 2 * width, sy = (l[11].y + l[12].y) / 2 * height, hx = (l[23].x + l[24].x) / 2 * width, hy = (l[23].y + l[24].y) / 2 * height;
-      ly.push(Math.abs(sx - hx) / (Math.abs(sx - hx) + Math.abs(sy - hy) + 1e-6));
+      ly.push(Math.abs(sx - hx) / (Math.abs(sx - hx) + Math.abs(sy - hy) + 1e-6)); lying.push(ly[ly.length - 1]);
       ends.push(Math.abs(l[11].x - l[12].x) * width / (Math.hypot(sx - hx, sy - hy) + 1e-6));
     }
     if (ly.length && median(ly) < 0.4 && median(ends) < 0.9) return unclear('Non vedo nessuno sdraiato sulla panca. Riprendi la panca di lato, con tutto il corpo nell\'inquadratura.', 'panca');
@@ -247,8 +248,19 @@ export function analyzeBench(frames, width, height, cfg = BENCH) {
   const locked = t.map((_, i) => bar[i] <= top + cfg.topRatio * arm);
   // Ripetizioni: andata e ritorno del bilanciere, in braccia.
   const reps = countReps(t, bar.map(y => y / arm), { minAmp: 0.18 }).filter(r => {
-    let seen = 0; for (let i = r.fd; i <= r.end; i++) if (b.present[i]) seen++;
-    return seen >= Math.max(3, 0.6 * (r.end - r.fd + 1));
+    let seen = 0, gap = 0, last = -1;
+    for (let i = r.fd; i <= r.end; i++) if (b.present[i]) { if (last >= 0) gap = Math.max(gap, t[i] - t[last]); last = i; seen++; }
+    // il modello perde l'atleta per un attimo al petto (n07): se c'è prima e dopo, la ripetizione c'è
+    return seen >= Math.max(3, 0.6 * (r.end - r.fd + 1)) || (seen >= 3 && b.present[r.fd] && last >= r.end - 2 && gap <= 1.6);
+  }).filter((r, k, all) => {
+    // l'ultima "ripetizione" mentre l'atleta si tira su a sedere o si alza (dopo aver rimesso il
+    // bilanciere, n24) non conta: subito dopo il busto è dritto
+    if (k !== all.length - 1) return true;
+    const lyAll = median(lying.filter(Number.isFinite));
+    if (!(lyAll >= 0.6)) return true;
+    const after = []; for (let i = r.bottom; i < t.length && t[i] <= t[r.bottom] + 2; i++) if (Number.isFinite(lying[i])) after.push(lying[i]);
+    const before = []; for (let i = r.bottom; i >= 0 && t[i] >= t[r.bottom] - 1; i--) if (Number.isFinite(lying[i])) before.push(lying[i]);
+    return !(after.length >= 4 && median(after) < 0.3 * lyAll && before.length >= 3 && median(before) < 0.5 * lyAll);
   }).map(r => {
     // chiusura a braccia tese tra il petto e la ripetizione dopo (se i gomiti si vedono)
     let up = -1, seenElb = false;
