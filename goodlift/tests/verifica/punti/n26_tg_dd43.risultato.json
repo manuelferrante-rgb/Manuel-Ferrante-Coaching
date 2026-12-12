@@ -1,0 +1,242 @@
+{
+ "err": "",
+ "vsub": "7 ripetizioni: 2 valide su 7. 2º: Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+ "verdict": "norep",
+ "lift": "squat",
+ "summary": "2 valide su 7",
+ "warnings": [
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 1.549999,
+    "focus": 3.425,
+    "end": 5.05
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 6.779368806918775
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "norep",
+   "reason": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+   "cmd": false,
+   "key": {
+    "start": 7.175,
+    "focus": 8.8,
+    "end": 10.8
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+     "value": -7.85672542494841
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "norep",
+   "reason": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+   "cmd": false,
+   "key": {
+    "start": 13.175,
+    "focus": 15.925,
+    "end": 17.55
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+     "value": -3.2257977628143912
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "norep",
+   "reason": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+   "cmd": false,
+   "key": {
+    "start": 19.3,
+    "focus": 22.8,
+    "end": 24.3
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+     "value": -11.493061911150996
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "unclear",
+   "reason": "Nel punto più basso anca e ginocchio sono coperti (dischi, rack o altre persone). Riprendi esattamente di lato, con il telefono all'altezza dell'anca.",
+   "cmd": false,
+   "key": {
+    "start": 25.3,
+    "focus": 30.175,
+    "end": 31.8
+   },
+   "checks": []
+  },
+  {
+   "n": 6,
+   "verdict": "norep",
+   "reason": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+   "cmd": false,
+   "key": {
+    "start": 36.3,
+    "focus": 37.675,
+    "end": 39.425
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+     "value": -9.709724523862754
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 43.925,
+    "focus": 45.55,
+    "end": 47.3
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 3.198032252576745
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "fail",
+   "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia distese in chiusura."
+  }
+ ],
+ "second": {
+  "why": "depth",
+  "used": true,
+  "verdict": "norep"
+ },
+ "timing": {
+  "ready": 1025,
+  "sampled": 181375.2999999998,
+  "motion": 56.40000000037253,
+  "judged": 181510.09999999963,
+  "second": 279775.39999999944,
+  "secondEye": {
+   "det": 10711.400000000373,
+   "pose": 40097.899999995716,
+   "n": 394,
+   "people": 576
+  },
+  "plate": 303543
+ },
+ "pl": {
+  "frames": 389,
+  "gray": 389,
+  "seeds": 366,
+  "body": 204.39188334973682,
+  "found": 389
+ },
+ "secs": 303.607
+}

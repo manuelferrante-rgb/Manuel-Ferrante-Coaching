@@ -1,0 +1,168 @@
+{
+ "err": "",
+ "vsub": "4 ripetizioni: 0 valide su 4. 1º: Dip alto: la spalla resta sopra il gomito.",
+ "verdict": "norep",
+ "lift": "dip",
+ "summary": "0 valide su 4",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 0,
+    "focus": 3.833333333333333,
+    "end": 4.916666666666666
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": 0.3641025605733724
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 5.833333333333333,
+    "focus": 8.75,
+    "end": 9.916666666666666
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": 1.5492677015208312
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 10.833333333333332,
+    "focus": 13.5,
+    "end": 15
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": -7.222768956142503
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 16.166666666666664,
+    "focus": 18,
+    "end": 19.333333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": -6.2534599267286675
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "fail",
+   "detail": "Dip alto: la spalla resta sopra il gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1066.7999999998137,
+  "sampled": 65668.10000000056,
+  "motion": 56,
+  "judged": 65737.90000000037,
+  "second": 65738.20000000019,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 77067.90000000037
+ },
+ "pl": {
+  "frames": 218,
+  "gray": 218,
+  "seeds": 212,
+  "body": 136.8700424345448,
+  "found": 218
+ },
+ "secs": 77.136
+}

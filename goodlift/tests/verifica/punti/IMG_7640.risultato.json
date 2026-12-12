@@ -1,0 +1,339 @@
+{
+ "err": "",
+ "vsub": "8 ripetizioni: 8 valide su 8.",
+ "verdict": "good",
+ "lift": "trazioni",
+ "summary": "8 valide su 8",
+ "warnings": [
+  "Con la testa all'indietro il mento non si misura bene: l'ho giudicato a impressione. Per un giudizio sicuro riprendi di lato, con il telefono all'altezza della sbarra."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 6.333333333333333,
+    "focus": 9.666666666666666,
+    "end": 10.083333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 33.25803599880944
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.10564600186552064
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 10.5,
+    "focus": 11.583333333333332,
+    "end": 11.833333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 30.001995611585144
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.14849672990774332
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 13.5,
+    "focus": 14.833333333333332,
+    "end": 15.333333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 50.75778396266519
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.2243502836747127
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 16,
+    "focus": 17.166666666666664,
+    "end": 17.5
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 36.08863038317122
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.16934760158313794
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 19.166666666666664,
+    "focus": 20.25,
+    "end": 20.583333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 29.85672492028183
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.25093061226265057
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 22,
+    "focus": 23.166666666666664,
+    "end": 23.5
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 58.11062032709063
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.25931278432313937
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 24.166666666666664,
+    "focus": 26.166666666666664,
+    "end": 26.583333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 70.87751362569716
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.3782873541368804
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 27.25,
+    "focus": 29.083333333333332,
+    "end": 29.416666666666664
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 115.85452971070663
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera.",
+     "value": -0.37337044112485324
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "legs",
+   "status": "pass",
+   "detail": "Gambe ferme o in movimento fluido."
+  },
+  {
+   "id": "chin",
+   "status": "pass",
+   "detail": "La faccia arriva alla sbarra con la testa all'indietro: da questa ripresa il mento non si misura bene, a impressione la supera."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ritorno giù a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1153.5,
+  "sampled": 199921.09999999986,
+  "motion": 995.6999999999534,
+  "judged": 201049.3999999999,
+  "second": 201050,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 205197.8999999999
+ },
+ "pl": {
+  "frames": 548,
+  "gray": 548,
+  "seeds": 420,
+  "body": 160.72858409097105,
+  "found": 200
+ },
+ "secs": 205.256
+}

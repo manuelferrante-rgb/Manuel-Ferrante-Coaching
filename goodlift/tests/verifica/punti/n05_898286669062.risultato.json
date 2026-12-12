@@ -1,0 +1,141 @@
+{
+ "err": "",
+ "vsub": "3 ripetizioni: 3 valide su 3.",
+ "verdict": "good",
+ "lift": "dip",
+ "summary": "3 valide su 3",
+ "warnings": [
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 3.1666666666666665,
+    "focus": 4.833333333333333,
+    "end": 5.75
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: la spalla arriva appena all'altezza del gomito.",
+     "value": 4.4675369846296595
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 5.916666666666666,
+    "focus": 7.083333333333333,
+    "end": 8.083333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 20.758313167144713
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 8.25,
+    "focus": 9.5,
+    "end": 11.083333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 29.793349818685865
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Al limite: la spalla arriva appena all'altezza del gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1273.7000000001863,
+  "sampled": 75382.5,
+  "motion": 65.5,
+  "judged": 75461.40000000037,
+  "second": 75461.70000000019,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 82879.40000000037
+ },
+ "pl": {
+  "frames": 193,
+  "gray": 193,
+  "seeds": 178,
+  "body": 183.98903105602918,
+  "found": 193
+ },
+ "secs": 82.956
+}

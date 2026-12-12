@@ -1,0 +1,159 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 0 valide su 2. 1º: Non hai chiuso l'alzata a braccia tese.",
+ "verdict": "norep",
+ "lift": "panca",
+ "summary": "0 valide su 2",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "norep",
+   "reason": "Non hai chiuso l'alzata a braccia tese.",
+   "cmd": false,
+   "key": {
+    "start": 0.625,
+    "focus": 2.5625,
+    "end": null
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "pass",
+     "detail": "Fermo di 0,8 s al petto prima della spinta."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 57.65370519712962
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "fail",
+     "detail": "Non hai chiuso l'alzata a braccia tese."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0.1456794221531643
+    },
+    {
+     "id": "feet",
+     "status": "unknown",
+     "detail": "Non vedo bene i piedi."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la spinta.",
+   "cmd": false,
+   "key": {
+    "start": 5.125,
+    "focus": 9.5,
+    "end": 11.25
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 90
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la spinta."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "cmd",
+     "detail": "Sembra che il sedere si alzi dalla panca: controllalo nel video (da qui il punto del bacino non è abbastanza preciso per dare no rep).",
+     "value": 1.0978079061357482
+    },
+    {
+     "id": "feet",
+     "status": "unknown",
+     "detail": "Non vedo bene i piedi."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "chestHold",
+   "status": "pass",
+   "detail": "Fermo di 0,8 s al petto prima della spinta."
+  },
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Il gomito scende all'altezza della spalla."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Spinta continua."
+  },
+  {
+   "id": "lockout",
+   "status": "fail",
+   "detail": "Non hai chiuso l'alzata a braccia tese."
+  },
+  {
+   "id": "butt",
+   "status": "pass",
+   "detail": "Il sedere resta sulla panca."
+  },
+  {
+   "id": "feet",
+   "status": "unknown",
+   "detail": "Non vedo bene i piedi."
+  }
+ ],
+ "second": {
+  "why": "unclear",
+  "used": true,
+  "verdict": "norep"
+ },
+ "timing": {
+  "ready": 1290.5999999999767,
+  "sampled": 62077,
+  "motion": 42.89999999990687,
+  "judged": 62132,
+  "second": 113270.3999999999,
+  "secondEye": {
+   "det": 3193.099999999278,
+   "pose": 28066.699999999604,
+   "n": 107,
+   "people": 384
+  },
+  "plate": 120632.5
+ },
+ "pl": {
+  "frames": 107,
+  "gray": 107,
+  "seeds": 66,
+  "body": 263.51989547763947,
+  "found": 107
+ },
+ "secs": 120.719
+}

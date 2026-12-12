@@ -1,0 +1,53 @@
+{
+ "err": "",
+ "vsub": "Muscle up: valida, ma occhio alla tecnica.",
+ "verdict": "good",
+ "lift": "muscleup",
+ "summary": null,
+ "warnings": [],
+ "reps": [],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "knee",
+   "status": "cmd",
+   "detail": "Ginocchio un po' piegato (circa 21°): un giudice severo può non darla."
+  },
+  {
+   "id": "top",
+   "status": "pass",
+   "detail": "Chiusura sopra la sbarra a braccia tese."
+  }
+ ],
+ "second": {
+  "why": "unclear",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1171.5,
+  "sampled": 186669.2999999998,
+  "motion": 55.39999999990687,
+  "judged": 186777.19999999972,
+  "second": 235936.6000000001,
+  "secondEye": {
+   "det": 4977.699999999255,
+   "pose": 15929.499999998603,
+   "n": 163,
+   "people": 211
+  },
+  "plate": 245010.3999999999
+ },
+ "pl": {
+  "frames": 163,
+  "gray": 163,
+  "seeds": 155,
+  "body": 161.03270251123348,
+  "found": 163
+ },
+ "secs": 245.091
+}

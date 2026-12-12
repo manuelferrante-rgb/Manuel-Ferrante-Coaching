@@ -1,0 +1,112 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 2 valide su 2.",
+ "verdict": "good",
+ "lift": "dip",
+ "summary": "2 valide su 2",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 0.375,
+    "focus": 1.5,
+    "end": 2.875
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 7.138140394543651
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 3.125,
+    "focus": 4.75,
+    "end": 6.75
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 10.352682057638626
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "La spalla scende sotto il gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  }
+ ],
+ "second": {
+  "why": "unclear",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1137.5,
+  "sampled": 76803.60000000056,
+  "motion": 56,
+  "judged": 76876.60000000056,
+  "second": 113146.20000000019,
+  "secondEye": {
+   "det": 3030.900000002235,
+   "pose": 16945.60000000149,
+   "n": 100,
+   "people": 233
+  },
+  "plate": 117490.70000000019
+ },
+ "pl": {
+  "frames": 100,
+  "gray": 100,
+  "seeds": 100,
+  "body": 219.00973488345915,
+  "found": 100
+ },
+ "secs": 117.56
+}

@@ -26,6 +26,9 @@ sito in base a un'analisi del suo profilo da coach (te lo dirà lui).
 
 ## GoodLift (`goodlift/`) — il giudice delle alzate
 
+**12 dic 2026: si riparte da capo, più semplice e biomeccanico. Leggi prima `goodlift/RIPARTENZA.md`**
+(idea, regole semplificate, video, verità, punti già salvati). Le note sotto sono la storia.
+
 App web open source (AGPL-3.0), logo "¿OODLIFT" (il ¿ fa da G). Si registra dall'app (fotocamera
 posteriore o frontale) o si carica un video; analisi nel browser con
 MediaPipe Pose (modello `heavy` per l'analisi, `lite` per la diretta); verdetto GOOD LIFT / NO REP,

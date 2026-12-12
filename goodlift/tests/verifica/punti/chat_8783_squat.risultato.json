@@ -1,0 +1,201 @@
+{
+ "err": "",
+ "vsub": "5 ripetizioni: 5 valide su 5.",
+ "verdict": "good",
+ "lift": "squat",
+ "summary": "5 valide su 5",
+ "warnings": [
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 1.299999,
+    "focus": 4.175,
+    "end": 5.55
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 3.3893506813393426
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 5.925,
+    "focus": 8.8,
+    "end": 10.175
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 8.477453777309561
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 10.925,
+    "focus": 13.675,
+    "end": 14.8
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 6.726969979943303
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 15.55,
+    "focus": 18.175,
+    "end": 19.55
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 13.978872600009469
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 20.675,
+    "focus": 23.675,
+    "end": 25.175
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 11.758555685471977
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Al limite: il femore rompe appena il parallelo."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia distese in chiusura."
+  }
+ ],
+ "second": {
+  "why": "depth",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1120.4000000003725,
+  "sampled": 106202.5,
+  "motion": 56.59999999962747,
+  "judged": 106286.90000000037,
+  "second": 170528.40000000037,
+  "secondEye": {
+   "det": 5528.600000002421,
+   "pose": 29238.39999999944,
+   "n": 195,
+   "people": 407
+  },
+  "plate": 177161.5
+ },
+ "pl": {
+  "frames": 194,
+  "gray": 194,
+  "seeds": 185,
+  "body": 183.44272029043103,
+  "found": 194
+ },
+ "secs": 177.22
+}

@@ -1,0 +1,143 @@
+{
+ "err": "",
+ "vsub": "3 ripetizioni: 2 valide su 3. 3º: Ginocchio piegato di circa 86° durante l'alzata.",
+ "verdict": "norep",
+ "lift": "muscleup",
+ "summary": "2 valide su 3",
+ "warnings": [
+  "Il video finisce prima che torni giù dalla sbarra: non l'ho potuto vedere, ma l'alzata è già completa."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 2.25,
+    "focus": 3,
+    "end": 6.75
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "pass",
+     "detail": "Ginocchia tese per tutta l'alzata.",
+     "value": 17.79749951960514
+    },
+    {
+     "id": "top",
+     "status": "pass",
+     "detail": "Chiusura sopra la sbarra a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 7.25,
+    "focus": 8.5,
+    "end": 11.625
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "pass",
+     "detail": "Ginocchia tese per tutta l'alzata.",
+     "value": 19.003653513189477
+    },
+    {
+     "id": "top",
+     "status": "cmd",
+     "detail": "Sopra la sbarra, ma le braccia non si distendono: in gara stendile."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "norep",
+   "reason": "Ginocchio piegato di circa 86° durante l'alzata.",
+   "cmd": false,
+   "key": {
+    "start": 12.125,
+    "focus": 13.25,
+    "end": 18.125
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "fail",
+     "detail": "Ginocchio piegato di circa 86° durante l'alzata.",
+     "value": 85.58473026662169
+    },
+    {
+     "id": "top",
+     "status": "pass",
+     "detail": "Chiusura sopra la sbarra a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "knee",
+   "status": "fail",
+   "detail": "Ginocchio piegato di circa 86° durante l'alzata."
+  },
+  {
+   "id": "top",
+   "status": "pass",
+   "detail": "Chiusura sopra la sbarra a braccia tese."
+  }
+ ],
+ "second": {
+  "why": "gaps",
+  "used": true,
+  "verdict": "norep"
+ },
+ "timing": {
+  "ready": 1210.1000000000931,
+  "sampled": 90047.80000000005,
+  "motion": 76.30000000004657,
+  "judged": 90126.19999999995,
+  "second": 128987.5,
+  "secondEye": {
+   "det": 4100.000000001863,
+   "pose": 13035.099999998696,
+   "n": 146,
+   "people": 179
+  },
+  "plate": 132966.6000000001
+ },
+ "pl": {
+  "frames": 146,
+  "gray": 146,
+  "seeds": 137,
+  "body": 152.60577419232388,
+  "found": 145
+ },
+ "secs": 133.039
+}

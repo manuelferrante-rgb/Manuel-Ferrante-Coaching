@@ -1,0 +1,197 @@
+{
+ "err": "",
+ "vsub": "4 ripetizioni: 4 valide su 4.",
+ "verdict": "good",
+ "lift": "trazioni",
+ "summary": "4 valide su 4",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 0.3333333333333333,
+    "focus": 2.9166666666666665,
+    "end": 3.583333333333333
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 51.94384493048953
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento supera la sbarra.",
+     "value": 0.24392024826335648
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 5.75,
+    "focus": 8.333333333333332,
+    "end": 8.916666666666666
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 65.50907484318644
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento supera la sbarra.",
+     "value": 0.24879868352446455
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 10.416666666666666,
+    "focus": 13.916666666666666,
+    "end": 14.583333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 30.827920222463554
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento supera la sbarra.",
+     "value": 0.20842642388352825
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 16.583333333333332,
+    "focus": 19.5,
+    "end": 20.333333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 43.12702184339689
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento supera la sbarra.",
+     "value": 0.11512771431384132
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "legs",
+   "status": "pass",
+   "detail": "Gambe ferme o in movimento fluido."
+  },
+  {
+   "id": "chin",
+   "status": "pass",
+   "detail": "Il mento supera la sbarra."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ritorno giù a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1264.9000000003725,
+  "sampled": 85725.20000000019,
+  "motion": 56.19999999925494,
+  "judged": 85799,
+  "second": 85799.29999999981,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 109650.70000000019
+ },
+ "pl": {
+  "frames": 252,
+  "gray": 252,
+  "seeds": 245,
+  "body": 189.7302451038249,
+  "found": 252
+ },
+ "secs": 109.727
+}

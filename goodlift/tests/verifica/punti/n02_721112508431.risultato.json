@@ -1,0 +1,127 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 2 valide su 2.",
+ "verdict": "good",
+ "lift": "trazioni",
+ "summary": "2 valide su 2",
+ "warnings": [
+  "Non si vede bene, quindi non l'ho potuto controllare: gambe senza scatti. Tutto il resto è valido."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 2.833333333333333,
+    "focus": 4.5,
+    "end": 4.916666666666666
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "unknown",
+     "detail": "Non vedo bene le gambe."
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento supera la sbarra.",
+     "value": 0.15270351181480676
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 6.083333333333333,
+    "focus": 8.083333333333332,
+    "end": 8.416666666666666
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "unknown",
+     "detail": "Non vedo bene le gambe."
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento supera la sbarra.",
+     "value": 0.15611319527398862
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "legs",
+   "status": "unknown",
+   "detail": "Non vedo bene le gambe."
+  },
+  {
+   "id": "chin",
+   "status": "pass",
+   "detail": "Il mento supera la sbarra."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ritorno giù a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1200.8000000002794,
+  "sampled": 68728.80000000028,
+  "motion": 63.60000000009313,
+  "judged": 68801.90000000037,
+  "second": 68802.1000000001,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 72336.40000000037
+ },
+ "pl": {
+  "frames": 144,
+  "gray": 144,
+  "seeds": 58,
+  "body": 161.14947007798213,
+  "found": 106
+ },
+ "secs": 72.401
+}

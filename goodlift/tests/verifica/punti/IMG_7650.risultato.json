@@ -1,0 +1,232 @@
+{
+ "err": "",
+ "vsub": "6 ripetizioni: 6 valide su 6.",
+ "verdict": "good",
+ "lift": "squat",
+ "summary": "6 valide su 6",
+ "warnings": [
+  "La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.",
+  "In buca anca e ginocchio erano coperti: la profondità è ricostruita dal movimento prima e dopo.",
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 12.3,
+    "focus": 14.175,
+    "end": 15.425
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 6.923773862786699
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 15.925,
+    "focus": 18.55,
+    "end": 19.925
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 7.3013056170166
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 20.675,
+    "focus": 23.05,
+    "end": 24.55
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 8
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 26.425,
+    "focus": 28.425,
+    "end": 29.8
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 8
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 30.3,
+    "focus": 33.299999,
+    "end": 35.05
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 6.1523897340054
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 36.925,
+    "focus": 39.175,
+    "end": 40.55
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 4.0995062576180406
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Il femore rompe il parallelo: anca sotto il ginocchio."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia distese in chiusura."
+  }
+ ],
+ "second": {
+  "why": "depth",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1212.1000000000931,
+  "sampled": 281279.3999999999,
+  "motion": 53.799999999813735,
+  "judged": 281487.3000000003,
+  "second": 473193.8000000003,
+  "secondEye": {
+   "det": 13018.400000006426,
+   "pose": 105126.50000000419,
+   "n": 419,
+   "people": 1299
+  },
+  "plate": 489157.8999999999
+ },
+ "pl": {
+  "frames": 416,
+  "gray": 416,
+  "seeds": 310,
+  "body": 178.72261109031868,
+  "found": 416
+ },
+ "secs": 489.222
+}

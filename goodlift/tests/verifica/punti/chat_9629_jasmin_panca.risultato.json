@@ -1,0 +1,166 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 1 valida su 2. Occhio ai comandi in 1ª.",
+ "verdict": "good",
+ "lift": "panca",
+ "summary": "1 valida su 2",
+ "warnings": [
+  "Non si vede bene, quindi non l'ho potuto controllare: sedere sempre sulla panca. Tutto il resto è valido."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 0.833333,
+    "focus": 2.4166665,
+    "end": 3.416666
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Fermo al petto di solo 0,3 s: in gara aspetta il comando «press» (circa 0,8 s)."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 86.9476495722967
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "unknown",
+     "detail": "Non vedo bene il bacino."
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "unclear",
+   "reason": "Il video finisce prima della fine dell'alzata: riprendi tutta l'alzata, fino a braccia tese.",
+   "cmd": false,
+   "key": {
+    "start": 3.916666,
+    "focus": 5.458333,
+    "end": null
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Fermo al petto di solo 0,3 s: in gara aspetta il comando «press» (circa 0,8 s)."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 6.698448260984646
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "unknown",
+     "detail": "Il video finisce prima della chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "unknown",
+     "detail": "Non vedo bene il bacino."
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.05095940012353682
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "chestHold",
+   "status": "cmd",
+   "detail": "Fermo al petto di solo 0,3 s: in gara aspetta il comando «press» (circa 0,8 s)."
+  },
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Il gomito scende all'altezza della spalla."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Spinta continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  },
+  {
+   "id": "butt",
+   "status": "unknown",
+   "detail": "Non vedo bene il bacino."
+  },
+  {
+   "id": "feet",
+   "status": "pass",
+   "detail": "I piedi restano a terra."
+  }
+ ],
+ "second": {
+  "why": "unclear",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1216.5,
+  "sampled": 23488.699999999953,
+  "motion": 59,
+  "judged": 23551.5,
+  "second": 47799.09999999986,
+  "secondEye": {
+   "det": 1964.4000000006054,
+   "pose": 13690.599999999627,
+   "n": 68,
+   "people": 192
+  },
+  "plate": 51611.80000000005
+ },
+ "pl": {
+  "frames": 68,
+  "gray": 68,
+  "seeds": 59,
+  "body": 140.53307581839923,
+  "found": 68
+ },
+ "bp": {
+  "before": 2,
+  "after": 1,
+  "reps": []
+ },
+ "secs": 51.669
+}

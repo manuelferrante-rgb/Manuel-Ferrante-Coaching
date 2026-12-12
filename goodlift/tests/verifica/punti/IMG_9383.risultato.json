@@ -1,0 +1,62 @@
+{
+ "err": "",
+ "vsub": "Stacco: alzata valida.",
+ "verdict": "good",
+ "lift": "stacco",
+ "summary": null,
+ "warnings": [],
+ "reps": [],
+ "checks": [
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Tirata continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia e anche distese."
+  },
+  {
+   "id": "shoulder",
+   "status": "pass",
+   "detail": "In chiusura la spalla è dietro il bilanciere."
+  },
+  {
+   "id": "downCmd",
+   "status": "pass",
+   "detail": "Fermo di 2,0 s in chiusura."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1140.4000000000233,
+  "sampled": 75721,
+  "motion": 580.8000000000466,
+  "judged": 76332.80000000005,
+  "second": 76333.1000000001,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 89087.8999999999
+ },
+ "dp": {
+  "found": 121,
+  "frames": 176,
+  "before": 2,
+  "after": 0
+ },
+ "pl": {
+  "frames": 176,
+  "gray": 176,
+  "seeds": 128,
+  "body": 165.01335212144886,
+  "found": 176
+ },
+ "secs": 89.157
+}

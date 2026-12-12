@@ -1,0 +1,230 @@
+{
+ "err": "",
+ "vsub": "5 ripetizioni: 5 valide su 5. Occhio ai comandi in 2ª.",
+ "verdict": "good",
+ "lift": "stacco",
+ "summary": "5 valide su 5",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 35.125,
+    "focus": 36,
+    "end": 36
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,8 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 41.875,
+    "focus": 42.625,
+    "end": 42.625
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "cmd",
+     "detail": "Riabbassi subito (0,0 s): in gara resta fermo finché il giudice non dà il comando «giù»."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 49.375,
+    "focus": 50.125,
+    "end": 50.125
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,8 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 59.375,
+    "focus": 60.375,
+    "end": 60.375
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,4 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 70.125,
+    "focus": 71.125,
+    "end": 71.125
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 2,0 s in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Tirata continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia e anche distese."
+  },
+  {
+   "id": "shoulder",
+   "status": "pass",
+   "detail": "In chiusura la spalla è dietro il bilanciere."
+  },
+  {
+   "id": "downCmd",
+   "status": "cmd",
+   "detail": "Riabbassi subito (0,0 s): in gara resta fermo finché il giudice non dà il comando «giù»."
+  }
+ ],
+ "second": {
+  "why": "unclear",
+  "used": true,
+  "verdict": "norep"
+ },
+ "timing": {
+  "ready": 1184.2000000001863,
+  "sampled": 407595,
+  "motion": 56.10000000009313,
+  "judged": 407950.40000000014,
+  "second": 765729.1000000001,
+  "secondEye": {
+   "det": 19643.70000000205,
+   "pose": 246902.40000000503,
+   "n": 628,
+   "people": 2155
+  },
+  "plate": 855980.3000000003
+ },
+ "dp": {
+  "found": 587,
+  "frames": 628,
+  "before": 4,
+  "after": 5
+ },
+ "pl": {
+  "frames": 628,
+  "gray": 628,
+  "seeds": 569,
+  "body": 129.03783960768027,
+  "found": 624
+ },
+ "secs": 856.061
+}

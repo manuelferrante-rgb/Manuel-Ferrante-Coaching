@@ -1,0 +1,51 @@
+{
+ "err": "",
+ "vsub": "Muscle up: alzata valida.",
+ "verdict": "good",
+ "lift": "muscleup",
+ "summary": null,
+ "warnings": [],
+ "reps": [],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "knee",
+   "status": "pass",
+   "detail": "Ginocchia tese per tutta l'alzata."
+  },
+  {
+   "id": "top",
+   "status": "pass",
+   "detail": "Chiusura sopra la sbarra a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1157.5999999996275,
+  "sampled": 62559.799999999814,
+  "motion": 420.29999999981374,
+  "judged": 63002.59999999963,
+  "second": 63003.09999999963,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 66775.69999999972
+ },
+ "pl": {
+  "frames": 170,
+  "gray": 170,
+  "seeds": 121,
+  "body": 166.44909733585948,
+  "found": 143
+ },
+ "secs": 66.846
+}

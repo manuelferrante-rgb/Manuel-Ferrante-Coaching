@@ -1,0 +1,214 @@
+{
+ "err": "",
+ "vsub": "6 ripetizioni: 5 valide su 6.",
+ "verdict": "good",
+ "lift": "squat",
+ "summary": "5 valide su 6",
+ "warnings": [
+  "La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.",
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 6.375,
+    "focus": 18.625,
+    "end": 20
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 5.686277502175724
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 21.625,
+    "focus": 23.375,
+    "end": 24.625
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 9.753404860071525
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 25.375,
+    "focus": 27.5,
+    "end": 29.375
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 3.083433993989952
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "unclear",
+   "reason": "Nel punto più basso anca e ginocchio sono coperti (dischi, rack o altre persone). Riprendi esattamente di lato, con il telefono all'altezza dell'anca.",
+   "cmd": false,
+   "key": {
+    "start": 30.375,
+    "focus": 33.375,
+    "end": 34.125
+   },
+   "checks": []
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 34.875,
+    "focus": 37,
+    "end": 38.625
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 17.841131759634386
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 40,
+    "focus": 41.875,
+    "end": 44.875
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 18.80823094031979
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Il femore rompe il parallelo: anca sotto il ginocchio."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia distese in chiusura."
+  }
+ ],
+ "second": {
+  "why": "gaps",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1176,
+  "sampled": 210425.7000000002,
+  "motion": 54.700000000186265,
+  "judged": 210559.5,
+  "second": 349830.8000000003,
+  "secondEye": {
+   "det": 12131.300000003073,
+   "pose": 58434.19999999832,
+   "n": 406,
+   "people": 791
+  },
+  "plate": 414916.5
+ },
+ "pl": {
+  "frames": 406,
+  "gray": 406,
+  "seeds": 395,
+  "body": 183.98716618227405,
+  "found": 406
+ },
+ "secs": 415.001
+}

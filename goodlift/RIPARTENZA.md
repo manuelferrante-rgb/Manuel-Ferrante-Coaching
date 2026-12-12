@@ -1,0 +1,69 @@
+# GoodLift — ripartenza da capo (12 dic 2026)
+
+Manuel (coach di streetlifting/calisthenics, scrive in italiano dal telefono, a voce) ha archiviato la
+chat vecchia. Vuole **pulire, semplificare e chiudere presto** GoodLift, con un approccio più
+**biomeccanico**: pochi angoli e punti di riferimento per alzata, regole un po' alleggerite, e un
+disegno sul video chiaro come nell'esempio qui sotto. Rispondigli in italiano semplice e breve.
+
+## L'idea (video di esempio di Manuel)
+
+`tests/verifica/esempio/` — post Instagram "Claude can now grade every rep" (push press):
+- sopra il video: linee su braccia, schiena e gambe, un punto su ogni articolazione con il suo
+  **angolo in diretta**, la **traiettoria del bilanciere** tratteggiata; linee **verdi** se la forma è
+  giusta, **rosse** se no;
+- a lato un **pannello scuro**: nome dell'alzata, un **punteggio per ogni ripetizione** (es. 88 / 86 /
+  100), grafico dell'altezza del bilanciere nel tempo, velocità, i numeri della ripetizione (es.
+  profondità al ginocchio 128°, tempo di spinta), un consiglio breve in fondo.
+Non è da copiare uguale (niente marchi/scritte loro): è il tipo di risultato che vuole.
+
+## Le regole semplificate (Manuel, 12 dic)
+
+Un punto di riferimento principale per alzata, misurato con gli angoli/le posizioni del corpo:
+| Alzata | Cosa si guarda |
+|---|---|
+| Trazioni | **mento sopra la sbarra** (la sbarra è il riferimento), ritorno a braccia tese |
+| Muscle up | **sbarra**: si passa sopra e si chiude a braccia tese; mento/spalle come riferimento |
+| Dip | **spalla sotto il gomito** in basso, braccia tese in alto |
+| Panca | **bilanciere al petto** (fermo), braccia tese in alto |
+| Squat | **anca sotto il ginocchio** (femore oltre il parallelo), gambe tese in alto |
+| Stacco | **spalla dietro il bilanciere** e **gambe tese** in chiusura |
+
+"Le alleggeriamo un pochino": tolleranze più morbide dove il modello sbaglia di qualche grado; meno
+regole accessorie (kip, gambe, piedi, sedere, comandi…): da rivedere con Manuel quali tenere.
+Le altre decisioni prese con lui sono in `CLAUDE.md` (sezione GoodLift): leggile, ma molte toppe
+lì descritte vanno **tolte** se la versione semplice funziona uguale o meglio.
+
+## Cosa c'è già (riusalo, non rifarlo da zero se non serve)
+
+- Analisi nel browser: MediaPipe Pose (heavy), a tempi fissi 1/12 s (`app.js sampleSeeking`); secondo
+  occhio RTMPose + YOLOX (`second.js`) quando il primo non basta; telefono mosso (`motion.js`).
+- Atleta tra più persone: `pickPerson` (core.js). Conteggio: `countReps` (core.js), un segnale per alzata.
+- Disco/bilanciere nell'immagine: `plates.js` (stacco sul disco, panca dai piedi con la linea del bilanciere).
+- Ultima prova completa nel browser (12 dic, prima della ripartenza): numero di ripetizioni giusto 51/55,
+  "non riesco" 0, verdetti come Manuel 186/209. Errori noti: squat 8785 (busto dietro il disco), dip n06,
+  panca n42 (luce rossa), panca 9282 (polso fuori immagine), profondità squat al limite (±5-10°), n04
+  (107 s) troppo lento nella sandbox.
+
+## I video e la verità
+
+- **56 video** nell'artefatto archivio di Manuel: `https://claude.ai/artifact/LPP74C8XYu6gnRqN5aMFKU`
+  (strumento Artifact, `read` con `path` = `v/<id>.mp4`; elenco in `list.json`).
+- Alzata di ogni video: `tests/verifica/video.txt`. **Verità** (numero di ripetizioni e verdetto di
+  Manuel per ognuna, G valida / N no rep / O valida arancione / ? non deciso): `tests/verifica/verita.json`.
+- **Punti già calcolati nel browser** per 55 video (manca n04): `tests/verifica/punti/<id>.raw.json.gz`
+  (pose per fotogramma, `shift` del telefono, `vw`/`vh`) e il risultato dell'app `<id>.risultato.json`.
+  Con questi si prova in Node in pochi secondi: `pickPerson` + giudizio → confronto con la verità
+  (vedi `tests/verifica/rigiudica.mjs`). Per vedere i fotogrammi: ffmpeg sul video scaricato.
+- Prove nel browser: `tests/verifica/browser.cjs` (Playwright; Chromium della sandbox non legge H.264:
+  convertire in webm VP9). Server: `python3 -m http.server 8933` dalla radice, `?debug&delegate=CPU&lift=…`.
+
+## Piano proposto (da far approvare a Manuel prima di riscrivere)
+
+1. Un solo modulo di giudizio semplice per alzata: punto chiave (angolo/posizione) + chiusura, con
+   tolleranza; tutto il resto è nota, non no rep.
+2. Ricontrollare in Node sui punti salvati contro `verita.json` (obiettivo: conteggio e verdetti come
+   Manuel), poi una prova nel browser.
+3. Disegno sul replay come nell'esempio: linee verdi/rosse, angolo in diretta sul punto chiave,
+   traiettoria, pannello con le ripetizioni e il loro punteggio.
+4. Togliere il codice che non serve più; tenerlo veloce sul telefono.
+5. Pubblicare (branch `claude/brief-redesign-sito-jzyaim` e `main`, vedi CLAUDE.md) e aggiornare CLAUDE.md.

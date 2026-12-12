@@ -1,0 +1,64 @@
+{
+ "err": "",
+ "vsub": "Il bilanciere è sceso durante la tirata.",
+ "verdict": "norep",
+ "lift": "stacco",
+ "summary": null,
+ "warnings": [],
+ "reps": [],
+ "checks": [
+  {
+   "id": "noDrop",
+   "status": "fail",
+   "detail": "Il bilanciere è sceso durante la tirata."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia e anche distese."
+  },
+  {
+   "id": "shoulder",
+   "status": "pass",
+   "detail": "In chiusura la spalla è dietro il bilanciere."
+  },
+  {
+   "id": "downCmd",
+   "status": "cmd",
+   "detail": "Riabbassi subito (0,4 s): in gara resta fermo finché il giudice non dà il comando «giù»."
+  }
+ ],
+ "second": {
+  "why": "unclear",
+  "used": true,
+  "verdict": "norep"
+ },
+ "timing": {
+  "ready": 1124.9000000003725,
+  "sampled": 298816.2000000002,
+  "motion": 1224.699999999255,
+  "judged": 300462.4000000004,
+  "second": 454973.2000000002,
+  "secondEye": {
+   "det": 12324.600000003353,
+   "pose": 68297.9000000013,
+   "n": 434,
+   "people": 947
+  },
+  "plate": 520072.60000000056
+ },
+ "dp": {
+  "found": 360,
+  "frames": 434,
+  "before": 0,
+  "after": 0
+ },
+ "pl": {
+  "frames": 434,
+  "gray": 434,
+  "seeds": 393,
+  "body": 141.8474263476834,
+  "found": 424
+ },
+ "secs": 520.149
+}

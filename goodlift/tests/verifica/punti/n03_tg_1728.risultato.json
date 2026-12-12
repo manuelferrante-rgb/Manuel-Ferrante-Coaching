@@ -1,0 +1,350 @@
+{
+ "err": "",
+ "vsub": "9 ripetizioni: 6 valide su 9. 5º: Il bilanciere è sceso durante la tirata.",
+ "verdict": "norep",
+ "lift": "stacco",
+ "summary": "6 valide su 9",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 9.666666666666666,
+    "focus": 10.916666666666666,
+    "end": 10.916666666666666
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,8 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 14.666666666666666,
+    "focus": 15.916666666666666,
+    "end": 15.916666666666666
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,6 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 20.5,
+    "focus": 21.333333333333332,
+    "end": 21.333333333333332
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 0,4 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 26.916666666666664,
+    "focus": 28.166666666666664,
+    "end": 28.166666666666664
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,3 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la tirata.",
+   "cmd": false,
+   "key": {
+    "start": 32.166666666666664,
+    "focus": 32.166666666666664,
+    "end": null
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la tirata."
+    },
+    {
+     "id": "lockout",
+     "status": "fail",
+     "detail": "Chiusura incompleta: ginocchia o anche non distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "unknown",
+     "detail": "In chiusura non vedo bene spalla e bilanciere."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la tirata.",
+   "cmd": false,
+   "key": {
+    "start": 38.08333333333333,
+    "focus": 39.25,
+    "end": 39.25
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la tirata."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 1,5 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 44.916666666666664,
+    "focus": 46.166666666666664,
+    "end": 46.166666666666664
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "cmd",
+     "detail": "Riabbassi subito (0,3 s): in gara resta fermo finché il giudice non dà il comando «giù»."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la tirata.",
+   "cmd": false,
+   "key": {
+    "start": 51,
+    "focus": 52.166666666666664,
+    "end": 52.166666666666664
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la tirata."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 0,4 s in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 58,
+    "focus": 59,
+    "end": 59
+   },
+   "checks": [
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Tirata continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia e anche distese."
+    },
+    {
+     "id": "shoulder",
+     "status": "pass",
+     "detail": "In chiusura la spalla è dietro il bilanciere."
+    },
+    {
+     "id": "downCmd",
+     "status": "pass",
+     "detail": "Fermo di 0,5 s in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "noDrop",
+   "status": "fail",
+   "detail": "Il bilanciere è sceso durante la tirata."
+  },
+  {
+   "id": "lockout",
+   "status": "fail",
+   "detail": "Chiusura incompleta: ginocchia o anche non distese."
+  },
+  {
+   "id": "shoulder",
+   "status": "unknown",
+   "detail": "In chiusura non vedo bene spalla e bilanciere."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1279,
+  "sampled": 372287.2999999998,
+  "motion": 59.200000000186265,
+  "judged": 372636.10000000056,
+  "second": 372636.7000000002,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 418849.60000000056
+ },
+ "dp": {
+  "found": 723,
+  "frames": 748,
+  "before": 8,
+  "after": 9
+ },
+ "pl": {
+  "frames": 748,
+  "gray": 748,
+  "seeds": 664,
+  "body": 105.66057263485925,
+  "found": 748
+ },
+ "secs": 418.932
+}

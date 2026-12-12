@@ -1,0 +1,435 @@
+{
+ "err": "",
+ "vsub": "8 ripetizioni: 5 valide su 8. 1º: Il bilanciere è sceso durante la spinta.",
+ "verdict": "norep",
+ "lift": "panca",
+ "summary": "5 valide su 8",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la spinta.",
+   "cmd": false,
+   "key": {
+    "start": 1.1666666666666665,
+    "focus": 1.7916666666666665,
+    "end": 3.1666666666666665
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 39.147828249126256
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la spinta."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0
+    },
+    {
+     "id": "feet",
+     "status": "cmd",
+     "detail": "Sembra che un piede si alzi: controllalo nel video (da qui il punto del piede non è abbastanza preciso per dare no rep).",
+     "value": 0.5892110082482563
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 3.25,
+    "focus": 6.833333333333333,
+    "end": 8.166666666666666
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 37.02659525405828
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0.05920301526636245
+    },
+    {
+     "id": "feet",
+     "status": "cmd",
+     "detail": "Sembra che un piede si alzi: controllalo nel video (da qui il punto del piede non è abbastanza preciso per dare no rep).",
+     "value": 0.504120538060332
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 8.333333333333332,
+    "focus": 11.666666666666666,
+    "end": 12.333333333333332
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 33.82956179676371
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0.05688368323755805
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.013228665113487057
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la spinta.",
+   "cmd": false,
+   "key": {
+    "start": 13,
+    "focus": 13.666666666666666,
+    "end": 14.5
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 34.05254268728253
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la spinta."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.13604283985216198
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 15.333333333333332,
+    "focus": 15.833333333333332,
+    "end": 16.833333333333332
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 30.98790001681673
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.08738992460329062
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 17,
+    "focus": 18.166666666666664,
+    "end": 19.166666666666664
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 36.233062210844075
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0.06824899214684972
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.19605932566390266
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 19.416666666666664,
+    "focus": 20.583333333333332,
+    "end": 21.333333333333332
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 31.21969929180229
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "verdict": "norep",
+   "reason": "Il bilanciere è sceso durante la spinta.",
+   "cmd": false,
+   "key": {
+    "start": 21.5,
+    "focus": 22.625,
+    "end": 23.75
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 37.54835044335208
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Il bilanciere è sceso durante la spinta."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0.06107173767038333
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.05263667618693149
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "chestHold",
+   "status": "cmd",
+   "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+  },
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "Il gomito scende all'altezza della spalla."
+  },
+  {
+   "id": "noDrop",
+   "status": "fail",
+   "detail": "Il bilanciere è sceso durante la spinta."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  },
+  {
+   "id": "butt",
+   "status": "pass",
+   "detail": "Il sedere resta sulla panca."
+  },
+  {
+   "id": "feet",
+   "status": "cmd",
+   "detail": "Sembra che un piede si alzi: controllalo nel video (da qui il punto del piede non è abbastanza preciso per dare no rep)."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1199.3999999999069,
+  "sampled": 103420.69999999995,
+  "motion": 49.5,
+  "judged": 103500.19999999995,
+  "second": 103500.30000000005,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 122818.30000000005
+ },
+ "pl": {
+  "frames": 278,
+  "gray": 278,
+  "seeds": 237,
+  "body": 204.27802669460257,
+  "found": 278
+ },
+ "secs": 122.9
+}

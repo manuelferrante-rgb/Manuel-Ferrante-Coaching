@@ -1,0 +1,228 @@
+{
+ "err": "",
+ "vsub": "6 ripetizioni: 6 valide su 6.",
+ "verdict": "good",
+ "lift": "dip",
+ "summary": "6 valide su 6",
+ "warnings": [
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 2.833333333333333,
+    "focus": 6.75,
+    "end": 7.666666666666666
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 10.092275443565793
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 8.416666666666666,
+    "focus": 9.666666666666666,
+    "end": 10.75
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 10.064554560302978
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 11.5,
+    "focus": 12.75,
+    "end": 13.833333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 14.582250375195676
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 15.333333333333332,
+    "focus": 17.333333333333332,
+    "end": 18.333333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 10.676703750623018
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 19.75,
+    "focus": 22,
+    "end": 23.333333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 12.64183908299524
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 24.333333333333332,
+    "focus": 27.583333333333332,
+    "end": 29.083333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: la spalla arriva appena all'altezza del gomito.",
+     "value": 4.906628544342563
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "La spalla scende sotto il gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1215.8999999999069,
+  "sampled": 158066.59999999963,
+  "motion": 59.40000000037253,
+  "judged": 158167.59999999963,
+  "second": 158168,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 161223.09999999963
+ },
+ "pl": {
+  "frames": 404,
+  "gray": 404,
+  "seeds": 404,
+  "body": 199.19536221405076,
+  "found": 84
+ },
+ "secs": 161.286
+}

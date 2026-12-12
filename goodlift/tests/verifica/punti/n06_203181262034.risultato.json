@@ -1,0 +1,255 @@
+{
+ "err": "",
+ "vsub": "7 ripetizioni: 2 valide su 7. 2º: Non hai chiuso a braccia tese.",
+ "verdict": "norep",
+ "lift": "dip",
+ "summary": "2 valide su 7",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 22.333333333333332,
+    "focus": 24.666666666666664,
+    "end": 25.75
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 28.14707269023239
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "norep",
+   "reason": "Non hai chiuso a braccia tese.",
+   "cmd": false,
+   "key": {
+    "start": 26.083333333333332,
+    "focus": 28.666666666666664,
+    "end": null
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 21.198366732285148
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "fail",
+     "detail": "Non hai chiuso a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "norep",
+   "reason": "Durante la salita sei sceso di nuovo.",
+   "cmd": false,
+   "key": {
+    "start": 30.583333333333332,
+    "focus": 32.166666666666664,
+    "end": 33.75
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 70.35717375888652
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Durante la salita sei sceso di nuovo."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 35.08333333333333,
+    "focus": 36.33333333333333,
+    "end": 37.916666666666664
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 22.61857341065583
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 39,
+    "focus": 41.666666666666664,
+    "end": 43.5
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": -0.748662610514825
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Durante la salita sei sceso di nuovo."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "norep",
+   "reason": "Durante la salita sei sceso di nuovo.",
+   "cmd": false,
+   "key": {
+    "start": 44.08333333333333,
+    "focus": 48.666666666666664,
+    "end": 50
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "La spalla scende sotto il gomito.",
+     "value": 10.132070957251079
+    },
+    {
+     "id": "noDrop",
+     "status": "fail",
+     "detail": "Durante la salita sei sceso di nuovo."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 50.166666666666664,
+    "focus": 50.58333333333333,
+    "end": 51.166666666666664
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": -47.56364531485726
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "pass",
+   "detail": "La spalla scende sotto il gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "fail",
+   "detail": "Non hai chiuso a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1208,
+  "sampled": 303045.0999999996,
+  "motion": 1295.2999999998137,
+  "judged": 304531.7999999998,
+  "second": 304532.5,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 360534.5
+ },
+ "pl": {
+  "frames": 647,
+  "gray": 647,
+  "seeds": 488,
+  "body": 160.86108562241878,
+  "found": 646
+ },
+ "secs": 360.602
+}

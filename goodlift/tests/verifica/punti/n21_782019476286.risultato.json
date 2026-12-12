@@ -1,0 +1,111 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 2 valide su 2.",
+ "verdict": "good",
+ "lift": "muscleup",
+ "summary": "2 valide su 2",
+ "warnings": [
+  "Non si vede bene, quindi non l'ho potuto controllare: ginocchia tese. Tutto il resto è valido."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 4.5,
+    "focus": 6.583333333333333,
+    "end": 8.166666666666666
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "pass",
+     "detail": "Ginocchia tese per tutta l'alzata.",
+     "value": -1.9959907307849676
+    },
+    {
+     "id": "top",
+     "status": "pass",
+     "detail": "Chiusura sopra la sbarra a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 8.916666666666666,
+    "focus": 10.916666666666666,
+    "end": 12.333333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "unknown",
+     "detail": "Non vedo bene le gambe."
+    },
+    {
+     "id": "top",
+     "status": "pass",
+     "detail": "Chiusura sopra la sbarra a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "knee",
+   "status": "pass",
+   "detail": "Ginocchia tese per tutta l'alzata."
+  },
+  {
+   "id": "top",
+   "status": "pass",
+   "detail": "Chiusura sopra la sbarra a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1031.5999999996275,
+  "sampled": 61778,
+  "motion": 67.90000000037253,
+  "judged": 61856.200000000186,
+  "second": 61856.59999999963,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 65128.39999999944
+ },
+ "pl": {
+  "frames": 198,
+  "gray": 198,
+  "seeds": 141,
+  "body": 130.1975316342753,
+  "found": 162
+ },
+ "secs": 65.181
+}

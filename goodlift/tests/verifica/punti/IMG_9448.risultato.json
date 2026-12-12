@@ -1,0 +1,199 @@
+{
+ "err": "",
+ "vsub": "5 ripetizioni: 4 valide su 5. 5º: Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+ "verdict": "norep",
+ "lift": "squat",
+ "summary": "4 valide su 5",
+ "warnings": [
+  "Profondità al limite: un giudice severo potrebbe darla no rep."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 0.3333333333333333,
+    "focus": 5,
+    "end": 6.416666666666666
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 1.7728542630605233
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 6.583333333333333,
+    "focus": 9.666666666666666,
+    "end": 10.833333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 2.372401015069615
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 11.416666666666666,
+    "focus": 13.75,
+    "end": 15.166666666666666
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Al limite: il femore rompe appena il parallelo.",
+     "value": 3.448715951256678
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 15.916666666666666,
+    "focus": 18.166666666666664,
+    "end": 19.583333333333332
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il femore rompe il parallelo: anca sotto il ginocchio.",
+     "value": 5.876690670180818
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "norep",
+   "reason": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+   "cmd": false,
+   "key": {
+    "start": 19.916666666666664,
+    "focus": 23.416666666666664,
+    "end": 24.916666666666664
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio.",
+     "value": -1.1738758272640428
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ginocchia distese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "fail",
+   "detail": "Squat alto: il femore non rompe il parallelo, l'anca non scende sotto il ginocchio."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ginocchia distese in chiusura."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1204.3999999999069,
+  "sampled": 127328.79999999981,
+  "motion": 56.60000000009313,
+  "judged": 127414.5,
+  "second": 127415.5,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 161542.7999999998
+ },
+ "pl": {
+  "frames": 344,
+  "gray": 344,
+  "seeds": 344,
+  "body": 224.252602445305,
+  "found": 344
+ },
+ "secs": 161.614
+}

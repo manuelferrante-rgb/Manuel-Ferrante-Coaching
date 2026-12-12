@@ -1,0 +1,299 @@
+{
+ "err": "",
+ "vsub": "7 ripetizioni: 7 valide su 7.",
+ "verdict": "good",
+ "lift": "trazioni",
+ "summary": "7 valide su 7",
+ "warnings": [
+  "Il mento non si vede bene nel video (ripresa da dietro o testa coperta): il giudizio sul mento è a impressione. Per un giudizio sicuro riprendi di lato, con la testa nell'inquadratura."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 0.625,
+    "focus": 2.25,
+    "end": 2.875
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 14.577760702551814
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 4.5,
+    "focus": 5.75,
+    "end": 6.25
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 35.53025002203822
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 7.75,
+    "focus": 9.125,
+    "end": 9.75
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 56.11124366144384
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 10.5,
+    "focus": 12.625,
+    "end": 13.125
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 30.21741258875055
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 14.75,
+    "focus": 16.875,
+    "end": 17.5
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 35.658393730505395
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 19.375,
+    "focus": 21,
+    "end": 21.5
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 20.247816436087533
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "verdict": "good",
+   "reason": "",
+   "cmd": false,
+   "key": {
+    "start": 22.75,
+    "focus": 25.125,
+    "end": 25.625
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "legs",
+     "status": "pass",
+     "detail": "Gambe ferme o in movimento fluido.",
+     "value": 42.2646311039004
+    },
+    {
+     "id": "chin",
+     "status": "pass",
+     "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Ritorno giù a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "legs",
+   "status": "pass",
+   "detail": "Gambe ferme o in movimento fluido."
+  },
+  {
+   "id": "chin",
+   "status": "pass",
+   "detail": "Il mento non si vede bene, ma a impressione supera la sbarra: le spalle arrivano vicino alle mani."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Ritorno giù a braccia tese."
+  }
+ ],
+ "second": {
+  "why": "gaps",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1234.3999999994412,
+  "sampled": 142238.89999999944,
+  "motion": 54,
+  "judged": 142328.09999999963,
+  "second": 209018,
+  "secondEye": {
+   "det": 6657.899999993853,
+   "pose": 26218.600000006147,
+   "n": 237,
+   "people": 363
+  },
+  "plate": 225141.7000000002
+ },
+ "pl": {
+  "frames": 237,
+  "gray": 237,
+  "seeds": 231,
+  "body": 155.56652253811987,
+  "found": 237
+ },
+ "secs": 225.22
+}

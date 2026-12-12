@@ -1,0 +1,167 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 2 valide su 2. Occhio ai comandi in tutte.",
+ "verdict": "good",
+ "lift": "panca",
+ "summary": "2 valide su 2",
+ "warnings": [
+  "Non si vede bene, quindi non l'ho potuto controllare: gomito all'altezza della spalla. Tutto il resto è valido."
+ ],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 35.25,
+    "focus": 39.875,
+    "end": 40.875
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "unknown",
+     "detail": "Al petto non vedo bene spalla e gomito."
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.021680901405724526
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 41.875,
+    "focus": 44.75,
+    "end": 46.875
+   },
+   "checks": [
+    {
+     "id": "chestHold",
+     "status": "cmd",
+     "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+    },
+    {
+     "id": "depth",
+     "status": "pass",
+     "detail": "Il gomito scende all'altezza della spalla.",
+     "value": 27.51200262385146
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Spinta continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    },
+    {
+     "id": "butt",
+     "status": "pass",
+     "detail": "Il sedere resta sulla panca.",
+     "value": 0.0876660986735732
+    },
+    {
+     "id": "feet",
+     "status": "pass",
+     "detail": "I piedi restano a terra.",
+     "value": 0.010711604844549341
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "chestHold",
+   "status": "cmd",
+   "detail": "Nessun fermo al petto: il bilanciere rimbalza. In gara aspetta il comando «press»."
+  },
+  {
+   "id": "depth",
+   "status": "unknown",
+   "detail": "Al petto non vedo bene spalla e gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Spinta continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  },
+  {
+   "id": "butt",
+   "status": "pass",
+   "detail": "Il sedere resta sulla panca."
+  },
+  {
+   "id": "feet",
+   "status": "pass",
+   "detail": "I piedi restano a terra."
+  }
+ ],
+ "second": {
+  "why": "gaps",
+  "used": true,
+  "verdict": "good"
+ },
+ "timing": {
+  "ready": 1153,
+  "sampled": 440816.0999999996,
+  "motion": 1045.2000000001863,
+  "judged": 442373.7000000002,
+  "second": 587493,
+  "secondEye": {
+   "det": 13473.099999998696,
+   "pose": 66461.09999999776,
+   "n": 462,
+   "people": 924
+  },
+  "plate": 632259.8999999994
+ },
+ "pl": {
+  "frames": 462,
+  "gray": 462,
+  "seeds": 317,
+  "body": 132.7559092749691,
+  "found": 449
+ },
+ "bp": {
+  "before": 2,
+  "after": 1,
+  "reps": []
+ },
+ "secs": 632.325
+}

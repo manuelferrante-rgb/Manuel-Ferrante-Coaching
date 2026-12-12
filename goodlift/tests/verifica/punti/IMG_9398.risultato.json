@@ -1,0 +1,139 @@
+{
+ "err": "",
+ "vsub": "3 ripetizioni: 2 valide su 3. 3º: Non sei arrivato sopra la sbarra a braccia tese.",
+ "verdict": "norep",
+ "lift": "muscleup",
+ "summary": "2 valide su 3",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 6.75,
+    "focus": 8,
+    "end": 11.833333333333332
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "cmd",
+     "detail": "Ginocchio un po' piegato (circa 28°): un giudice severo può non darla.",
+     "value": 27.51030199160084
+    },
+    {
+     "id": "top",
+     "status": "pass",
+     "detail": "Chiusura sopra la sbarra a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "good",
+   "reason": "",
+   "cmd": true,
+   "key": {
+    "start": 12.5,
+    "focus": 13.5,
+    "end": 19.25
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "cmd",
+     "detail": "Ginocchio un po' piegato (circa 28°): un giudice severo può non darla.",
+     "value": 27.568248939957186
+    },
+    {
+     "id": "top",
+     "status": "pass",
+     "detail": "Chiusura sopra la sbarra a braccia tese."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "verdict": "norep",
+   "reason": "Non sei arrivato sopra la sbarra a braccia tese.",
+   "cmd": false,
+   "key": {
+    "start": 19.75,
+    "focus": 20.333333333333332,
+    "end": 22
+   },
+   "checks": [
+    {
+     "id": "kip",
+     "status": "pass",
+     "detail": "Partenza pulita, senza slancio."
+    },
+    {
+     "id": "knee",
+     "status": "cmd",
+     "detail": "Ginocchio un po' piegato (circa 29°): un giudice severo può non darla.",
+     "value": 29.49936514922652
+    },
+    {
+     "id": "top",
+     "status": "fail",
+     "detail": "Non sei arrivato sopra la sbarra a braccia tese."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "kip",
+   "status": "pass",
+   "detail": "Partenza pulita, senza slancio."
+  },
+  {
+   "id": "knee",
+   "status": "cmd",
+   "detail": "Ginocchio un po' piegato (circa 29°): un giudice severo può non darla."
+  },
+  {
+   "id": "top",
+   "status": "fail",
+   "detail": "Non sei arrivato sopra la sbarra a braccia tese."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1171,
+  "sampled": 145671.6000000001,
+  "motion": 63,
+  "judged": 145764.80000000005,
+  "second": 145765,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 151693
+ },
+ "pl": {
+  "frames": 319,
+  "gray": 319,
+  "seeds": 263,
+  "body": 141.31965193880012,
+  "found": 318
+ },
+ "secs": 151.767
+}

@@ -1,0 +1,110 @@
+{
+ "err": "",
+ "vsub": "2 ripetizioni: 0 valide su 2. 1º: Dip alto: la spalla resta sopra il gomito.",
+ "verdict": "norep",
+ "lift": "dip",
+ "summary": "0 valide su 2",
+ "warnings": [],
+ "reps": [
+  {
+   "n": 1,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 0,
+    "focus": 1.8333333333333333,
+    "end": 2.833333333333333
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": 0.1687607484745396
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "verdict": "norep",
+   "reason": "Dip alto: la spalla resta sopra il gomito.",
+   "cmd": false,
+   "key": {
+    "start": 4.75,
+    "focus": 7.333333333333333,
+    "end": 8.25
+   },
+   "checks": [
+    {
+     "id": "depth",
+     "status": "fail",
+     "detail": "Dip alto: la spalla resta sopra il gomito.",
+     "value": -1.9660524787478069
+    },
+    {
+     "id": "noDrop",
+     "status": "pass",
+     "detail": "Salita continua."
+    },
+    {
+     "id": "lockout",
+     "status": "pass",
+     "detail": "Braccia tese in chiusura."
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth",
+   "status": "fail",
+   "detail": "Dip alto: la spalla resta sopra il gomito."
+  },
+  {
+   "id": "noDrop",
+   "status": "pass",
+   "detail": "Salita continua."
+  },
+  {
+   "id": "lockout",
+   "status": "pass",
+   "detail": "Braccia tese in chiusura."
+  }
+ ],
+ "second": {
+  "why": null
+ },
+ "timing": {
+  "ready": 1238.3999999999069,
+  "sampled": 30203.59999999986,
+  "motion": 68.10000000009313,
+  "judged": 30277.5,
+  "second": 30277.699999999953,
+  "secondEye": {
+   "det": 0,
+   "pose": 0,
+   "n": 0,
+   "people": 0
+  },
+  "plate": 33150.19999999995
+ },
+ "pl": {
+  "frames": 82,
+  "gray": 82,
+  "seeds": 82,
+  "body": 171.13611859712623,
+  "found": 82
+ },
+ "secs": 33.236
+}
