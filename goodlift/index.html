@@ -193,6 +193,35 @@
   .error:empty{display:none}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* ── pannello del risultato (sotto il video sul telefono, di lato sul computer) ── */
+  .replay-wrap{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+  .panel{background:#111;border:1px solid var(--border);border-radius:18px;padding:16px}
+  .pn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .pn-lift{display:block;font-family:var(--display);font-size:30px;line-height:.95;letter-spacing:.02em}
+  .pn-sum{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-top:4px}
+  .pn-score{font-family:var(--display);font-size:46px;line-height:.85;color:var(--accent)}
+  .pn-score small{font-size:16px;color:var(--grey);margin-left:2px}
+  .panel .reps{margin:12px 0 6px}
+  .panel .reps{gap:6px}
+  .panel .rep{flex-direction:column;gap:0;padding:6px 10px 5px;border-radius:12px;min-width:46px;line-height:1.05}
+  .panel .rep span{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--grey)}
+  .panel .rep b{font-family:var(--display);font-size:24px;font-weight:400}
+  .rep.good b{color:#3ecf6e}.rep.good.cmd b{color:#f08c2e}.rep.norep b{color:var(--red)}
+  .rep.good{color:#3ecf6e}
+  .pn-chart{display:block;width:100%;height:86px;margin-top:8px;border-radius:10px;background:var(--bg2)}
+  .pn-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey2);margin-top:6px}
+  .pn-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .pn-stats div{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 11px}
+  .pn-stats dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey)}
+  .pn-stats dd{font-family:var(--display);font-size:24px;line-height:1.05;margin-top:2px}
+  .pn-detail{font-size:13.5px;color:var(--grey);line-height:1.45;margin-top:10px}
+  .pn-detail:empty{display:none}
+  @media (min-width:900px){
+    body[data-screen="result"] .app{max-width:1000px}
+    .replay-wrap{flex-direction:row;align-items:flex-start}
+    .replay-col{flex:1;min-width:0}
+    .panel{width:340px;flex:none;position:sticky;top:16px}
+  }
 </style>
 </head>
 <body data-screen="home">
@@ -298,14 +327,25 @@
         <div class="lift-menu" id="lift-menu" hidden></div></div>
     </div>
     <button class="lift-ask" id="lift-ask" hidden></button>
-    <div class="reps" id="reps" hidden></div>
-    <div class="advice" id="tips" hidden><b id="tips-title">Da migliorare</b><ul id="tips-list"></ul></div>
-    <div class="stage" id="replay-stage"><video id="replay-video" playsinline muted></video><canvas id="replay-canvas"></canvas><p class="stage-msg" id="replay-msg"></p></div>
-    <div class="replay-ctrls">
-      <button class="pill" id="rp-play">▶ Replay</button>
-      <button class="pill toggle" id="rp-slow" aria-pressed="false">Rallenty</button>
-      <button class="pill toggle" id="rp-path" aria-pressed="false">Traiettoria</button>
-            <button class="pill" id="rp-key">Punto chiave</button>
+    <div class="replay-wrap">
+      <div class="replay-col">
+        <div class="stage" id="replay-stage"><video id="replay-video" playsinline muted></video><canvas id="replay-canvas"></canvas><p class="stage-msg" id="replay-msg"></p></div>
+        <div class="replay-ctrls">
+          <button class="pill" id="rp-play">▶ Replay</button>
+          <button class="pill toggle" id="rp-slow" aria-pressed="false">Rallenty</button>
+          <button class="pill toggle" id="rp-path" aria-pressed="false">Traiettoria</button>
+          <button class="pill" id="rp-key">Punto chiave</button>
+        </div>
+      </div>
+      <aside class="panel" id="panel" hidden>
+        <div class="pn-head"><div><span class="pn-lift" id="pn-lift"></span><span class="pn-sum" id="pn-sum"></span></div><b class="pn-score" id="pn-score"></b></div>
+        <div class="reps" id="reps"></div>
+        <canvas class="pn-chart" id="pn-chart" aria-hidden="true"></canvas>
+        <p class="pn-cap" id="pn-cap"></p>
+        <dl class="pn-stats" id="pn-stats"></dl>
+        <p class="pn-detail" id="pn-detail"></p>
+        <div class="advice" id="tips" hidden><b id="tips-title">Da migliorare</b><ul id="tips-list"></ul></div>
+      </aside>
     </div>
     <ul class="checks" id="checks"></ul>
     <ul class="warns" id="warns"></ul>

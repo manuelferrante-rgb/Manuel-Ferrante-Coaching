@@ -1,7 +1,7 @@
 // Fine serie: dopo l'ultima ripetizione l'atleta scende (piedi a terra, lascia le parallele o la
 // sbarra) mentre il video continua. Quella fase NON è una ripetizione.
 // Esegui con:  node goodlift/tests/fine-serie.test.mjs
-import { analyzeDip, analyzePullup } from '../lifts.js';
+import { analyzeDip, analyzePullup } from '../judge.js';
 
 const W = 1000, H = 1000, FPS = 20, FLOOR = 1.0;
 const ease = x => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));

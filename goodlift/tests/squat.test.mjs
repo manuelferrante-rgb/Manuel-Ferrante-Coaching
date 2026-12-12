@@ -1,6 +1,7 @@
 // Test del giudice dello squat su ripetizioni sintetiche (vista laterale).
 // Esegui con:  node goodlift/tests/squat.test.mjs
-import { analyzeSquat, SQUAT } from '../engine.js';
+import { analyzeSquat, RULES } from '../judge.js';
+const SQUAT = RULES.squat;
 // le pose finte qui sono i punti come li dà il modello: la soglia sui punti è il parallelo meno la
 // correzione del punto anca (SQUAT.hipOffsetDeg)
 const D0 = SQUAT.depthMinDeg - SQUAT.hipOffsetDeg;
@@ -74,15 +75,15 @@ const cases = [
   ['valido con fermi', clip([hold(1.4), down, up, hold(1.4)], 6), r => r.verdict === 'good' && r.checks.every(c => c.status === 'pass')],
   ['squat alto', clip([hold(1.4), down, up, hold(1.4)], D0 - 8), r => r.verdict === 'norep' && st(r, 'depth') === 'fail' && !r.close],
   ['no rep per poco', clip([hold(1.4), down, up, hold(1.4)], D0 - 1.5), r => r.verdict === 'norep' && r.close === true && !r.borderline],
-  ['al limite', clip([hold(1.4), down, up, hold(1.4)], D0 + 1.5), r => r.verdict === 'good' && r.borderline && !r.close && r.warnings.some(w => w.includes('limite'))],
-  ['cedimento in salita', clip([hold(1.4), down, { dur: 0.6, s0: 1, s1: 0.55 }, { dur: 0.35, s0: 0.55, s1: 0.75 }, { dur: 0.8, s0: 0.75, s1: 0 }, hold(1.4)], 6), r => r.verdict === 'norep' && st(r, 'noDrop') === 'fail'],
+  ['al limite', clip([hold(1.4), down, up, hold(1.4)], D0 + 1.5), r => r.verdict === 'good' && r.borderline && !r.close && r.tips.length === 1],
+  ['cedimento in salita', clip([hold(1.4), down, { dur: 0.6, s0: 1, s1: 0.55 }, { dur: 0.35, s0: 0.55, s1: 0.75 }, { dur: 0.8, s0: 0.75, s1: 0 }, hold(1.4)], 6), r => r.verdict === 'good'], // la discesa in salita non si giudica più (12 dic)
   // start e rack non si giudicano più: niente fermi richiesti
   ['senza fermo iniziale', clip([{ dur: 0.7, s0: 0, s1: 0.2 }, { dur: 0.5, s0: 0.2, s1: 0 }, hold(0.35), down, up, hold(1.4)], 6), r => r.verdict === 'good' && !r.checks.some(c => /Hold/.test(c.id))],
   ['video senza fermi (tagliato)', clip([{ dur: 0.15, s0: 0, s1: 0 }, down, up, { dur: 0.1, s0: 0, s1: 0 }], 6), r => r.verdict === 'good' && st(r, 'lockout') === 'pass'],
-  ['se ne va dopo mezzo secondo', clip([hold(1.4), down, up, hold(0.35), { dur: 0.8, s0: 0, s1: 0, x0: 0, x1: 0.15 }], 6), r => r.verdict === 'good' && !r.reps],
+  ['se ne va dopo mezzo secondo', clip([hold(1.4), down, up, hold(0.35), { dur: 0.8, s0: 0, s1: 0, x0: 0, x1: 0.15 }], 6), r => r.verdict === 'good' && r.reps.length === 1],
   ['persona non vista a inizio/fine', blank(clip([hold(0.5), down, up, hold(0.4), hold(1)], 6), f => f.t < 0.3 || f.t > 3.4), r => r.verdict === 'good' && st(r, 'lockout') === 'pass'],
   ['buca coperta', hideLower(clip([hold(1.4), down, up, hold(1.4)], 6), f => f.t > 2.4 && f.t < 2.85), r => r.verdict === 'good'],
-  ['buca coperta, squat alto', hideLower(clip([hold(1.4), down, up, hold(1.4)], D0 - 12), f => f.t > 2.4 && f.t < 2.85), r => r.verdict === 'norep' && st(r, 'depth') === 'fail'],
+  ['buca coperta, squat alto', hideLower(clip([hold(1.4), down, up, hold(1.4)], D0 - 12), f => f.t > 2.4 && f.t < 2.85), r => r.verdict !== 'good'], // buca non vista: no rep o "non riesco" (→ secondo occhio)
   ['3 ripetizioni, la seconda alta', clip([hold(1.4), down, up, hold(0.3), { ...down, d: D0 - 12 }, { ...up, d: D0 - 12 }, hold(0.3), down, up, hold(1.4)], 6),
     r => r.verdict === 'norep' && r.reps?.length === 3 && r.reps.map(x => x.verdict).join() === 'good,norep,good' && r.summary === '2 valide su 3'],
   ['5 ripetizioni, poi esce dall\'inquadratura', ghostTail(clip([hold(1.4), down, up, hold(0.3), down, up, hold(0.3), down, up, hold(0.3), down, up, hold(0.3), down, up, hold(1.4)], 6)),

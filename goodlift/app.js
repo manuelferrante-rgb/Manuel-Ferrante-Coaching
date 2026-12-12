@@ -1,8 +1,8 @@
 // ¿oodLift — interfaccia.
 // Copyright (C) 2026 Manuel Ferrante Coaching — AGPL-3.0-or-later (vedi LICENSE).
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
-import { LIFTS, LM, SQUAT, recognize } from './engine.js';
-import { pickPerson, countPeople, endMessage, detectLift, unclear } from './core.js';
+import { LIFTS, endMessage } from './judge.js';
+import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackPatch, barFromPlate, barFromLine } from './plates.js';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
@@ -37,10 +37,8 @@ function goHome() {
 document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => history.state ? history.back() : goHome()));
 window.addEventListener('popstate', goHome);
 
-// L'alzata non si sceglie: la riconosce GoodLift dal video (detectLift / recognize). Durante
-// l'analisi state.lift è la stima provvisoria (serve solo per la schermata), alla fine quella vera.
+// L'alzata la sceglie la persona (griglia nella prima schermata, ricordata).
 // Per le prove: ?lift=squat (o panca, stacco, trazioni, dip, muscleup) la impone.
-const guessLift = (frames, w, h) => { try { return detectLift(frames, w, h).lift; } catch { return null; } };
 
 // ── modelli MediaPipe (caricati solo quando servono) ──
 const QS = new URLSearchParams(location.search);
@@ -131,10 +129,10 @@ function drawSkeleton(ctx, lm, w, h, { color = GOLD, width = 2.5, glow = 0, alph
 }
 function tag(ctx, text, x, y, dpr, color = GOLD, bg = 'rgba(13,13,13,.78)') {
   ctx.save();
-  ctx.font = `${11 * dpr}px "DM Mono", monospace`;
+  ctx.font = `${12.5 * dpr}px "DM Mono", monospace`;
   const pad = 6 * dpr, tw = ctx.measureText(text).width;
   ctx.fillStyle = bg; ctx.strokeStyle = color; ctx.lineWidth = 1 * dpr;
-  ctx.beginPath(); ctx.roundRect(x, y - 10 * dpr, tw + pad * 2, 20 * dpr, 5 * dpr); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(x, y - 11 * dpr, tw + pad * 2, 22 * dpr, 5 * dpr); ctx.fill(); ctx.stroke();
   ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, x + pad, y);
   ctx.restore();
 }
@@ -249,7 +247,6 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
 
   // Dove sta l'alzata: se ti sei registrato dall'app lo sappiamo già dalla diretta.
   state.lift = FORCED || null; state.ask = null; state.sure = null; state.chosen = false;
-  if (track?.length > 10 && !state.lift) state.lift = guessLift(track, vw, vh);
   const win = track?.length > 10 ? activeWindow(track, state.lift, total) : [0, total];
 
   let model;
@@ -264,14 +261,13 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   const partial = frames => {
     try {
       const raw = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
-      if (!FORCED) state.lift = guessLift(raw, vw, vh) || state.lift; // stima provvisoria
       if (!state.lift) return;
       const r = LIFTS[state.lift].analyze(pickPerson(raw, state.lift, vw, vh), vw, vh);
-      const reps = r.reps || (r.verdict !== 'unclear' && r.key ? [{ n: 1, verdict: r.verdict }] : []);
+      const reps = r.reps || [];
       if (!reps.length) return;
       const ok = reps.filter(x => x.verdict === 'good').length;
       const html = `<p class="sum">Finora: ${reps.length} ${reps.length === 1 ? 'ripetizione' : 'ripetizioni'} · ${ok} ${ok === 1 ? 'valida' : 'valide'} (provvisorio)</p>`
-        + reps.map(x => `<span class="rep ${x.verdict}">${x.n}º</span>`).join('');
+        + reps.map(x => `<span class="rep ${x.verdict}${x.cmd ? ' cmd' : ''}">${x.n}º</span>`).join('');
       if (html !== lastHtml) { $('scan-reps').innerHTML = html; lastHtml = html; } // si aggiorna solo se cambia
     } catch { /* risultato parziale non disponibile */ }
   };
@@ -307,9 +303,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
       const repLost = (result.reps || []).some(r => r.verdict === 'unclear');
       // nessuno fa davvero un'alzata (es. il primo modello vede solo lo spotter in piedi che segue il
       // bilanciere con le mani, non chi è sdraiato in panca): prove troppo deboli
-      const weakScore = FORCED ? Infinity : state.recognized?.rank?.[0]?.[1] ?? Infinity;
       const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear')
-        : weakScore < 0.5 ? 'weak'
         // il modello ha capovolto la persona (spalle sotto l'anca: es. trazioni zavorrate con il disco
         // tra le gambe): i suoi punti non valgono
         : state.lift !== 'panca' && flippedShare(clean) >= 0.3 ? 'flipped'
@@ -329,8 +323,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
         state.prep2 = prep2; state.raw2 = f2; // tenuti per la pillola: se si cambia alzata si prova anche con questi punti
         const { clean: c2, result: r2 } = judge(prep2, FORCED || recognizeLift(prep2, vw, vh), vw, vh);
         state.second.verdict = r2.verdict; state.second.frames = c2; // per ?debug
-        const better = why !== 'weak' || (state.recognized?.rank?.[0]?.[1] ?? 0) > weakScore;
-        if (r2.verdict !== 'unclear' && better) { raw = f2; prep = prep2; clean = c2; result = r2; state.second.used = true; }
+        if (r2.verdict !== 'unclear') { raw = f2; prep = prep2; clean = c2; result = r2; state.second.used = true; }
         else Object.assign(state, before);
       }
     } catch (e) { console.warn(e); }
@@ -354,10 +347,6 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   if (state.lift === 'stacco' && result.verdict !== 'unclear') {
     try { const r3 = deadliftWithPlate(raw, prep, result, vw, vh); if (r3) ({ result } = r3); } catch (e) { console.warn(e); }
   }
-  // anche dopo il secondo occhio nessuno fa una delle sei alzate (es. curl coi manubri): meglio
-  // chiedere che inventare un verdetto
-  if (!FORCED && result.verdict !== 'unclear' && (state.recognized?.rank?.[0]?.[1] ?? Infinity) < 0.5)
-    result = unclear('Non vedo nessuno fare squat, panca, stacco, trazioni, dip o muscle up. Se è una di queste, tocca l\'alzata giusta qui sopra.', state.lift);
   alive = false; cancelAnimationFrame(raf);
   state.raw = raw; // per ?debug
   // tutto quello che serve per rigiudicare subito con un'altra alzata (pillola "SQUAT ▾")
@@ -372,7 +361,7 @@ function finish(result, clean) {
   try { attachPlate(result, raw, vw, vh); } catch (e) { console.warn(e); }
   if (total >= MAX_SECONDS) result.warnings.unshift(`Ho analizzato solo i primi ${MAX_SECONDS} secondi: per i prossimi video taglia il pezzo con l'alzata.`);
   // replay: dall'inizio della prima ripetizione a poco dopo la fine dell'ultima
-  const keys = (result.reps || (result.key ? [{ key: result.key }] : [])).map(r => r.key);
+  const keys = result.reps || [];
   result.trim = keys.length
     ? [Math.max(0, Math.min(...keys.map(k => k.start)) - 0.5), Math.min(total, Math.max(...keys.map(k => k.end ?? k.focus)) + 1.6)]
     : [win[0], win[1]];
@@ -421,14 +410,8 @@ function flippedShare(clean) {
   return bad / fs.length;
 }
 
-// Riconosce l'alzata (e il dubbio da proporre, es. "Era un muscle up?").
-function recognizeLift(prep, vw, vh) {
-  try {
-    const r = recognize(prep.frames, vw, vh);
-    state.recognized = r; state.ask = r.ask; state.sure = r.sure; // per ?debug
-    return r.lift;
-  } catch (e) { console.warn(e); return state.lift || 'squat'; }
-}
+// L'alzata la sceglie la persona (griglia nella prima schermata).
+function recognizeLift() { return state.lift || 'squat'; }
 
 // Giudizio: si sceglie l'atleta e si giudica. Se il telefono si è mosso (video fatto a mano),
 // prima si toglie il movimento dell'inquadratura, così non cambia il verdetto. Il replay rimette
@@ -506,8 +489,7 @@ function deadliftWithPlate(raw, prep, result, vw, vh) {
 // arancione: "ai comandi" (fermo al petto, giù nello stacco) o "alla tecnica" (gomito in panca, ginocchia
 // e braccia nel muscle up)
 function cmdWord(result) {
-  const cs = (result.reps || [result]).flatMap(r => r.checks || []).filter(c => c.status === 'cmd');
-  return cs.length && cs.every(c => c.id === 'chestHold' || c.id === 'downCmd') ? 'ai comandi' : 'alla tecnica';
+  return (result.reps || []).filter(r => r.cmd).every(r => r.orange === 'fermo') ? 'ai comandi' : 'alla tecnica';
 }
 
 function attachPlate(result, raw, vw, vh) {
@@ -522,7 +504,7 @@ function attachPlate(result, raw, vw, vh) {
     const plateMove = span(found.map(c => c ? c.y / sc : NaN)), hipMove = span(R.series.H.map(p => p ? p.y : NaN));
     if (!(plateMove > 0.4 * hipMove)) return;
   }
-  R.path = { ...R.path, a: null, pts: found.map(c => c && { x: c.x / sc, y: c.y / sc }) };
+  R.path = { ...R.path, a: null, real: true, pts: found.map(c => c && { x: c.x / sc, y: c.y / sc }) };
 }
 
 // Panca con le mani poco visibili (dietro il montante del rack o i dischi): le ripetizioni si perdono.
@@ -536,7 +518,7 @@ function benchWithPlate(raw, prep, clean, result, vw, vh) {
   // mani viste male in tanti fotogrammi, o proprio al petto (dove si misura il fermo: coperte, il
   // modello le lascia ferme e il fermo sembra lungo)
   const tOf = clean.map(f => f.t);
-  const atChest = (result.reps || []).some(r => { const c = r.key?.focus; return Number.isFinite(c) && clean.some((f, i) => Math.abs(tOf[i] - c) <= 0.4 && (!f.lm || vis(f.lm) < 0.5)); });
+  const atChest = (result.reps || []).some(r => { const c = r.focus; return Number.isFinite(c) && clean.some((f, i) => Math.abs(tOf[i] - c) <= 0.4 && (!f.lm || vis(f.lm) < 0.5)); });
   if (poor < 0.15 * clean.length && !atChest) return null; // mani viste bene: non serve
   const shift = prep.shift, sc = GRAY_W / vw, gh = Math.round(GRAY_W * vh / vw);
   const sel = pickPerson(prep.frames, 'panca', vw, vh); // punti stabilizzati, stessi indici di raw
@@ -818,36 +800,34 @@ function seekTo(video, t) {
 // ── risultato + replay ──────────────────────────
 const TEXT = { good: 'GOOD LIFT', norep: 'NO REP', unclear: 'NON RIESCO A GIUDICARE' };
 const ICON = { pass: '✓', fail: '✕', unknown: '–', cmd: '!' };
-const ARTICLE = { squat: 'uno squat', panca: 'una panca', stacco: 'uno stacco', trazioni: 'una trazione', dip: 'un dip', muscleup: 'un muscle up' };
+const GREEN = '#3ecf6e';
+const repColor = r => !r || r.verdict === 'unclear' ? WHITE : r.verdict === 'norep' ? RED : r.cmd ? ORANGE : GREEN;
+const repsOf = result => result.reps || [];
+const secs = x => `${(Math.round(x * 10) / 10).toString().replace('.', ',')} s`;
+
 function showResult(result, frames, url, blob) {
   state.result = { result, frames };
   show('result');
   const v = $('verdict');
   v.className = 'verdict ' + result.verdict;
   $('vtext').textContent = TEXT[result.verdict];
-  const firstFail = result.checks.find(c => c.status === 'fail');
   const name = LIFTS[result.lift].name;
-  if (result.reps) {
-    const bad = result.reps.find(r => r.verdict === 'norep');
-    const cmd = !bad && result.reps.filter(r => r.cmd);
-    $('vsub').textContent = `${result.reps.length} ripetizioni: ${result.summary}.` + (bad ? ` ${bad.n}º: ${bad.reason}` : cmd.length ? ` Occhio ${cmdWord(result)} in ${cmd.length === result.reps.length ? 'tutte' : cmd.map(r => r.n + 'ª').join(', ')}.` : '');
-  } else {
-    $('vsub').textContent = result.verdict === 'good' ? (result.command ? `${name}: valida, ma occhio ${cmdWord(result)}.` : result.borderline ? `${name}: alzata valida, ma al limite.` : `${name}: alzata valida.`) : result.verdict === 'norep' ? firstFail.detail : result.warnings[0];
+  const reps = repsOf(result);
+  if (result.verdict === 'unclear') $('vsub').textContent = result.warnings[0];
+  else {
+    const bad = reps.find(r => r.verdict === 'norep'), cmd = reps.filter(r => r.cmd);
+    const head = reps.length === 1 ? `${name}: ` : `${reps.length} ripetizioni, ${result.summary}. `;
+    $('vsub').textContent = head + (bad ? (reps.length > 1 ? `${bad.n}ª: ` : '') + bad.reason
+      : cmd.length ? `Valida, ma occhio ${cmdWord(result)}${reps.length > 1 ? ` (${cmd.length === reps.length ? 'tutte' : cmd.map(r => r.n + 'ª').join(', ')})` : ''}.`
+      : result.borderline ? 'valida, ma al limite.' : reps.length === 1 ? 'alzata valida.' : 'tutte valide.');
   }
-  // alzata riconosciuta: pillola (tocca per cambiarla) e, se c'è un dubbio, la domanda
   $('lift-name').textContent = name;
   $('lift-menu').hidden = true; $('lift-pill').setAttribute('aria-expanded', 'false');
-  const ask = state.ask && state.ask !== result.lift ? state.ask : null;
-  // non riesco a giudicare (e non perché il video è tagliato): forse l'alzata non è quella giusta
+  // non riesco a giudicare (e non perché il video è tagliato): forse l'alzata scelta non è quella giusta
   const lost = result.verdict === 'unclear' && result.warnings[0] !== endMessage(result.lift);
-  // alzata riconosciuta con poche prove: si chiede conferma (sempre con un tocco solo)
-  const unsure = false; // l'alzata la sceglie la persona: niente domande
-  $('lift-ask').hidden = true; void ask;
-  $('lift-ask').innerHTML = lost && !state.chosen && !FORCED ? `Che alzata è? <b>Toccala qui sopra</b> e la rigiudico subito.`
-    : ask ? `Era un ${LIFTS[ask].name.toLowerCase()}? <b>Giudicalo come ${LIFTS[ask].name.toLowerCase()}</b>`
-    : unsure ? `È ${ARTICLE[result.lift] || name.toLowerCase()}? Se no, <b>tocca l'alzata giusta qui sopra</b>.` : '';
-  $('lift-ask').dataset.lift = lost ? '' : ask || '';
-  if (unsure) openLiftMenu(result.lift);
+  $('lift-ask').hidden = !lost;
+  $('lift-ask').innerHTML = lost ? `Non è ${name.toLowerCase()}? <b>Tocca l'alzata giusta qui sopra</b>.` : '';
+  $('lift-ask').dataset.lift = '';
   $('vlimit').hidden = !(result.verdict === 'good' && result.borderline && !result.command);
   $('vcmd').hidden = !(result.verdict === 'good' && result.command);
   $('vcmd').textContent = 'Valida · occhio ' + cmdWord(result);
@@ -855,14 +835,15 @@ function showResult(result, frames, url, blob) {
   $('vbadge').hidden = !(result.verdict === 'good' && result.missing);
   requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('show')));
 
-  // ripetizioni: un chip per ognuna, si tocca per vedere il dettaglio
-  const reps = $('reps');
-  reps.hidden = !result.reps;
-  if (result.reps) {
-    reps.innerHTML = `<p class="sum">${result.reps.length} ripetizioni · ${result.summary}</p>` + result.reps.map(r =>
-      `<button class="rep ${r.verdict}${r.cmd ? ' cmd' : ''}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}">${r.n}º</button>`).join('');
-    reps.querySelectorAll('.rep').forEach(btn => btn.addEventListener('click', () => selectRep(+btn.dataset.n, true)));
-  }
+  // pannello: alzata, punteggio, una pastiglia per ripetizione con il suo punteggio
+  $('panel').hidden = !reps.length;
+  $('pn-lift').textContent = name;
+  $('pn-score').innerHTML = Number.isFinite(result.score) ? `${result.score}<small>/100</small>` : '';
+  $('pn-sum').textContent = reps.length ? `${reps.length} ${reps.length === 1 ? 'ripetizione' : 'ripetizioni'} · ${result.summary}` : '';
+  $('reps').innerHTML = reps.map(r =>
+    `<button class="rep ${r.verdict}${r.cmd ? ' cmd' : ''}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}${r.score != null ? ', ' + r.score + ' punti' : ''}"><span>${r.n}º</span><b>${r.score ?? '–'}</b></button>`).join('');
+  $('reps').querySelectorAll('.rep').forEach(btn => btn.addEventListener('click', () => selectRep(+btn.dataset.n, true)));
+  $('pn-cap').textContent = result.replay?.barLabel || '';
   const warns = result.verdict === 'unclear' ? result.warnings.slice(1) : result.warnings;
   $('warns').innerHTML = warns.map(w => `<li>${w}</li>`).join('');
 
@@ -887,36 +868,47 @@ $('lift-pill').addEventListener('click', () => {
   if ($('lift-menu').hidden) openLiftMenu(state.result?.result?.lift);
   else { $('lift-menu').hidden = true; $('lift-pill').setAttribute('aria-expanded', 'false'); }
 });
-$('lift-ask').addEventListener('click', () => { const l = $('lift-ask').dataset.lift; if (l) rejudge(l); else openLiftMenu(state.result?.result?.lift); });
+$('lift-ask').addEventListener('click', () => openLiftMenu(state.result?.result?.lift));
 
 function selectRep(n, seek) {
   const result = state.result?.result; if (!result) return;
-  const rep = result.reps ? result.reps[n - 1] : null;
+  const rep = repsOf(result)[n - 1] || null;
   const checks = rep ? rep.checks : result.checks;
   state.selRep = n;
   $('reps').querySelectorAll('.rep').forEach(b => b.classList.toggle('sel', +b.dataset.n === n));
-  $('checks').innerHTML = checks.map((c, i) => `<li><button class="check ${c.status}${c.borderline ? ' limit' : ''}" data-i="${i}"><span class="ci">${ICON[c.status]}</span><span><b>${c.label}</b><span>${c.status === 'unknown' ? 'Non visibile: ' + c.detail : c.detail}</span></span></button></li>`).join('');
+  $('checks').innerHTML = (checks || []).map((c, i) => `<li><button class="check ${c.status}" data-i="${i}"><span class="ci">${ICON[c.status]}</span><span><b>${c.label}</b><span>${c.status === 'unknown' ? 'Non visibile: ' + c.detail : c.detail}</span></span></button></li>`).join('');
   $('checks').querySelectorAll('.check').forEach(b => b.addEventListener('click', () => {
     const c = checks[+b.dataset.i];
     if (c.t) seekReplay(Math.max(0, c.t[0] - 0.3), true);
   }));
-  // consigli: cosa sistemare (no rep) o cosa migliorare (valida ma al limite)
+  // numeri della ripetizione
+  const rows = [];
+  if (rep) {
+    if (rep.score != null) rows.push(['Punteggio', `${rep.score}/100`]);
+    const key = rep.checks?.[0];
+    if (key) rows.push([key.label, key.status === 'pass' ? 'sì' : key.status === 'fail' ? 'no' : 'non visibile']);
+    if (Number.isFinite(rep.pause)) rows.push(['Fermo al petto', secs(rep.pause)]);
+    if (Number.isFinite(rep.climb) && rep.climb > 0) rows.push([result.lift === 'trazioni' || result.lift === 'muscleup' ? 'Tirata' : 'Salita', secs(rep.climb)]);
+  }
+  $('pn-stats').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('pn-detail').textContent = rep ? (rep.verdict === 'norep' ? rep.reason : rep.verdict === 'unclear' ? rep.unclear : rep.checks?.[0]?.detail || '') : '';
+  // consiglio: cosa sistemare (no rep) o cosa migliorare (valida ma al limite o arancione)
   const verdict = rep ? rep.verdict : result.verdict;
   const tips = (rep ? rep.tips : result.tips) || [];
   $('tips').hidden = !tips.length || verdict === 'unclear';
   $('tips').classList.toggle('fix', verdict === 'norep');
   const cmdRep = rep ? rep.cmd : result.command;
   $('tips').classList.toggle('cmd', !!cmdRep && verdict === 'good');
-  $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : cmdRep ? 'Occhio ' + cmdWord(result) : 'Da migliorare';
+  $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : cmdRep ? 'Occhio ' + (rep?.orange === 'fermo' ? 'ai comandi' : 'alla tecnica') : 'Da migliorare';
   $('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
-  if (seek && rep) seekReplay(Math.max(0, rep.key.start - 0.3), false);
+  if (seek && rep) seekReplay(Math.max(0, rep.start - 0.3), false);
 }
-const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: null, range: [0, Infinity] };
+const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: 'path', range: [0, Infinity] };
 function setPathButtons() {
   $('rp-path').classList.toggle('on', replay.path === 'path'); $('rp-path').setAttribute('aria-pressed', replay.path === 'path');
 }
 function setupReplay(url, result, frames) {
-  const video = $('replay-video'), canvas = $('replay-canvas');
+  const video = $('replay-video'), canvas = $('replay-canvas'), chart = $('pn-chart');
   replay.video = video; replay.keyPaused = false;
   replay.range = result.trim || [0, Infinity];
   video.loop = false;
@@ -933,6 +925,8 @@ function setupReplay(url, result, frames) {
     // si guarda solo l'alzata: niente tempi morti prima e dopo
     if (!video.paused && video.currentTime >= replay.range[1]) video.pause();
     drawReplay(canvas, video, result, frames);
+    drawChart(chart, video, result);
+    // pausa breve nel punto chiave di ogni ripetizione
     const ft = result.replay?.focusTs || [];
     const k = ft.find(f => f != null && video.currentTime >= f && video.currentTime - f < 0.2);
     if (k != null && replay.keyPaused !== k && !video.paused) {
@@ -958,8 +952,8 @@ $('rp-slow').addEventListener('click', () => {
 $('rp-path').addEventListener('click', () => { replay.path = replay.path === 'path' ? null : 'path'; setPathButtons(); });
 $('rp-key').addEventListener('click', () => {
   const r = state.result?.result; if (!r) return;
-  const rep = r.reps ? r.reps[(state.selRep || 1) - 1] : null;
-  const k = rep ? rep.key.focus : r.key?.focus;
+  const rep = repsOf(r)[(state.selRep || 1) - 1];
+  const k = rep ? rep.focus : null;
   if (k != null) seekReplay(k, true);
 });
 
@@ -968,96 +962,138 @@ function nearest(ts, t) {
   while (lo < hi) { const m = (lo + hi) >> 1; if (ts[m] < t) lo = m + 1; else hi = m; }
   return lo > 0 && Math.abs(ts[lo - 1] - t) < Math.abs(ts[lo] - t) ? lo - 1 : lo;
 }
+// la ripetizione in corso (dall'inizio a poco dopo la fine)
+const repAt = (reps, now) => reps.find(r => now >= r.start - 0.3 && now <= (r.end ?? r.focus) + 0.5) || null;
+
+// Disegno sul video, come nell'esempio di Manuel: linee sulle articolazioni (verdi se va bene,
+// rosse se no), angolo in diretta sulle articolazioni e sul punto che conta, traiettoria tratteggiata.
 function drawReplay(canvas, video, result, frames) {
   const { ctx, w, h, dpr } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
   const R = result.replay;
   if (!R || !frames.length || !video.videoWidth) return;
-  const ts = R.t, series = R.series;
+  const ts = R.t, S = R.series;
   const now = video.currentTime, i = nearest(ts, now);
   const sx = w / video.videoWidth, sy = h / video.videoHeight;
-  const P = p => p && { x: p.x * sx, y: p.y * sy };
   // telefono che si muove: i punti del giudizio sono "fermi", per disegnarli si rimette lo spostamento
   const off = k => R.shift?.[k] || { x: 0, y: 0 };
   const Pk = (p, k) => p && { x: (p.x + off(k).x) * sx, y: (p.y + off(k).y) * sy };
-  const line = (a, b, color, width, dash) => {
-    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width * dpr; ctx.lineCap = 'round';
-    if (dash) ctx.setLineDash([8 * dpr, 7 * dpr]);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+  const P = key => Pk(S[key]?.[i], i);
+  const reps = repsOf(result), rep = repAt(reps, now);
+
+  // colore: dopo il punto chiave quello della ripetizione; prima, verde appena la posizione è giusta
+  let ok = null;
+  if (R.metric && R.threshold != null && Number.isFinite(R.metric[i])) ok = R.metric[i] >= R.threshold;
+  else if (R.keyOk) ok = R.keyOk(i);
+  const after = rep && now >= rep.focus - 0.04;
+  const col = after ? repColor(rep) : ok ? GREEN : WHITE;
+
+  // linee del corpo (il lato visto meglio) e punti sulle articolazioni
+  const bones = [['S', 'E'], ['E', 'W'], ['S', 'H'], ['H', 'K'], ['K', 'A']];
+  const keySeg = R.seg ? R.seg.join() : '';
+  ctx.save(); ctx.lineCap = 'round';
+  for (const [a, b] of bones) {
+    const A = P(a), B = P(b); if (!A || !B) continue;
+    const isKey = keySeg === a + ',' + b || keySeg === b + ',' + a;
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = (isKey ? 7 : 5) * dpr;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    ctx.strokeStyle = col; ctx.globalAlpha = isKey ? 1 : 0.85; ctx.lineWidth = (isKey ? 4.5 : 2.6) * dpr;
+    if (isKey) { ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr; }
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+  for (const k of ['S', 'E', 'W', 'H', 'K', 'A']) {
+    const p = P(k); if (!p) continue;
+    ctx.fillStyle = '#0d0d0d'; ctx.strokeStyle = col; ctx.lineWidth = 2 * dpr;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+
+  // angoli in diretta: ginocchio, anca, gomito
+  const ang = (a, b, c) => { const A = S[a]?.[i], B = S[b]?.[i], C = S[c]?.[i]; return A && B && C ? angle(A, B, C, 1, 1) : NaN; };
+  const small = (text, p, dx = 9, dy = -9) => {
+    ctx.save(); ctx.font = `600 ${11 * dpr}px "DM Mono", ui-monospace, monospace`; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(text).width, x = Math.min(w - tw - 6 * dpr, p.x + dx * dpr), y = Math.max(10 * dpr, p.y + dy * dpr);
+    ctx.fillStyle = 'rgba(13,13,13,.72)'; ctx.fillRect(x - 3 * dpr, y - 8 * dpr, tw + 6 * dpr, 16 * dpr);
+    ctx.fillStyle = WHITE; ctx.fillText(text, x, y); ctx.restore();
   };
+  for (const [a, b, c] of [['H', 'K', 'A'], ['S', 'H', 'K'], ['S', 'E', 'W']]) {
+    const v = ang(a, b, c), p = P(b);
+    if (p && Number.isFinite(v) && b !== R.joint) small(`${Math.round(v)}°`, p);
+  }
 
-  drawSkeleton(ctx, frames[i]?.lm, w, h, { color: WHITE, width: 1.6, alpha: .45, dpr });
-
-  // traiettoria del bilanciere / dei dischi (pulsante): una ripetizione alla volta, poi si azzera.
-  // Oro quando sale, bianco quando scende: si vedono bene fase eccentrica e concentrica.
-  const PATH = replay.path && R[replay.path];
-  if (PATH) {
-    const pt = k => {
-      if (PATH.pts) return P(PATH.pts[k]);
-      const a = series[PATH.a][k]; if (!a) return null; // (PATH.pts sopra: già nell'immagine vera)
-      const b = PATH.b ? series[PATH.b][k] : null;
-      const f = PATH.f || 0;
-      return Pk(b ? { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f } : a, k);
+  // traiettoria del bilanciere (o dei dischi): tratteggiata, una ripetizione alla volta
+  const PATH = replay.path && R.path;
+  if (PATH && rep) {
+    const pt = k => PATH.pts ? (PATH.real ? (PATH.pts[k] && { x: PATH.pts[k].x * sx, y: PATH.pts[k].y * sy }) : Pk(PATH.pts[k], k)) : Pk(S[PATH.a]?.[k], k);
+    const k0 = nearest(ts, rep.start), upto = Math.min(i, nearest(ts, (rep.end ?? ts[ts.length - 1]) + 0.4));
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const stroke = (color, width, dash) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width * dpr; ctx.setLineDash(dash.map(d => d * dpr));
+      ctx.beginPath(); let on = false;
+      for (let q = k0; q <= upto; q++) { const p = pt(q); if (!p) { on = false; continue; } if (on) ctx.lineTo(p.x, p.y); else { ctx.moveTo(p.x, p.y); on = true; } }
+      ctx.stroke();
     };
-    const keys = (result.reps || [{ key: result.key }]).map(r => r.key).filter(Boolean);
-    let cur = -1;
-    keys.forEach((k, n) => { if (now >= k.start - 0.3) cur = n; });
-    if (cur >= 0) {
-      const k = keys[cur];
-      const k0 = nearest(ts, k.start), kEnd = nearest(ts, (k.end ?? ts[ts.length - 1]) + 0.4);
-      const upto = Math.min(i, kEnd);
-      // linea sottile e netta, come una penna (con un filo scuro sotto per vederla su ogni sfondo)
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      let prev = null;
-      for (let q = k0; q <= upto; q++) {
-        const p = pt(q); if (!p) { prev = null; continue; }
-        if (prev) {
-          ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3.6 * dpr;
-          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-          ctx.strokeStyle = p.y < prev.y ? GOLD : '#ffffff'; ctx.lineWidth = 1.8 * dpr;
-          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        }
-        prev = p;
-      }
-      ctx.restore();
-      const c = pt(upto);
-      if (c) { ctx.save(); ctx.fillStyle = GOLD; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(c.x, c.y, 4 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
-    }
-    if (PATH.bar) { const y = (PATH.bar() + off(i).y) * sy; line({ x: 0, y }, { x: w, y }, 'rgba(245,245,240,.6)', 1.5, true); }
+    stroke('rgba(0,0,0,.55)', 4, [7, 6]); stroke(GOLD, 2.2, [7, 6]);
+    ctx.setLineDash([]);
+    const c = pt(upto);
+    if (c) { ctx.fillStyle = GOLD; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(c.x, c.y, 5 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
   }
 
-  // discesa del bilanciere (o del corpo) durante la salita
-  const rep = result.reps ? result.reps[(state.selRep || 1) - 1] : null;
-  const allChecks = result.reps ? result.reps.flatMap(r => r.checks) : result.checks;
-  for (const c of allChecks) {
-    if (c.id !== 'noDrop' || c.status !== 'fail' || now < c.t[0] || now > c.t[0] + 1.5) continue;
-    const di = nearest(ts, c.t[0]), p = Pk(series[R.trail || 'H'][di], di);
-    if (!p) continue;
-    ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 3 * dpr; ctx.beginPath(); ctx.arc(p.x, p.y, 16 * dpr, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    tag(ctx, R.dropText || 'SCENDE', p.x + 20 * dpr, p.y, dpr, RED);
+  // riferimenti: la sbarra (trazioni, muscle up), la verticale del bilanciere (stacco)
+  const dashed = (a, b) => { ctx.save(); ctx.strokeStyle = 'rgba(245,245,240,.6)'; ctx.lineWidth = 1.4 * dpr; ctx.setLineDash([8 * dpr, 7 * dpr]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
+  if (R.hline != null) { const y = (R.hline + off(i).y) * sy; dashed({ x: 0, y }, { x: w, y }); }
+  if (R.vline && rep && now >= rep.focus - 0.6) { const p = P(R.vline); if (p) dashed({ x: p.x, y: 0 }, { x: p.x, y: h }); }
+
+  // il punto che conta: etichetta grande con il valore in diretta
+  const jp = R.point ? Pk(R.point(i), i) : P(R.joint);
+  if (jp) {
+    ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = 2 * dpr;
+    ctx.beginPath(); ctx.arc(jp.x, jp.y, 7 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    // vicino al punto chiave si mostra il valore misurato nella ripetizione (quello del verdetto)
+    const li = rep && Math.abs(now - rep.focus) < 0.4 && rep.keyIdx != null ? rep.keyIdx : i;
+    const lab = R.label ? R.label(li) : null;
+    if (lab) tag(ctx, lab, Math.max(8 * dpr, Math.min(jp.x + 14 * dpr, w - 210 * dpr)), Math.min(h - 18 * dpr, jp.y + 22 * dpr), dpr, col === WHITE ? GOLD : col);
   }
 
-  // posizione chiave: segmento, linea di riferimento, etichetta
-  const F = R.focus; if (!F) return;
-  const near = (R.focusTs || []).some(f => f != null && Math.abs(now - f) < 0.45);
-  const A = Pk(series[F.a]?.[i], i), B = Pk(series[F.b]?.[i], i);
-  const lab = near && F.label ? F.label(i) : null;
-  const col = lab?.[1] === 'cmd' ? ORANGE : lab?.[1] ? RED : GOLD;
-  if (near) {
-    if (F.ref) { let y = F.ref(i); if (y != null) { y = (y + off(i).y) * sy; line({ x: 0, y }, { x: w, y }, 'rgba(245,245,240,.75)', 1.5, true); } }
-    if (F.hline) { const y = (F.hline() + off(i).y) * sy; line({ x: 0, y }, { x: w, y }, 'rgba(245,245,240,.75)', 1.5, true); }
-    if (F.vline) { let x = F.vline(i); if (x != null) { x = (x + off(i).x) * sx; line({ x, y: 0 }, { x, y: h }, 'rgba(245,245,240,.75)', 1.5, true); } }
+  // in alto: numero della ripetizione e punteggio
+  if (rep) {
+    const text = `${rep.n}ª  ${rep.score != null && after ? rep.score : '··'}`;
+    ctx.save(); ctx.font = `${26 * dpr}px "Bebas Neue", Impact, sans-serif`; ctx.textBaseline = 'top';
+    const tw = ctx.measureText(text).width;
+    ctx.fillStyle = 'rgba(13,13,13,.72)'; ctx.fillRect(w - tw - 22 * dpr, 10 * dpr, tw + 14 * dpr, 30 * dpr);
+    ctx.fillStyle = after ? repColor(rep) : WHITE; ctx.fillText(text, w - tw - 15 * dpr, 13 * dpr); ctx.restore();
   }
-  if (A && B && (near || result.lift === 'squat')) {
-    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 5 * dpr; ctx.lineCap = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 10 * dpr;
-    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.restore();
+}
+
+// Grafico nel pannello: altezza del bilanciere (o del corpo) nel tempo, ripetizioni colorate per
+// verdetto e il punto in cui si trova il video.
+function drawChart(canvas, video, result) {
+  const R = result.replay; if (!R?.bar || canvas.offsetParent === null) return;
+  const { ctx, w, h, dpr } = fitCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+  const t = R.t, [a, b] = [Math.max(t[0], replay.range[0]), Math.min(t[t.length - 1], replay.range[1])];
+  if (!(b > a)) return;
+  const ys = []; for (let k = 0; k < t.length; k++) if (t[k] >= a && t[k] <= b && Number.isFinite(R.bar[k])) ys.push(R.bar[k]);
+  if (ys.length < 2) return;
+  let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1) hi = lo + 1;
+  const pad = 6 * dpr, X = x => pad + (x - a) / (b - a) * (w - 2 * pad), Y = y => pad + (y - lo) / (hi - lo) * (h - 2 * pad); // in alto = bilanciere in alto
+  for (const r of repsOf(result)) {
+    const x0 = X(Math.max(a, r.start)), x1 = X(Math.min(b, r.end ?? r.focus + 0.5));
+    ctx.fillStyle = repColor(r) + '22'; if (repColor(r) === WHITE) ctx.fillStyle = 'rgba(245,245,240,.08)';
+    ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
+    ctx.fillStyle = repColor(r); ctx.fillRect(X(r.focus) - 1 * dpr, h - 4 * dpr, 2 * dpr, 4 * dpr);
   }
-  const pt0 = near && F.point ? Pk(F.point(i), i) : null;
-  if (pt0) { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt0.x, pt0.y, 6 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-  if (lab && (A || B || pt0)) {
-    const ref = A && B ? { x: Math.min(A.x, B.x), y: Math.max(A.y, B.y) } : (A || B || pt0);
-    tag(ctx, lab[0], Math.max(8 * dpr, Math.min(ref.x, w - 200 * dpr)), Math.min(h - 20 * dpr, ref.y + 26 * dpr), dpr, col);
+  ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.beginPath();
+  let on = false;
+  for (let k = 0; k < t.length; k++) {
+    if (t[k] < a || t[k] > b || !Number.isFinite(R.bar[k])) { on = false; continue; }
+    if (on) ctx.lineTo(X(t[k]), Y(R.bar[k])); else { ctx.moveTo(X(t[k]), Y(R.bar[k])); on = true; }
   }
+  ctx.stroke(); ctx.restore();
+  const now = Math.max(a, Math.min(b, video.currentTime));
+  ctx.fillStyle = WHITE; ctx.fillRect(X(now) - 0.75 * dpr, 0, 1.5 * dpr, h);
 }
 
 // ── modalità live ───────────────────────────────

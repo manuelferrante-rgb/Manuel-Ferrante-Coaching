@@ -67,3 +67,25 @@ lì descritte vanno **tolte** se la versione semplice funziona uguale o meglio.
    traiettoria, pannello con le ripetizioni e il loro punteggio.
 4. Togliere il codice che non serve più; tenerlo veloce sul telefono.
 5. Pubblicare (branch `claude/brief-redesign-sito-jzyaim` e `main`, vedi CLAUDE.md) e aggiornare CLAUDE.md.
+
+## Fatto (12 dic, sera) — piano approvato da Manuel ("0,65 s fermo in panca, resto ok")
+
+- `judge.js` sostituisce `engine.js` + `lifts.js` (tolti). Soglie tutte in cima (`RULES`). Conteggio
+  invariato (countReps + i filtri di fine serie provati). Giudizio: punto chiave + chiusura; tutto il
+  resto è nota. Arancione solo per fermo corto in panca e muscle up senza braccia tese.
+- Soglie dai verdetti di Manuel: squat femore ≥ −2° (dopo la correzione di 8° del punto anca: 35/40
+  d'accordo, prima 33/40); dip spalla ≥ 2,5° sotto il gomito (31/32); panca "al petto" = discesa almeno
+  il 45% delle altre (il polso trema troppo per misurare il petto: nessuna panca di Manuel era no rep per
+  la discesa); fermo 0,65 s.
+- Punteggio 0-100: valida 75 + 25 × margine sul punto chiave (−10 se arancione); no rep 10-45.
+- Prova sui punti salvati (`node tests/verifica/prova.mjs`): numero giusto 47/55 (come prima), "non
+  riesco" 0, verdetti come Manuel 173/186 (il giudice vecchio sugli stessi punti: 171/186).
+  Persi per le regole tolte: n12 stacco (no rep per discesa del bilanciere) e 9501 3ª muscle up (no rep
+  per ginocchio a 86°): ora valide. 9450 4ª "non riesco" (buca non vista, prima ricostruita): nel browser
+  ci pensa il secondo occhio.
+- Replay: linee del corpo bianche, verdi appena la posizione è giusta, dopo il punto chiave del colore
+  del verdetto (verde/arancione/rosso); angoli in diretta su ginocchio, anca, gomito; etichetta sul punto
+  che conta; traiettoria tratteggiata (accesa di default); numero e punteggio in alto a destra.
+  Pannello (sotto il video, a destra sopra 900 px): alzata, punteggio medio, pastiglie con il punteggio,
+  grafico dell'altezza del bilanciere/spalle/anca con le ripetizioni colorate, numeri (punteggio, punto
+  chiave, fermo, tempo di salita), consiglio.

@@ -26,19 +26,27 @@ sito in base a un'analisi del suo profilo da coach (te lo dirà lui).
 
 ## GoodLift (`goodlift/`) — il giudice delle alzate
 
-**12 dic 2026: si riparte da capo, più semplice e biomeccanico. Leggi prima `goodlift/RIPARTENZA.md`**
-(idea, regole semplificate, video, verità, punti già salvati). Le note sotto sono la storia.
+**12 dic 2026: ripartenza fatta (piano approvato da Manuel). Leggi prima `goodlift/RIPARTENZA.md`.**
+Il giudice è un file solo, `judge.js` (al posto di `engine.js` e `lifts.js`, tolti): un punto chiave
+per alzata + la chiusura, tutto il resto è nota. Squat anca sotto il ginocchio (tolleranza 2°), panca
+bilanciere al petto + fermo **0,65 s** (corto = valida arancione), stacco spalla dietro il bilanciere +
+gambe tese, trazioni mento sopra la sbarra (o spalle alle mani se il mento non si misura) + ritorno a
+braccia tese, dip spalla sotto il gomito (2,5°), muscle up sopra la sbarra + braccia tese (se no
+arancione). Tolti: kip, gambe, ginocchio nel muscle up, sedere/piedi e gomito in panca, discese del
+bilanciere, comando «giù», riconoscimento automatico dell'alzata, buca ricostruita. Punteggio 0-100
+per ripetizione. Replay: linee verdi/rosse, angoli in diretta, traiettoria tratteggiata, pannello con
+punteggi e grafico. Prova: `node goodlift/tests/verifica/prova.mjs` (punti salvati vs `verita.json`).
+Le note sotto sono la storia (molte regole lì descritte non ci sono più).
 
 App web open source (AGPL-3.0), logo "¿OODLIFT" (il ¿ fa da G). Si registra dall'app (fotocamera
 posteriore o frontale) o si carica un video; analisi nel browser con
 MediaPipe Pose (modello `heavy` per l'analisi, `lite` per la diretta); verdetto GOOD LIFT / NO REP,
 spiegazione, replay con linee e traiettoria. Deve essere semplicissima ("anche mia nonna") e veloce.
 
-File: `index.html` (UI), `app.js` (fotocamera, analisi, replay, comandi), `second.js` (secondo occhio:
-YOLOX-nano + RTMPose-s con onnxruntime-web), `core.js` (serie, fermi,
-ripetizioni, verdetto, consigli), `engine.js` (squat + elenco alzate), `lifts.js` (panca, stacco,
-trazioni, dip, muscle up), `plates.js` (trova e segue il disco nell'immagine, Hough),
-`tests/squat.test.mjs`.
+File: `index.html` (UI), `app.js` (fotocamera, analisi, replay, pannello), `second.js` (secondo occhio:
+YOLOX-nano + RTMPose-s con onnxruntime-web), `core.js` (serie di punti, scelta dell'atleta, conteggio),
+`judge.js` (le sei alzate, verdetto e punteggio), `plates.js` (trova e segue il disco nell'immagine),
+`motion.js` (telefono mosso), `tests/`.
 
 Regole decise con Manuel (non cambiarle senza chiedere):
 - Niente comandi vocali (tolti a novembre 2026: troppo confusionari) e niente giudizio su start,
