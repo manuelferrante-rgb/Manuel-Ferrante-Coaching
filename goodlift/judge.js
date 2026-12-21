@@ -21,6 +21,8 @@ export const RULES = {
     // Il punto "anca" del modello sta più in alto dell'articolazione (~14% del femore): il femore
     // misurato è ~8° più alto del vero (12 dic, 41 ripetizioni con il verdetto di Manuel).
     hipOffsetDeg: 8,
+    // con i punti del secondo occhio (RTMPose) l'anca sta ancora più in alto: tarato sui 55 video (21 dic)
+    hipOffsetSecondDeg: 16,
     // anca sotto il ginocchio, con 2° di tolleranza per l'errore del modello (alleggerita il 12 dic:
     // sui verdetti di Manuel 35/40 d'accordo, con la soglia severa di prima 33/40)
     depthMinDeg: -2,
@@ -29,7 +31,7 @@ export const RULES = {
   panca: { pauseSec: 0.65, pauseTolSec: 0.08, chestRel: 0.45, lockArm: 0.2 },
   stacco: { dropBody: 0.05, shoulderTol: 0.02, lockKneeDeg: 160, lockHipDeg: 160, lockRelDeg: 12 },
   trazioni: { chinBelowMouth: 1.0, barAboveWrist: 0.06, guessOk: 0.42, noseOk: -0.35 },
-  dip: { depthMinDeg: 2.5, scaleDeg: 10, lockElbowDeg: 155, lockRelDeg: 14 },
+  dip: { secondOffsetDeg: 6, depthMinDeg: 2.5, scaleDeg: 10, lockElbowDeg: 155, lockRelDeg: 14 },
   muscleup: { kneeFailDeg: 45, aboveBar: 0.12, highAbove: 0.45, supportHip: 0.3, topElbowDeg: 150, topRelDeg: 15 },
 };
 
@@ -204,7 +206,9 @@ export function fixKnees(frames, width, height) {
 }
 
 export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
+  const secondEye = !!frames.secondEye;
   frames = fixKnees(frames, width, height);
+  frames.secondEye = secondEye;
   if (frames.filter(f => f.lm).length < 8) return NOT_SEEN('squat');
   const b = buildSeries(frames, width, height, 0.3);
   const { t, dt, series: { H, K, A, W, S }, visibility, hipSpread } = b;
@@ -230,8 +234,10 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
     legs.forEach(([h, k], s) => { const a = pt(f, h), c = pt(f, k); if (!a || !c || !(legRef[s] > 0)) return; const r = dist(a, c) / legRef[s]; if (!best || r > best.r) best = { r, a, c }; });
     return best && best.r >= 0.6 ? deg(Math.atan2(best.a.y - best.c.y, Math.abs(best.a.x - best.c.x))) : NaN;
   });
+  // correzione del punto anca: diversa per i due modelli (frames.secondEye = punti del secondo occhio)
+  const hipOff = frames.secondEye ? cfg.hipOffsetSecondDeg : cfg.hipOffsetDeg;
   const femur = t.map((_, i) => !H[i] || !K[i] ? NaN
-    : (frontal ? tilt(H[i], K[i], true, thighRef) : Number.isFinite(bestLeg[i]) ? bestLeg[i] : tilt(H[i], K[i], false)) + cfg.hipOffsetDeg);
+    : (frontal ? tilt(H[i], K[i], true, thighRef) : Number.isFinite(bestLeg[i]) ? bestLeg[i] : tilt(H[i], K[i], false)) + hipOff);
   const hy = t.map((_, i) => H[i]?.y);
   const standKnee = pct(knee, 0.9), standHipY = pct(hy, 0.08);
   const kneeLock = Math.min(158, standKnee - 10);
@@ -293,7 +299,7 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
   const notes = frontal ? ['Ripresa da davanti o da dietro: la profondità si misura lo stesso, ma per la massima precisione riprendi di lato, con il telefono all\'altezza dell\'anca.']
     : hipSpread > 0.09 * bodyLen ? ['La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.'] : [];
   return verdictOf('squat', b, out, notes, {
-    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca · scorri il cursore', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: cfg.hipOffsetDeg,
+    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca · scorri il cursore', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: hipOff,
     label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ${Math.round(-v)}° SOPRA`; },
     metricName: 'Femore', path: { a: 'S', label: 'Traiettoria bilanciere' },
   }) || unclear(COVERED);
@@ -698,7 +704,9 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
   }
   if (!reps.length) return unclear('Non ho visto un dip: le spalle non scendono abbastanza. Riprendi con le parallele nell\'inquadratura.', 'dip');
   const upper = pct(t.map((_, i) => S[i] && E[i] ? dist(S[i], E[i]) : NaN), 0.9);
-  const ang = t.map((_, i) => S[i] && E[i] ? tilt(S[i], E[i], b.frontal, upper) : NaN); // + = spalla sotto il gomito
+  // + = spalla sotto il gomito; con i punti del secondo occhio la spalla sta più in alto (tarato sui 55 video)
+  const shOff = frames.secondEye ? cfg.secondOffsetDeg : 0;
+  const ang = t.map((_, i) => S[i] && E[i] ? tilt(S[i], E[i], b.frontal, upper) + shOff : NaN);
   const out = reps.map(({ desc, fd, bottom, up, end }) => {
     let depth = -Infinity, di = bottom;
     for (let i = fd; i <= end; i++) if (Math.abs(t[i] - t[bottom]) <= 0.3 && ang[i] > depth) { depth = ang[i]; di = i; }

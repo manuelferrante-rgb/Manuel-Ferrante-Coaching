@@ -489,11 +489,12 @@ function prepare(raw, vw, vh) {
   let shift = null;
   try { shift = cameraShift(raw, GRAY_W, Math.round(GRAY_W * vh / vw)); } catch (e) { console.warn(e); }
   state.timing.motion = performance.now() - T; state.shift = shift; // per ?debug
-  return { frames: stabilize(raw, shift), shift };
+  return { frames: stabilize(raw, shift), shift, secondEye: !!raw.secondEye };
 }
 function judge({ frames, shift }, lift, vw, vh) {
   state.lift = lift;
   const clean = pickPerson(frames, lift, vw, vh);
+  clean.secondEye = !!arguments[0].secondEye; // punti del secondo occhio: le soglie hanno la loro correzione
   const result = LIFTS[lift].analyze(clean, vw, vh);
   if (result.replay) result.replay.shift = shift && shift.map(s => ({ x: s.dx * vw, y: s.dy * vh }));
   // lo scheletro si disegna dove sta davvero nel video
@@ -769,7 +770,9 @@ async function sampleSecond(video, from, to, total, onProgress, onLm, gone, onFr
     k += still > 0.6 ? 4 : 1;
   }
   frames.sort((p, q) => p.t - q.t);
-  return frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
+  const out = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
+  out.secondEye = true;
+  return out;
 }
 
 // Analisi "a salti": un fotogramma ogni STEP secondi, sempre agli stessi istanti. Così lo stesso video dà
