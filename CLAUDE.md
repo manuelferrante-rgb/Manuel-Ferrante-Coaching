@@ -14,6 +14,11 @@ rispondi in italiano semplice, breve, senza gergo tecnico. Vuole cose veloci, cu
   (caricamento a mano della cartella "ManuelPT"). Piano: alla fine si passa tutto su GitHub Pages
   (rimettere `CNAME`, cambiare i DNS su Squarespace Domains, dove è finito il dominio comprato su
   Google Domains). Prima si finisce GoodLift e le modifiche al sito.
+- **Da ricordare a Manuel (21 dic):** tutto (sito + GoodLift + archivio) va spostato su manuelferrante.it.
+  Decisione aperta: lasciare Netlify o passare a GitHub Pages. Consiglio dato: GitHub Pages (gratis, si
+  aggiorna da solo a ogni modifica, HTTPS col dominio, niente caricamenti a mano; non servono funzioni
+  server: modulo su Formspree, archivio GoodLift su Google Drive). Dopo lo spostamento l'archivio
+  continua a funzionare senza cambiare niente.
 - Commit in italiano, con le righe di attribuzione richieste dalla sessione. Mai nomi di modelli.
 
 ## Sito (`index.html`)
