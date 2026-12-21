@@ -114,3 +114,22 @@ Solo regole generali da giudice, niente toppe per un video:
 - n03 nel browser dopo queste correzioni: 8 tirate su 9 (verità GGGGGGNNN), senza secondo occhio; verdetti
   g g n g n n n g (spalla davanti nella 3ª, bilanciere che riscende in 5ª-7ª). Non verificato se le tre
   "discese" sono i tre no rep di Manuel sfasati di una tirata: da guardare sui fotogrammi.
+
+## 21 dic (pomeriggio) — richieste di Manuel dagli screen sul telefono
+- Analisi: appena si torna dalla galleria si vede già "Apro il video…" (iPhone prepara il video per qualche
+  secondo); se si annulla si torna indietro. Più veloce senza perdere qualità: da fermo si saltano 4
+  fotogrammi (prima 3, con ritorno indietro quando riparte il movimento), chip provvisori ogni 1,6 s.
+- WhatsApp "Programma gratis": messaggio da completare (panca, squat, stacco, streetlifting, trazioni, dip,
+  muscle up: cancella quello che non ti interessa; da quanto ti alleni; obiettivo).
+- Toccando una ripetizione il video va lì, la pagina non si sposta. Grafico: si tiene premuto e si
+  trascina per andare avanti e indietro.
+- Velocità media di risalita (m/s, dal 10% al 90% della corsa; metri stimati dal corpo: altezza ~1,75 m,
+  braccio ~0,58 m) e **RPE stimato** da tabelle generali (Zourdos 2016, Helms 2017, Jukić 2020,
+  Sánchez-Moreno 2017). Non per muscle up né panca ripresa dai piedi/testa.
+- Gradi dello squat: il disegno mostrava l'anca del modello (più alta dell'articolazione) mentre il numero
+  ha la correzione di 8°: ora l'anca si disegna già corretta, linea e numero coincidono.
+- Punteggio: valida = 75 + 25 × margine sul punto chiave (squat: pieno a 15° oltre la soglia), −10 se
+  arancione; no rep 10-45 (più vicino alla soglia = più alto).
+- Manuel NON vuole il tasto "Il verdetto è sbagliato". Vuole invece (da fare, dopo conferma su dove salvare
+  e consenso): archivio delle alzate inviate, riga "i tuoi video servono a migliorare l'app", feedback a
+  stelline privato. Leva del prodotto: traiettoria, RPE dalla velocità, validità (misure oggettive).

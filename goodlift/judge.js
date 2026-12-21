@@ -24,7 +24,7 @@ export const RULES = {
     // anca sotto il ginocchio, con 2° di tolleranza per l'errore del modello (alleggerita il 12 dic:
     // sui verdetti di Manuel 35/40 d'accordo, con la soglia severa di prima 33/40)
     depthMinDeg: -2,
-    scaleDeg: 10,            // 10° oltre la soglia = profondità piena (punteggio)
+    scaleDeg: 15,            // 15° oltre la soglia = profondità piena (punteggio)
   },
   panca: { pauseSec: 0.65, pauseTolSec: 0.08, chestRel: 0.45, lockArm: 0.2 },
   stacco: { dropBody: 0.05, shoulderTol: 0.02, lockKneeDeg: 160, lockHipDeg: 160, lockRelDeg: 12 },
@@ -84,6 +84,41 @@ const tilt = (a, b, frontal, ref) => frontal
   ? deg(Math.asin(Math.max(-1, Math.min(1, (a.y - b.y) / ref))))
   : deg(Math.atan2(a.y - b.y, Math.abs(a.x - b.x)));
 
+// ── velocità di risalita e RPE stimata ──────────────────────────────────────
+// Velocità media della fase concentrica (m/s): corsa del punto che sale (anca, bilanciere, spalle) diviso
+// il tempo. I metri si stimano dal corpo: altezza ≈ anca-caviglia × 1,9 ≈ 1,75 m, braccio
+// (spalla-gomito-polso) ≈ 0,58 m: per un atleta molto alto o basso la velocità sbaglia del 10-15%.
+// RPE dalle tabelle generali velocità ↔ ripetizioni in riserva (Zourdos 2016, Helms 2017, Jukić 2020;
+// trazioni: Sánchez-Moreno 2017; dip: come le trazioni, pochi studi). Indicativa, non una misura.
+const BODY_M = 1.75, ARM_M = 0.58;
+const RPE_V = { // velocità (m/s) a RPE 10, 9, 8, 7, 6
+  squat: [0.28, 0.38, 0.48, 0.58, 0.68], panca: [0.15, 0.24, 0.32, 0.40, 0.48], stacco: [0.18, 0.27, 0.35, 0.43, 0.51],
+  trazioni: [0.22, 0.32, 0.42, 0.52, 0.62], dip: [0.20, 0.30, 0.40, 0.50, 0.60],
+};
+function effort(lift, t, R, r) {
+  if (!R.meter || !R.bar || r.score == null || R.frontal) return {}; // da davanti/dai piedi il braccio sembra corto
+  const ti = x => { let k = 0; for (let i = 1; i < t.length; i++) if (Math.abs(t[i] - x) < Math.abs(t[k] - x)) k = i; return k; };
+  const end = r.lockT ? r.lockT[0] : r.end;
+  const [a, z] = R.up === 'after' ? [r.focus, end] : [r.start, r.focus];
+  if (!(Number.isFinite(a) && Number.isFinite(z) && z - a > 0.15)) return {};
+  let lo = Infinity, hi = -Infinity;
+  for (let i = ti(a); i <= ti(z); i++) if (Number.isFinite(R.bar[i])) { lo = Math.min(lo, R.bar[i]); hi = Math.max(hi, R.bar[i]); }
+  if (!(hi > lo)) return {};
+  // la corsa conta dal 10% al 90% (partenza e arrivo lenti per natura sono tempi morti)
+  const dy = hi - lo, y1 = hi - 0.1 * dy, y2 = lo + 0.1 * dy;
+  let i1 = -1, i2 = -1;
+  for (let i = ti(a); i <= ti(z); i++) { if (i1 < 0 && R.bar[i] <= y1) i1 = i; if (i1 >= 0 && R.bar[i] <= y2) { i2 = i; break; } }
+  if (i1 < 0 || i2 <= i1) return {};
+  const v = (0.8 * dy / R.meter) / (t[i2] - t[i1]);
+  if (!Number.isFinite(v) || v < 0.1 || v > 1.2) return {}; // fuori da ogni alzata vera: misura sbagliata
+  const tab = RPE_V[lift];
+  if (!tab) return { speed: v };
+  let rpe;
+  if (v <= tab[0]) rpe = 10; else if (v >= tab[4]) rpe = Math.max(5, 6 - (v - tab[4]) / (tab[4] - tab[3]));
+  else for (let k = 0; k < 4; k++) if (v <= tab[k + 1]) { rpe = 10 - k - (v - tab[k]) / (tab[k + 1] - tab[k]); break; }
+  return { speed: v, rpe: Math.round(rpe * 2) / 2 };
+}
+
 // ── verdetto e punteggio (uguale per tutte le alzate) ──────────────────────
 // rep: { start, focus, end (s), key: {ok, value, m (margine, + = bene), scale, label, detail, t},
 //        lock: 'ok' | 'fail' | 'cut' | 'na', orange: testo o null, notes: [] }
@@ -126,6 +161,7 @@ function verdictOf(lift, b, reps, globalNotes, replay) {
   const main = reps.find(r => r.verdict === 'norep') || reps.find(r => r.cmd) || judged[0];
   const valid = judged.filter(r => r.verdict === 'good').length;
   const warnings = [...globalNotes, ...new Set(reps.flatMap(r => r.notes || []))];
+  for (const r of judged) Object.assign(r, effort(lift, b.t, replay, r));
   const scores = judged.map(r => r.score);
   return {
     lift, name: NAMES[lift], verdict, reps, mainRep: main.n, checks: main.checks, key: main.key, tips: main.tips,
@@ -254,7 +290,7 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
   const notes = frontal ? ['Ripresa da davanti o da dietro: la profondità si misura lo stesso, ma per la massima precisione riprendi di lato, con il telefono all\'altezza dell\'anca.']
     : hipSpread > 0.09 * bodyLen ? ['La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.'] : [];
   return verdictOf('squat', b, out, notes, {
-    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca',
+    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: cfg.hipOffsetDeg,
     label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ${Math.round(-v)}° SOPRA`; },
     metricName: 'Femore', path: { a: 'S', label: 'Traiettoria bilanciere' },
   }) || unclear(COVERED);
@@ -347,7 +383,7 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     return r;
   });
   return verdictOf('panca', b, out, [], {
-    pauses, bar, barLabel: 'Altezza bilanciere', seg: ['E', 'W'], joint: 'E', path: { a: 'W', label: 'Traiettoria bilanciere' },
+    pauses, bar, barLabel: 'Altezza bilanciere', frontal: median(ends) >= 0.9, meter: arm / ARM_M, up: 'after', seg: ['E', 'W'], joint: 'E', path: { a: 'W', label: 'Traiettoria bilanciere' },
     label: i => { const p = pauses.find(q => t[i] >= q.a - 0.3 && t[i] <= q.b + 0.3); return p ? `FERMO ${fmt(p.dur)} s` : null; },
   });
 }
@@ -457,7 +493,7 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   });
   const facing = out[0].facing;
   return verdictOf('stacco', b, out, [], {
-    bar, barLabel: 'Altezza bilanciere', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
+    bar, barLabel: 'Altezza bilanciere', meter: body / BODY_M, up: 'before', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
     label: i => { const a = aheadOf(i) * facing; return !Number.isFinite(a) ? null : a > cfg.shoulderTol * body ? 'SPALLA DAVANTI' : 'SPALLA DIETRO'; },
     keyOk: i => { const a = aheadOf(i) * facing; return Number.isFinite(a) ? a <= cfg.shoulderTol * body : null; },
   });
@@ -556,7 +592,7 @@ export function analyzePullup(frames, width, height, cfg = RULES.trazioni) {
     return r;
   });
   return verdictOf('trazioni', b, out, [], {
-    bar: b.y(S), barLabel: 'Altezza spalle', seg: ['M', 'N'], joint: 'M', path: feetPath(b), hline: barY,
+    bar: b.y(S), barLabel: 'Altezza spalle', meter: arm / ARM_M, up: 'before', seg: ['M', 'N'], joint: 'M', path: feetPath(b), hline: barY,
     point: i => Number.isFinite(chin[i]) && M[i] ? { x: M[i].x, y: chin[i] } : null,
     label: i => guessAt(i) ? 'MENTO SOPRA (DALLE SPALLE)' : !Number.isFinite(margin[i]) || b.fromBehind ? null : margin[i] >= 0 ? 'MENTO SOPRA' : 'MENTO SOTTO',
     keyOk: i => guessAt(i) ? true : Number.isFinite(margin[i]) && !b.fromBehind ? margin[i] >= 0 : null,
@@ -677,7 +713,7 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
     return r;
   });
   return verdictOf('dip', b, out, [], {
-    metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle', path: feetPath(b),
+    metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle', path: feetPath(b), meter: arm / ARM_M, up: 'after',
     label: i => { const v = ang[i]; return !Number.isFinite(v) ? null : v >= cfg.depthMinDeg ? `SPALLA ${Math.round(Math.max(0, v))}° SOTTO IL GOMITO` : `SPALLA ${Math.round(-v)}° SOPRA IL GOMITO`; },
   });
 }

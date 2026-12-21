@@ -276,7 +276,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
     const lm = pickPerson([{ t: 0, poses }], state.lift, vw, vh)[0].lm;
     if (lm) lastLm = lm;
     setPct(100 * Math.min(1, (t - win[0]) / Math.max(0.01, win[1] - win[0])));
-    if (frames && t - lastPartial >= 0.8 && frames.length >= 10) { lastPartial = t; partial(frames); }
+    if (frames && t - lastPartial >= 1.6 && frames.length >= 10) { lastPartial = t; partial(frames); }
     return lm;
   };
   const gone = () => document.body.dataset.screen !== 'scan';
@@ -707,7 +707,7 @@ async function sampleSeeking(video, model, from, to, total, onPose, gone) {
     done.add(k);
     return { t, poses, gray: grabGray(video) };
   };
-  // Da fermo (nessun punto del corpo si muove per più di 0,6 s) si salta 3 fotogrammi alla volta; appena
+  // Da fermo (nessun punto del corpo si muove per più di 0,6 s) si salta 4 fotogrammi alla volta; appena
   // qualcosa si muove si torna indietro a prendere quelli saltati. La scelta dipende solo dal video.
   const ids = MOVER[state.lift] || [23, 24];
   const key = poses => { const lm = pickPerson([{ t: 0, poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm; return lm ? [ids, [23, 24], [15, 16], [11, 12]].map(([a, b]) => (lm[a].y + lm[b].y) / 2) : null; };
@@ -733,7 +733,7 @@ async function sampleSeeking(video, model, from, to, total, onPose, gone) {
     }
     frames.sort((p, q) => p.t - q.t);
     onPose(f.t, f.poses, frames);
-    k += still > 0.6 ? 3 : 1;
+    k += still > 0.6 ? 4 : 1;
   }
   return frames;
 }
@@ -816,10 +816,11 @@ function showResult(result, frames, url, blob) {
   if (result.verdict === 'unclear') $('vsub').textContent = result.warnings[0];
   else {
     const bad = reps.find(r => r.verdict === 'norep'), cmd = reps.filter(r => r.cmd);
-    const head = reps.length === 1 ? `${name}: ` : `${reps.length} ripetizioni, ${result.summary}. `;
+    const allGood = reps.every(r => r.verdict === 'good');
+    const head = reps.length === 1 ? `${name}: ` : !allGood || bad || cmd.length || result.borderline ? `${reps.length} ripetizioni, ${result.summary}. ` : `${reps.length} ripetizioni: `;
     $('vsub').textContent = head + (bad ? (reps.length > 1 ? `${bad.n}ª: ` : '') + bad.reason
       : cmd.length ? `Valida, ma occhio ${cmdWord(result)}${reps.length > 1 ? ` (${cmd.length === reps.length ? 'tutte' : cmd.map(r => r.n + 'ª').join(', ')})` : ''}.`
-      : result.borderline ? 'valida, ma al limite.' : reps.length === 1 ? 'alzata valida.' : 'tutte valide.');
+      : result.borderline ? 'valida, ma al limite.' : reps.length === 1 ? 'alzata valida.' : allGood ? 'tutte valide.' : '');
   }
   $('lift-name').textContent = name;
   $('lift-menu').hidden = true; $('lift-pill').setAttribute('aria-expanded', 'false');
@@ -889,6 +890,8 @@ function selectRep(n, seek) {
     if (key) rows.push([key.label, key.status === 'pass' ? 'sì' : key.status === 'fail' ? 'no' : 'non visibile']);
     if (Number.isFinite(rep.pause)) rows.push(['Fermo al petto', secs(rep.pause)]);
     if (Number.isFinite(rep.climb) && rep.climb > 0) rows.push([result.lift === 'trazioni' || result.lift === 'muscleup' ? 'Tirata' : 'Salita', secs(rep.climb)]);
+    if (Number.isFinite(rep.speed)) rows.push(['Velocità', `~${rep.speed.toFixed(2).replace('.', ',')} m/s`]);
+    if (Number.isFinite(rep.rpe)) rows.push(['RPE stimato', `~${String(rep.rpe).replace('.', ',')}`]);
   }
   $('pn-stats').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   $('pn-detail').textContent = rep ? (rep.verdict === 'norep' ? rep.reason : rep.verdict === 'unclear' ? rep.unclear : rep.checks?.[0]?.detail || '') : '';
@@ -901,7 +904,7 @@ function selectRep(n, seek) {
   $('tips').classList.toggle('cmd', !!cmdRep && verdict === 'good');
   $('tips-title').textContent = verdict === 'norep' ? 'Come sistemarla' : cmdRep ? 'Occhio ' + (rep?.orange === 'fermo' ? 'ai comandi' : 'alla tecnica') : 'Da migliorare';
   $('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
-  if (seek && rep) seekReplay(Math.max(0, rep.start - 0.3), false);
+  if (seek && rep) seekReplay(Math.max(0, rep.start - 0.3), false, false); // il video va lì, la pagina resta ferma
 }
 const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: 'path', range: [0, Infinity] };
 function setPathButtons() {
@@ -937,12 +940,28 @@ function setupReplay(url, result, frames) {
   };
   draw();
 }
-function seekReplay(t, pause) {
+function seekReplay(t, pause, scroll = true) {
   const v = replay.video; if (!v) return;
   replay.keyPaused = t;
   v.currentTime = t;
   if (pause) v.pause(); else v.play().catch(() => {});
-  $('replay-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (scroll) $('replay-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+// Grafico del pannello: tenendo premuto e trascinando la linea bianca si va avanti e indietro nel video.
+{
+  const chart = $('pn-chart');
+  let drag = false;
+  const toTime = e => {
+    const r = chart.getBoundingClientRect(), R = state.result?.result?.replay; if (!R) return null;
+    const t = R.t, a = Math.max(t[0], replay.range[0]), b = Math.min(t[t.length - 1], replay.range[1]);
+    const pad = 6, x = Math.max(0, Math.min(1, (e.clientX - r.left - pad) / Math.max(1, r.width - 2 * pad)));
+    return a + x * (b - a);
+  };
+  const go = e => { const t = toTime(e); if (t == null || !replay.video) return; replay.keyPaused = t; replay.video.pause(); replay.video.currentTime = t; };
+  chart.addEventListener('pointerdown', e => { drag = true; chart.setPointerCapture(e.pointerId); go(e); e.preventDefault(); });
+  chart.addEventListener('pointermove', e => { if (drag) go(e); });
+  const up = () => { drag = false; };
+  chart.addEventListener('pointerup', up); chart.addEventListener('pointercancel', up);
 }
 $('rp-play').addEventListener('click', () => { const v = replay.video; if (!v) return; replay.keyPaused = false; v.currentTime = replay.range[0]; v.playbackRate = replay.slow ? 0.5 : 1; v.play().catch(() => {}); });
 $('rp-slow').addEventListener('click', () => {
@@ -978,7 +997,14 @@ function drawReplay(canvas, video, result, frames) {
   // telefono che si muove: i punti del giudizio sono "fermi", per disegnarli si rimette lo spostamento
   const off = k => R.shift?.[k] || { x: 0, y: 0 };
   const Pk = (p, k) => p && { x: (p.x + off(k).x) * sx, y: (p.y + off(k).y) * sy };
-  const P = key => Pk(S[key]?.[i], i);
+  // squat: il punto anca del modello sta più in alto dell'articolazione vera; si disegna dove il giudice
+  // la misura (ruotata attorno al ginocchio della correzione), così linea e gradi dicono la stessa cosa
+  const hipFix = (h, k) => {
+    if (!R.hipOffsetDeg || !h || !k) return h;
+    const a = R.hipOffsetDeg * Math.PI / 180, dx = h.x - k.x, dy = h.y - k.y, sgn = dx >= 0 ? 1 : -1;
+    return { x: k.x + dx * Math.cos(a) - sgn * dy * Math.sin(a), y: k.y + sgn * dx * Math.sin(a) + dy * Math.cos(a) };
+  };
+  const P = key => Pk(key === 'H' ? hipFix(S.H?.[i], S.K?.[i]) : S[key]?.[i], i);
   const reps = repsOf(result), rep = repAt(reps, now);
 
   // colore: dopo il punto chiave quello della ripetizione; prima, verde appena la posizione è giusta
@@ -1080,7 +1106,7 @@ function drawChart(canvas, video, result) {
   let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1) hi = lo + 1;
   const pad = 6 * dpr, X = x => pad + (x - a) / (b - a) * (w - 2 * pad), Y = y => pad + (y - lo) / (hi - lo) * (h - 2 * pad); // in alto = bilanciere in alto
   for (const r of repsOf(result)) {
-    const x0 = X(Math.max(a, r.start)), x1 = X(Math.min(b, r.end ?? r.focus + 0.5));
+    const x0 = X(Math.max(a, r.start, r.focus - 3)), x1 = X(Math.min(b, r.end ?? r.focus + 0.5));
     ctx.fillStyle = repColor(r) + '22'; if (repColor(r) === WHITE) ctx.fillStyle = 'rgba(245,245,240,.08)';
     ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
     ctx.fillStyle = repColor(r); ctx.fillRect(X(r.focus) - 1 * dpr, h - 4 * dpr, 2 * dpr, 4 * dpr);
@@ -1212,12 +1238,31 @@ $('btn-live').addEventListener('click', () => {
   if (!navigator.mediaDevices?.getUserMedia) { $('home-error').textContent = 'Questo browser non dà accesso alla fotocamera. Usa "Carica un video".'; return; }
   startLive();
 });
-$('btn-upload').addEventListener('click', () => { if (!needPick()) $('file').click(); });
+// Su iPhone, dopo la scelta, il telefono prepara il video per qualche secondo prima di passarlo alla
+// pagina: appena si torna dalla galleria si mostra già la schermata di analisi ("Apro il video…"),
+// così non sembra bloccato. Se si annulla la scelta si torna indietro.
+let picking = false;
+const openingScreen = () => {
+  show('scan'); $('scan-error').textContent = ''; $('scan-reps').innerHTML = '';
+  $('scan-label').textContent = 'Apro il video…'; $('scan-bar').style.width = '0%'; $('scan-pct').textContent = '';
+};
+$('btn-upload').addEventListener('click', () => { if (needPick()) return; picking = true; $('file').click(); });
+const pickerClosed = () => {
+  if (!picking) return;
+  setTimeout(() => { if (picking && document.body.dataset.screen === 'home') openingScreen(); }, 250);
+};
+window.addEventListener('focus', pickerClosed);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pickerClosed(); });
+const stillOpening = () => document.body.dataset.screen === 'scan' && $('scan-label').textContent === 'Apro il video…';
+$('file').addEventListener('cancel', () => { picking = false; if (stillOpening()) goHome(); });
+// browser senza il segnale "annullato": se dopo un minuto e mezzo non è arrivato nessun video, si torna indietro
+window.addEventListener('focus', () => setTimeout(() => { if (picking && stillOpening()) { picking = false; goHome(); } }, 90000));
 $('file').addEventListener('change', e => {
   // L'input ha "multiple": su iPhone così la galleria seleziona il video con un tocco (spunta)
   // invece di aprirne l'anteprima. Si analizza il primo video scelto.
   const f = e.target.files?.[0]; e.target.value = '';
-  if (!f) return;
+  picking = false;
+  if (!f) { if (stillOpening()) goHome(); return; }
   const url = URL.createObjectURL(f); state.urls.push(url);
   analyzeVideo(url);
 });
