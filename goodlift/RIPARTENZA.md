@@ -158,3 +158,8 @@ Solo regole generali da giudice, niente toppe per un video:
 - Secondo occhio più veloce: 8 fotogrammi/s e salti da fermo (4 alla volta, con ritorno indietro quando
   riparte il movimento). Panca 8776 nella sandbox: da 75 a 50 s, stesso risultato (5 arancioni, come Manuel).
 - Riquadro "Velocità · RPE stimato" su una riga (riquadro a tutta larghezza quando è da solo).
+- Manuel (21 dic): "prima correttezza ed efficacia, poi velocità". Secondo occhio rimesso come prima (non riesco,
+  capovolto, atleta perso a tratti <75% o ripetizione persa, squat profondità incerta), con 8 fotogrammi/s e
+  salti da fermo. Provato e scartato: solo primo giro a 10 fotogrammi/s (7648 5/6, 9051 4/8, 8776 non riesco).
+- `?secondo` nell'indirizzo: prova con SOLO il secondo occhio (niente MediaPipe), per confrontare tempi e
+  precisione. Le soglie sono tarate su MediaPipe: con il secondo occhio da verificare sui 55 video.

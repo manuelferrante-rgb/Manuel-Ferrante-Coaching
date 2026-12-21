@@ -231,7 +231,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   const stop = msg => { alive = false; cancelAnimationFrame(raf); $('scan-error').textContent = msg; };
 
   // modello e video si preparano insieme
-  const modelP = getModel('heavy').then(async m => {
+  // ?secondo: prova con solo il secondo occhio (niente MediaPipe)
+  const ONLY2 = QS.has('secondo');
+  const modelP = ONLY2 ? Promise.resolve(null) : getModel('heavy').then(async m => {
     // In palestra ci sono quasi sempre altre persone (giudici, spotter): si cercano fino a 3 persone
     // e poi pickPerson sceglie chi fa l'alzata. Con una sola, il modello può agganciare un giudice.
     // Si parte cercando tutti (modalità immagine); se nei primi fotogrammi c'è una persona sola si
@@ -284,7 +286,8 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   const gone = () => document.body.dataset.screen !== 'scan';
   state.timing.ready = performance.now() - T0;
   // a salti (stesso video = stesso risultato); ?play per la vecchia analisi mentre il video scorre
-  let frames = QS.has('play') ? await samplePlaying(video, model, win[0], win[1], onPose, gone) : null;
+  let frames = ONLY2 ? await sampleSecond(video, win[0], win[1], total, (t, a, b) => { setPct(100 * Math.min(1, (t - a) / Math.max(0.01, b - a))); }, lm => { if (lm) lastLm = lm; }, gone)
+    : QS.has('play') ? await samplePlaying(video, model, win[0], win[1], onPose, gone) : null;
   if (frames === null) frames = await sampleSeeking(video, model, win[0], win[1], total, onPose, gone);
   if (!frames) { alive = false; return; } // l'utente è tornato indietro
   let raw = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
@@ -297,11 +300,17 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   // non tornano con quelli dell'altro modello (busto coperto dai dischi), si rifà l'analisi con
   // l'altro modello, che trova le articolazioni una per una e regge le parti coperte.
   state.second = null; state.prep2 = null; state.raw2 = null;
-  if (!QS.has('nosecond')) {
+  if (!QS.has('nosecond') && !ONLY2) {
     try {
-      // (Manuel, 21 dic: il tempo dell'analisi è quello del primo giro; il secondo occhio solo se non si
-      // riesce a giudicare per niente, non per controlli in più)
-      const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear') : null;
+      // Manuel (21 dic): prima la correttezza, poi la velocità. Il secondo occhio parte se il primo giro non
+      // riesce a giudicare, vede la persona capovolta, perde l'atleta a tratti o una ripetizione, o (squat)
+      // la profondità in buca è incerta.
+      const seen = clean.filter(f => f.lm).length / Math.max(1, clean.length);
+      const repLost = (result.reps || []).some(r => r.verdict === 'unclear' && r.unclear !== endMessage(state.lift)); // (tagliata dalla fine del video: il secondo occhio non aiuta)
+      const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear')
+        : state.lift !== 'panca' && flippedShare(clean) >= 0.3 ? 'flipped'
+        : seen < 0.75 || repLost ? 'gaps'
+        : state.lift === 'squat' ? await depthDisagrees(video, result, clean, vw, vh, gone) : null;
       state.second = { why };
       if (why) {
         $('scan-label').textContent = 'Controllo più preciso…';
@@ -1285,7 +1294,7 @@ $('flip').addEventListener('click', () => {
 // (Con "risparmio dati" attivo si aspetta che l'utente scelga cosa fare.)
 const preloadJudge = () => {
   modelBuffer('lite').catch(() => {});      // solo download: serve per la diretta
-  getModel('heavy').catch(() => {});         // download + avvio: serve per l'analisi
+  if (!QS.has('secondo')) getModel('heavy').catch(() => {}); // download + avvio: serve per l'analisi
 };
 if (navigator.connection?.saveData) {
   document.querySelectorAll('[data-preload]').forEach(el => el.addEventListener('pointerdown', preloadJudge, { once: true }));
