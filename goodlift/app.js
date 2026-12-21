@@ -1224,7 +1224,6 @@ function setPick(id) {
 }
 document.querySelectorAll('#lift-grid button').forEach(b => b.addEventListener('click', () => setPick(b.dataset.pick)));
 if (state.pick) setPick(state.pick);
-if (archiveOn()) $('archive-note').hidden = false;
 const needPick = () => {
   FORCED = QS_LIFT || state.pick;
   if (FORCED) return false;
