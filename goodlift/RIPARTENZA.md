@@ -144,5 +144,5 @@ Solo regole generali da giudice, niente toppe per un video:
   così com'è. Etichette con "~" (errore del modello ±5°). Etichetta dip "SPALLA AL GOMITO" tra 0 e 2,5°.
 - Archivio alzate su Google Drive di Manuel (gratis, senza scadenza): `archive.js` + `archivio-drive.gs`
   (script Google da pubblicare come app web; Foglio "GoodLift alzate" + cartella "GoodLift archivio").
-  Spento finché `ARCHIVE_URL` è vuoto; acceso, compare sotto ai bottoni "Il tuo video sarà usato solo per
+  Acceso il 21 dic (Manuel ha pubblicato lo script, ARCHIVE_URL in archive.js); era spento finché vuoto; acceso, compare sotto ai bottoni "Il tuo video sarà usato solo per
   migliorare l'app.". Video copia 240 px ~150 kbit/s registrata durante il primo replay; punti gzip.

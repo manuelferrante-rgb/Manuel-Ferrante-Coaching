@@ -11,7 +11,7 @@
 // Nessuna chiave nel sito: l'indirizzo dello script accetta solo nuove alzate. Se è vuoto l'archivio è
 // spento e la nota sotto ai bottoni non compare.
 
-export const ARCHIVE_URL = ''; // es. https://script.google.com/macros/s/XXXX/exec
+export const ARCHIVE_URL = 'https://script.google.com/macros/s/AKfycbxj94UYLuX8wKpNzq2pNVz3hC8nu3VjkWa4nZ-G_2gDAwRNuITy1gPbKGDylwOnRM20rg/exec'; // script "archivio-drive.gs" pubblicato da Manuel il 21 dic
 export const archiveOn = () => !!ARCHIVE_URL;
 
 // telefono anonimo: un numero a caso salvato nel telefono, per contare le persone (non chi sono)
