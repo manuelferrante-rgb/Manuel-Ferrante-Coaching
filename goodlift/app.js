@@ -26,7 +26,9 @@ function show(screen) {
   document.body.dataset.screen = screen;
   window.scrollTo(0, 0);
 }
+let JOB = 0; // analisi in corso: cambia quando se ne avvia un'altra o si torna alla prima schermata
 function goHome() {
+  JOB++;
   stopLive();
   state.recorder?.stop(); state.recorder = null;
   for (const id of ['scan-video', 'replay-video']) { const v = $(id); v.pause(); v.removeAttribute('src'); v.load(); }
@@ -231,8 +233,10 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   const stop = msg => { alive = false; cancelAnimationFrame(raf); $('scan-error').textContent = msg; };
 
   // modello e video si preparano insieme
-  // ?secondo: prova con solo il secondo occhio (niente MediaPipe)
+  // MediaPipe fa il giro, il secondo occhio (YOLOX + RTMPose) ricontrolla quando serve. ?secondo = solo il
+  // secondo occhio (provato il 21 dic: più veloce ma meno preciso, 38/55 contro 51/55; resta per le prove).
   const ONLY2 = QS.has('secondo');
+  const job = ++JOB;
   const modelP = ONLY2 ? Promise.resolve(null) : getModel('heavy').then(async m => {
     // In palestra ci sono quasi sempre altre persone (giudici, spotter): si cercano fino a 3 persone
     // e poi pickPerson sceglie chi fa l'alzata. Con una sola, il modello può agganciare un giudice.
@@ -280,13 +284,46 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
     const lm = pickPerson([{ t: 0, poses }], state.lift, vw, vh)[0].lm;
     if (lm) lastLm = lm;
     setPct(100 * Math.min(1, (t - win[0]) / Math.max(0.01, win[1] - win[0])));
-    if (frames && t - lastPartial >= 1.6 && frames.length >= 10) { lastPartial = t; partial(frames); }
+    if (frames && t - lastPartial >= 0.75 && frames.length >= 10) { lastPartial = t; liveUpdate(frames); if (!state.live) partial(frames); }
     return lm;
   };
-  const gone = () => document.body.dataset.screen !== 'scan';
+  const gone = () => job !== JOB;
   state.timing.ready = performance.now() - T0;
+  // Ripetizione per ripetizione: appena una è finita (l'atleta è tornato in partenza e il video è andato
+  // avanti ancora un po') il suo giudizio è definitivo e si mostra subito; intanto si guardano le altre.
+  const frozen = [];
+  const liveUpdate = frames => {
+    if (gone() || state.lift === 'stacco') return; // stacco: le tirate si contano sul disco, alla fine
+    try {
+      const raw = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
+      if (raw.length < 10) return;
+      const clean = pickPerson(raw, state.lift, vw, vh);
+      const r = LIFTS[state.lift].analyze(clean, vw, vh);
+      const lastT = raw[raw.length - 1].t;
+      let added = false;
+      for (const x of r.reps || []) {
+        if (x.verdict === 'unclear' || x.end == null || lastT - x.end < 0.8) continue;
+        if (frozen.some(f => Math.abs(f.focus - x.focus) < 0.35)) continue;
+        frozen.push(x); added = true;
+      }
+      if (!frozen.length) return;
+      frozen.sort((a, b) => a.focus - b.focus);
+      const shown = withReps(r, frozen);
+      shown.trim = [Math.max(0, frozen[0].start - 0.5), total];
+      if (!state.live) {
+        state.live = { job, url, blob };
+        state.last = { raw, prep: { frames: raw, shift: null }, url, blob, vw, vh, total, win };
+        showResult(shown, clean, url, blob);
+        $('live-note').hidden = false;
+      } else if (added || state.result) updateResult(shown, clean);
+      $('live-pct').textContent = `${Math.round(100 * Math.min(1, (lastT - win[0]) / Math.max(0.01, win[1] - win[0])))}%`;
+    } catch (e) { console.warn(e); }
+  };
+  state.live = null;
   // a salti (stesso video = stesso risultato); ?play per la vecchia analisi mentre il video scorre
-  let frames = ONLY2 ? await sampleSecond(video, win[0], win[1], total, (t, a, b) => { setPct(100 * Math.min(1, (t - a) / Math.max(0.01, b - a))); }, lm => { if (lm) lastLm = lm; }, gone)
+  let lastLive = -Infinity;
+  let frames = ONLY2 ? await sampleSecond(video, win[0], win[1], total, (t, a, b) => { setPct(100 * Math.min(1, (t - a) / Math.max(0.01, b - a))); }, lm => { if (lm) lastLm = lm; }, gone,
+    fs => { const t = fs[fs.length - 1]?.t ?? 0; if (t - lastLive >= 0.75) { lastLive = t; liveUpdate(fs); if (!state.live) partial(fs); } })
     : QS.has('play') ? await samplePlaying(video, model, win[0], win[1], onPose, gone) : null;
   if (frames === null) frames = await sampleSeeking(video, model, win[0], win[1], total, onPose, gone);
   if (!frames) { alive = false; return; } // l'utente è tornato indietro
@@ -314,10 +351,11 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
       state.second = { why };
       if (why) {
         $('scan-label').textContent = 'Controllo più preciso…';
+        if (state.live?.job === job) { $('live-text').textContent = 'Controllo più preciso…'; $('live-pct').textContent = ''; $('reps').classList.add('checking'); }
         // se il primo modello non ha trovato l'atleta (es. vede solo lo spotter) il pezzo con l'alzata
         // non si può stimare dai suoi punti: si guarda tutto il video
         const w2 = why === 'depth' && clean.some(f => f.lm) ? activeWindow(clean, state.lift, total) : win;
-        const f2 = await sampleSecond(video, Math.max(win[0], w2[0]), Math.min(win[1], w2[1]), total, (t, from, to) => setPct(100 * Math.min(1, (t - from) / Math.max(0.01, to - from))), lm => { if (lm) lastLm = lm; }, gone);
+        const f2 = await sampleSecond(video, Math.max(win[0], w2[0]), Math.min(win[1], w2[1]), total, (t, from, to) => { const p = 100 * Math.min(1, (t - from) / Math.max(0.01, to - from)); setPct(p); if (state.live?.job === job) $('live-pct').textContent = `${Math.round(p)}%`; }, lm => { if (lm) lastLm = lm; }, gone);
         if (f2 === false) { alive = false; return; }
         // con i punti del secondo occhio anche l'alzata si riconosce meglio
         const before = { lift: state.lift, ask: state.ask };
@@ -353,7 +391,13 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   state.raw = raw; // per ?debug
   // tutto quello che serve per rigiudicare subito con un'altra alzata (pillola "SQUAT ▾")
   state.last = { raw, prep, prep2: state.prep2, raw2: state.raw2, url, blob, vw, vh, total, win };
-  finish(result, clean);
+  // le ripetizioni già mostrate restano come sono; si aggiungono quelle trovate dopo
+  if (state.second?.used) { /* risultato del secondo occhio: sostituisce quello del primo giro */ }
+  else if (frozen.length && result.verdict !== 'unclear') {
+    const more = (result.reps || []).filter(x => !frozen.some(f => Math.abs(f.focus - x.focus) < 0.35) && x.focus > frozen[frozen.length - 1].focus);
+    result = withReps(result, [...frozen, ...more]);
+  } else if (frozen.length) result = withReps(state.result.result, frozen);
+  finish(result, clean, !!state.live && state.live.job === job);
   state.timing.plate = performance.now() - T0;
   // archivio (se acceso): risultato e punti subito, il video leggero mentre gira il replay
   state.recorder?.stop(); state.recorder = null;
@@ -361,7 +405,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
 }
 
 // Ultimi ritocchi e risultato a schermo (anche quando si cambia alzata dalla pillola).
-function finish(result, clean) {
+function finish(result, clean, inPlace = false) {
   const { raw, url, blob, vw, vh, total, win } = state.last;
   try { attachPlate(result, raw, vw, vh); } catch (e) { console.warn(e); }
   if (total >= MAX_SECONDS) result.warnings.unshift(`Ho analizzato solo i primi ${MAX_SECONDS} secondi: per i prossimi video taglia il pezzo con l'alzata.`);
@@ -370,7 +414,26 @@ function finish(result, clean) {
   result.trim = keys.length
     ? [Math.max(0, Math.min(...keys.map(k => k.start)) - 0.5), Math.min(total, Math.max(...keys.map(k => k.end ?? k.focus)) + 1.6)]
     : [win[0], win[1]];
-  showResult(result, clean, url, blob);
+  if (inPlace && document.body.dataset.screen === 'result') { updateResult(result, clean); replay.range = result.trim; }
+  else showResult(result, clean, url, blob);
+  $('live-note').hidden = true; $('reps').classList.remove('checking'); $('live-text').textContent = 'Sto guardando le altre ripetizioni…'; state.live = null;
+}
+// Risultato fatto con alcune ripetizioni (quelle già giudicate): verdetto, riepilogo e punteggio ricalcolati.
+function withReps(r, list) {
+  const reps = list.map((x, k) => ({ ...x, n: k + 1 }));
+  const judged = reps.filter(x => x.verdict !== 'unclear');
+  if (!judged.length) return r;
+  const valid = judged.filter(x => x.verdict === 'good').length;
+  const main = reps.find(x => x.verdict === 'norep') || reps.find(x => x.cmd) || judged[0];
+  const sc = judged.map(x => x.score).filter(Number.isFinite);
+  return {
+    ...r, reps, verdict: judged.some(x => x.verdict === 'norep') ? 'norep' : 'good', mainRep: main.n, checks: main.checks, tips: main.tips,
+    command: judged.some(x => x.cmd), borderline: main.verdict === 'good' && !!main.borderline, close: main.verdict === 'norep' && !!main.close,
+    missing: judged.filter(x => x.key?.ok == null).length,
+    score: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : r.score,
+    summary: `${valid} ${valid === 1 ? 'valida' : 'valide'} su ${reps.length}`,
+    replay: r.replay && { ...r.replay, focusTs: reps.map(x => x.focus) },
+  };
 }
 
 // Rigiudica lo stesso video con un'altra alzata: niente nuova analisi, solo il giudizio (istantaneo).
@@ -675,7 +738,7 @@ async function depthDisagrees(video, result, clean, vw, vh, gone) {
 }
 
 // Analisi a salti con il secondo occhio, solo nel pezzo con l'alzata.
-async function sampleSecond(video, from, to, total, onProgress, onLm, gone) {
+async function sampleSecond(video, from, to, total, onProgress, onLm, gone, onFrames) {
   resetSecondEye();
   // 8 fotogrammi al secondo (bastano anche per il fermo al petto); da fermo si saltano 4 fotogrammi alla
   // volta e, appena qualcosa si muove, si torna indietro a prendere quelli saltati (come il primo giro)
@@ -702,6 +765,7 @@ async function sampleSecond(video, from, to, total, onProgress, onLm, gone) {
     frames.push(f);
     onLm(pickPerson([{ t: 0, poses: f.poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm);
     onProgress(f.t, from, to);
+    if (onFrames) { frames.sort((p, q) => p.t - q.t); onFrames(frames); }
     k += still > 0.6 ? 4 : 1;
   }
   frames.sort((p, q) => p.t - q.t);
@@ -829,6 +893,18 @@ const secs = x => `${(Math.round(x * 10) / 10).toString().replace('.', ',')} s`;
 function showResult(result, frames, url, blob) {
   state.result = { result, frames };
   show('result');
+  renderResult(result, url, blob);
+  setupReplay(url, result, frames);
+  selectRep(result.mainRep || 1, false);
+}
+// Aggiorna la pagina del risultato senza toccare il video (ripetizioni nuove, analisi finita).
+function updateResult(result, frames) {
+  const sel = state.selRep || 1;
+  state.result = { result, frames };
+  renderResult(result);
+  selectRep(Math.min(sel, (result.reps || []).length || 1), false);
+}
+function renderResult(result, url, blob) {
   const v = $('verdict');
   v.className = 'verdict ' + result.verdict;
   $('vtext').textContent = TEXT[result.verdict];
@@ -875,8 +951,6 @@ function showResult(result, frames, url, blob) {
   }
   $('rp-path').textContent = result.replay?.path?.label || 'Traiettoria';
   $('rp-path').hidden = !result.replay?.path;
-  setupReplay(url, result, frames);
-  selectRep(result.mainRep || 1, false);
 }
 
 // pillola dell'alzata: apre l'elenco; scegliendo un'alzata si rigiudica subito lo stesso video
@@ -946,8 +1020,9 @@ function setupReplay(url, result, frames) {
     // si guarda solo l'alzata: niente tempi morti prima e dopo
     if (!video.paused && video.currentTime >= replay.range[1]) { video.pause(); state.recorder?.stop(); }
     state.recorder?.draw(video);
-    drawReplay(canvas, video, result, frames);
-    drawChart(chart, video, result);
+    // sempre il risultato più recente (durante l'analisi si aggiunge una ripetizione alla volta)
+    drawReplay(canvas, video, state.result?.result || result, state.result?.frames || frames);
+    drawChart(chart, video, state.result?.result || result);
     // (niente pause automatiche: il video si ferma sul punto chiave solo con il bottone "Punto chiave")
     replay.raf = requestAnimationFrame(draw);
   };
@@ -1093,8 +1168,8 @@ function drawReplay(canvas, video, result, frames) {
     ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = '#0d0d0d'; ctx.lineWidth = 2 * dpr;
     ctx.beginPath(); ctx.arc(jp.x, jp.y, 7 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
     // vicino al punto chiave si mostra il valore misurato nella ripetizione (quello del verdetto)
-    const li = rep && Math.abs(now - rep.focus) < 0.4 && rep.keyIdx != null ? rep.keyIdx : i;
-    const inRep = rep && now >= rep.start - 0.1 && now <= (rep.end ?? rep.focus + 0.6) + 0.2;
+    const li = rep && Math.abs(now - rep.focus) < 0.4 ? nearest(ts, rep.focus) : i;
+    const inRep = rep && Math.abs(now - rep.focus) <= 1; // solo vicino al punto chiave (non in piedi)
     const lab = R.label && inRep ? R.label(li) : null;
     if (lab) tag(ctx, lab, Math.max(8 * dpr, Math.min(jp.x + 14 * dpr, w - 210 * dpr)), Math.min(h - 18 * dpr, jp.y + 22 * dpr), dpr, col === WHITE ? GOLD : col);
   }

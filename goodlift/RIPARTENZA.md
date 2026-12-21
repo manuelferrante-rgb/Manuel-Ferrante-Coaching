@@ -163,3 +163,15 @@ Solo regole generali da giudice, niente toppe per un video:
   salti da fermo. Provato e scartato: solo primo giro a 10 fotogrammi/s (7648 5/6, 9051 4/8, 8776 non riesco).
 - `?secondo` nell'indirizzo: prova con SOLO il secondo occhio (niente MediaPipe), per confrontare tempi e
   precisione. Le soglie sono tarate su MediaPipe: con il secondo occhio da verificare sui 55 video.
+
+## 21 dic (sera) — ripetizione per ripetizione
+- Provato SOLO il secondo occhio su 55 video (?secondo): numero giusto 38/55 (sistema attuale 51/55), verdetti
+  84%; ritarando le soglie sui suoi punti: dip 23/29 (attuale 31/32), squat 31/37 (35/40). Punti più tremolanti:
+  scartato come sistema principale (Manuel: prima la correttezza). Resta per prove con ?secondo.
+- Risultati ripetizione per ripetizione (sistema attuale): appena una ripetizione è finita (0,8 s dopo la
+  chiusura) compare la pagina del risultato con il suo giudizio; le altre si aggiungono sulla stessa pagina
+  ("Sto guardando le altre ripetizioni… x%"). Le ripetizioni mostrate restano; se alla fine serve il secondo
+  occhio le pastiglie lampeggiano ("Controllo più preciso…") e il suo risultato le sostituisce, sempre sulla
+  stessa pagina (Manuel ha accettato che in quel caso possano cambiare). Stacco: si mostra alla fine (tirate
+  contate sul disco). Prove nella sandbox: 7648 1ª dopo 48 s (fine 171 s), 9051 1ª dopo 15 s, fine 113 s
+  con 8/8 valide. L'analisi continua anche con la pagina del risultato aperta (si ferma solo tornando indietro).
