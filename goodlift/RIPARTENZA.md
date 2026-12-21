@@ -135,7 +135,7 @@ Solo regole generali da giudice, niente toppe per un video:
   stelline privato. Leva del prodotto: traiettoria, RPE dalla velocità, validità (misure oggettive).
 
 ## 21 dic (sera)
-- Punteggio: valida 85-100 (arancione −5), no rep 20-60. Titolo "Punteggio su validità" accanto al numero.
+- Punteggio: valida 90-100 (arancione −5), no rep 20-60. Titolo "Punteggio su validità" accanto al numero.
 - Pannello: solo due riquadri (punto chiave sì/no; velocità m/s con sotto la RPE stimata). "· scorri il
   cursore" sotto il grafico. Nessuna pausa automatica sul punto chiave: solo con il bottone.
 - RPE: tabelle abbassate (Helms 2017, velocità al massimale: squat 0,23, panca 0,10, stacco 0,14 m/s;

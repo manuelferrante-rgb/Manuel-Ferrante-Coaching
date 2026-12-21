@@ -126,11 +126,11 @@ function effort(lift, t, R, r) {
 //        lock: 'ok' | 'fail' | 'cut' | 'na', orange: testo o null, notes: [] }
 function score(r) {
   const m = r.key.m / r.key.scale;
-  // no rep: 20-60 (più vicino al limite = più alto); valida: 85-100 (più margine = più alto), arancione −5
+  // no rep: 20-60 (più vicino al limite = più alto); valida: 90-100 (più margine = più alto), arancione −5
   if (r.verdict === 'norep') return Math.round(r.key.ok === false ? 20 + 40 * clamp01(1 + m) : r.lock === 'fail' ? 50 : 40);
-  let s = r.key.ok == null ? 85 : 85 + 15 * clamp01(m);
+  let s = r.key.ok == null ? 90 : 90 + 10 * clamp01(m);
   if (r.orange) s -= 5;
-  return Math.round(Math.max(80, Math.min(100, s)));
+  return Math.round(Math.max(85, Math.min(100, s)));
 }
 
 function verdictOf(lift, b, reps, globalNotes, replay) {
