@@ -300,7 +300,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
       // il primo modello perde l'atleta in tanti fotogrammi (dischi davanti) o non riesce a giudicare
       // una ripetizione: i suoi punti non bastano
       const seen = clean.filter(f => f.lm).length / Math.max(1, clean.length);
-      const repLost = (result.reps || []).some(r => r.verdict === 'unclear');
+      const repLost = (result.reps || []).some(r => r.verdict === 'unclear' && r.unclear !== endMessage(state.lift)); // (tagliata dalla fine del video: il secondo occhio non aiuta)
       // nessuno fa davvero un'alzata (es. il primo modello vede solo lo spotter in piedi che segue il
       // bilanciere con le mani, non chi è sdraiato in panca): prove troppo deboli
       const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear')
@@ -551,7 +551,7 @@ function benchWithPlate(raw, prep, clean, result, vw, vh) {
   filled.barTracked = true;
   const r2 = LIFTS.panca.analyze(filled, vw, vh);
   const n = r => r.reps ? r.reps.length : r.verdict === 'unclear' ? 0 : 1;
-  state.benchPlate = { poor, start: st, before: n(result), after: n(r2), arm: Math.round(arm), w0, track: tr.map(c => c && Math.round(c.y)), reps: (r2.reps || []).map(x => x.key?.focus) }; // per ?debug
+  state.benchPlate = { poor, start: st, before: n(result), after: n(r2), arm: Math.round(arm), w0, track: tr.map(c => c && Math.round(c.y)), reps: (r2.reps || []).map(x => x.focus) }; // per ?debug
   if (r2.verdict === 'unclear' || n(r2) < n(result)) return null;
   if (r2.replay) r2.replay.shift = shift && shift.map(s => ({ x: s.dx * vw, y: s.dy * vh }));
   return { clean: filled.map(f => ({ ...f, lm: f.lm?.orig ?? f.lm })), result: r2 };
@@ -650,8 +650,8 @@ async function depthDisagrees(video, result, clean, vw, vh, gone) {
     let best = null;
     for (const f of clean) if (f.lm && (!best || Math.abs(f.t - t) < Math.abs(best.t - t))) best = f;
     // Il secondo occhio si scarica solo se serve: si controlla solo se MediaPipe in buca è incerto
-    // (anca o ginocchio poco visibili, femore che salta da un fotogramma all'altro, buca ricostruita).
-    if (best && !suspicious(best, clean) && !result.warnings.some(w => w.includes('ricostruita'))) continue;
+    // (anca o ginocchio poco visibili, femore che salta da un fotogramma all'altro).
+    if (best && !suspicious(best, clean)) continue;
     if (gone()) return null;
     await seekTo(video, t);
     resetSecondEye();

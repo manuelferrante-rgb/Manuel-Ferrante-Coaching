@@ -7,7 +7,7 @@ const S = process.env.DATI || '.'; // cartella con webm/<id>.webm, risultati in 
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const p = await b.newPage({ viewport: { width: 420, height: 860 } });
   p.on('pageerror', e => console.error('pageerror', e.message));
-  await p.goto(`http://localhost:8933/goodlift/?debug&delegate=CPU&lift=${lift}`);
+  await p.goto(`http://localhost:8933/goodlift/?debug&delegate=CPU&lift=${lift}${process.env.QS || ""}`);
   await p.waitForFunction(() => window.__goodlift);
   const T = Date.now();
   await p.setInputFiles('#file', `${S}/webm/${id}.webm`);

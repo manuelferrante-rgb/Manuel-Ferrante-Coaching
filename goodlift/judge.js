@@ -27,10 +27,10 @@ export const RULES = {
     scaleDeg: 10,            // 10° oltre la soglia = profondità piena (punteggio)
   },
   panca: { pauseSec: 0.65, pauseTolSec: 0.08, chestRel: 0.45, lockArm: 0.2 },
-  stacco: { shoulderTol: 0.02, lockKneeDeg: 160, lockHipDeg: 160, lockRelDeg: 12 },
+  stacco: { dropBody: 0.05, shoulderTol: 0.02, lockKneeDeg: 160, lockHipDeg: 160, lockRelDeg: 12 },
   trazioni: { chinBelowMouth: 1.0, barAboveWrist: 0.06, guessOk: 0.42, noseOk: -0.35 },
   dip: { depthMinDeg: 2.5, scaleDeg: 10, lockElbowDeg: 155, lockRelDeg: 14 },
-  muscleup: { aboveBar: 0.12, highAbove: 0.45, supportHip: 0.3, topElbowDeg: 150, topRelDeg: 15 },
+  muscleup: { kneeFailDeg: 45, aboveBar: 0.12, highAbove: 0.45, supportHip: 0.3, topElbowDeg: 150, topRelDeg: 15 },
 };
 
 const NAMES = { squat: 'Squat', panca: 'Panca', stacco: 'Stacco', trazioni: 'Trazioni', dip: 'Dip', muscleup: 'Muscle up' };
@@ -43,10 +43,10 @@ export const endMessage = lift => `Il video finisce prima della fine dell'alzata
 const TIPS = {
   squat: { key: 'Scendi di più: l\'anca deve andare sotto il ginocchio.', lock: 'In alto distendi del tutto le ginocchia.', limit: 'Profondità al limite: scendi un paio di centimetri in più.' },
   panca: { key: 'Porta il bilanciere fino al petto.', lock: 'Chiudi a braccia tese.', pause: 'Al petto fermati un attimo in più (in gara aspetta il «press»).' },
-  stacco: { key: 'In chiusura porta le spalle dietro il bilanciere.', lock: 'Chiudi con ginocchia e anche distese.' },
+  stacco: { hitch: 'Tira in modo continuo: il bilanciere non deve mai tornare giù prima della chiusura.', key: 'In chiusura porta le spalle dietro il bilanciere.', lock: 'Chiudi con ginocchia e anche distese.' },
   trazioni: { key: 'Tira più in alto: il mento deve superare la sbarra.', lock: 'Torna giù a braccia tese.', limit: 'Mento al limite: tira ancora qualche centimetro.' },
   dip: { key: 'Scendi di più: la spalla deve andare sotto il gomito.', lock: 'In alto distendi le braccia.', limit: 'Profondità al limite: scendi ancora un po\'.' },
-  muscleup: { key: 'Arriva sopra la sbarra con tutto il busto.', lock: 'Sopra la sbarra distendi le braccia.' },
+  muscleup: { kip: 'Niente kip: tieni le gambe tese e tira con le braccia.', key: 'Arriva sopra la sbarra con tutto il busto.', lock: 'Sopra la sbarra distendi le braccia.' },
 };
 
 // ── strumenti ─────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ const tilt = (a, b, frontal, ref) => frontal
 //        lock: 'ok' | 'fail' | 'cut' | 'na', orange: testo o null, notes: [] }
 function score(r) {
   const m = r.key.m / r.key.scale;
-  if (r.verdict === 'norep') return Math.round(r.key.ok === false ? 10 + 35 * clamp01(1 + m) : 40);
+  if (r.verdict === 'norep') return Math.round(r.key.ok === false ? 10 + 35 * clamp01(1 + m) : r.lock === 'fail' ? 40 : 30);
   let s = r.key.ok == null ? 75 : 75 + 25 * clamp01(m);
   if (r.orange) s -= 10;
   return Math.round(Math.max(55, Math.min(100, s)));
@@ -101,16 +101,17 @@ function verdictOf(lift, b, reps, globalNotes, replay) {
   for (const [k, r] of reps.entries()) {
     r.n = k + 1;
     const keyFail = r.key.ok === false, lockFail = r.lock === 'fail';
+    const extraFail = (r.extra || []).find(c => c.status === 'fail');
     if (r.unclear) r.verdict = 'unclear';
-    else if (keyFail || lockFail) r.verdict = 'norep';
+    else if (keyFail || lockFail || extraFail) r.verdict = 'norep';
     else if (r.lock === 'cut' && !r.cutOk) { r.verdict = 'unclear'; r.unclear = endMessage(lift); }
     else r.verdict = 'good';
     r.cmd = r.verdict === 'good' && !!r.orange;
-    r.close = r.verdict === 'norep' && !lockFail && r.key.m > -0.4 * r.key.scale;
+    r.close = r.verdict === 'norep' && !lockFail && !extraFail && r.key.m > -0.4 * r.key.scale;
     r.borderline = r.verdict === 'good' && r.key.ok && r.key.m < 0.3 * r.key.scale;
     r.score = r.verdict === 'unclear' ? null : score(r);
-    r.reason = r.verdict === 'norep' ? (keyFail ? r.key.detail : r.lockDetail) : r.verdict === 'unclear' ? r.unclear : '';
-    r.tips = r.verdict === 'norep' ? [keyFail ? T.key : T.lock] : r.cmd ? [r.orangeTip || T.lock] : r.borderline && T.limit ? [T.limit] : [];
+    r.reason = r.verdict === 'norep' ? (keyFail ? r.key.detail : extraFail && !lockFail ? extraFail.detail : r.lockDetail) : r.verdict === 'unclear' ? r.unclear : '';
+    r.tips = r.verdict === 'norep' ? [r.kip ? T.kip : r.hitch ? T.hitch : keyFail ? T.key : T.lock] : r.cmd ? [r.orangeTip || T.lock] : r.borderline && T.limit ? [T.limit] : [];
     // controlli (per l'elenco sotto il video): il punto che conta e la chiusura
     const L = { squat: 'Chiusura a gambe tese', stacco: 'Chiusura a gambe e anche tese', panca: 'Chiusura a braccia tese', dip: 'Chiusura a braccia tese', trazioni: 'Ritorno a braccia tese', muscleup: 'Braccia tese sopra la sbarra' }[lift];
     r.checks = [
@@ -235,10 +236,11 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
       if (Number.isFinite(depth)) break;
     }
     const r = { ...repOut(t, desc >= 0 ? desc : fd, di, up), keyIdx: di, notes: [] };
-    if (!Number.isFinite(depth)) return { ...r, unclear: COVERED, key: { id: 'depth', m: 0, scale: 1 }, lock: 'na' };
+    const hidden = { id: 'depth', label: 'Anca sotto il ginocchio', ok: null, m: 0, scale: 1, detail: COVERED };
+    if (!Number.isFinite(depth)) return { ...r, unclear: COVERED, key: hidden, lock: 'na' };
     const m = depth - cfg.depthMinDeg;
     // buca non vista (buco lungo vicino al punto più basso): una profondità "insufficiente" non vale
-    if (m < 0) { let run = 0; for (let i = fd; i <= end; i++) { run = Number.isFinite(femur[i]) ? 0 : run + 1; if (run * dt > 0.3) return { ...r, unclear: COVERED, key: { id: 'depth', m: 0, scale: 1 }, lock: 'na' }; } }
+    if (m < 0) { let run = 0; for (let i = fd; i <= end; i++) { run = Number.isFinite(femur[i]) ? 0 : run + 1; if (run * dt > 0.3) return { ...r, unclear: COVERED, key: hidden, lock: 'na' }; } }
     r.key = {
       id: 'depth', label: 'Anca sotto il ginocchio', ok: m >= 0, value: depth, m, scale: cfg.scaleDeg, t: [t[di], t[di]],
       detail: m >= 0 ? (depth >= 0.5 ? `Femore ${fmt(depth, 0)}° sotto il parallelo: anca sotto il ginocchio.` : 'Femore al parallelo: valida, ma proprio al limite.') : depth >= 0 ? 'Femore sul parallelo: l\'anca non scende sotto il ginocchio.' : `Squat alto: femore ${fmt(-depth, 0)}° sopra il parallelo.`,
@@ -414,17 +416,35 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   // verso in cui guarda l'atleta (punta dei piedi), per dire "davanti" e "dietro" al bilanciere
   const toes = median(t.map((_, i) => T[i] && Hl[i] ? T[i].x - Hl[i].x : NaN));
   const aheadOf = i => (S[i] && W[i] ? S[i].x - W[i].x : NaN);
+  const dropIn = (from, to) => {
+    let lo = Infinity, start = -1;
+    for (let i = from; i <= to; i++) {
+      if (!Number.isFinite(bar[i])) continue;
+      lo = Math.min(lo, bar[i]);
+      if (bar[i] - lo > cfg.dropBody * body) { if (start < 0) start = i; if (t[i] - t[start] >= 0.1 - 1e-6) return start; } else start = -1;
+    }
+    return -1;
+  };
   const out = reps.map(({ ls, lk }) => {
     const facing = Number.isFinite(toes) && Math.abs(toes) > 2 ? Math.sign(toes)
       : Math.sign(median(t.slice(ls, ls + 6).map((_, j) => K[ls + j] && H[ls + j] ? K[ls + j].x - H[ls + j].x : NaN)) || 1);
     const r = { ...repOut(t, ls, lk >= 0 ? lk : ls, lk), keyIdx: lk >= 0 ? lk : ls, notes: [], facing };
     let ahead = NaN;
-    if (lk >= 0) { const v = []; for (let i = lk; i < n && t[i] - t[lk] <= 0.6; i++) v.push(aheadOf(i) * facing); ahead = median(v); }
+    // spalla rispetto al bilanciere a chiusura completa: nei fotogrammi con il bilanciere in cima (entro
+    // il 2% del corpo dal punto più alto, nel secondo dopo la chiusura), non mentre sta ancora salendo
+    if (lk >= 0) {
+      let peak = Infinity; for (let i = lk; i < n && t[i] - t[lk] <= 1; i++) if (Number.isFinite(bar[i])) peak = Math.min(peak, bar[i]);
+      const v = []; for (let i = lk; i < n && t[i] - t[lk] <= 1; i++) if (bar[i] <= peak + 0.02 * body) v.push(aheadOf(i) * facing);
+      ahead = median(v);
+    }
     const m = (cfg.shoulderTol * body - ahead) / body;
     r.key = b.frontal || !Number.isFinite(ahead)
       ? { id: 'shoulder', label: 'Spalla dietro il bilanciere', ok: null, m: 0, scale: 0.05, detail: b.frontal ? 'Da davanti non si vede se la spalla è dietro il bilanciere: riprendi di lato.' : 'In chiusura non vedo bene spalla e bilanciere.' }
       : { id: 'shoulder', label: 'Spalla dietro il bilanciere', ok: m >= 0, value: -ahead / body, m, scale: 0.05, t: [t[lk], t[lk]],
         detail: m >= 0 ? 'In chiusura la spalla è dietro il bilanciere.' : 'In chiusura la spalla resta davanti al bilanciere.' };
+    // bilanciere che riscende durante la tirata (errore grosso, visto per almeno 0,1 s)
+    const drop = dropIn(ls, lk >= 0 ? lk : n - 1);
+    if (drop >= 0) { r.hitch = true; r.extra = [{ id: 'noDrop', label: 'Tirata continua', status: 'fail', detail: 'Il bilanciere riscende durante la tirata.', t: [t[drop], t[drop]] }]; }
     if (lk >= 0) {
       Object.assign(r, { lock: 'ok', lockDetail: 'Ginocchia e anche distese.', lockT: [t[lk], t[lk]] });
       if (firstFrom(n, lk, i => onFloor[i]) < 0) r.notes.push('Il video finisce prima che riporti il bilanciere a terra: l\'alzata è già completa.');
@@ -566,6 +586,14 @@ export function analyzeMuscleUp(frames, width, height, cfg = RULES.muscleup) {
     if (!above.slice(p.fd, p.end + 1).some(Boolean) && t[q.fd] - t[p.end] < 1.0) ps.splice(k, 2, { ...p, end: q.end, up: q.up }); else k++;
   }
   const hOver = t.map((_, i) => (wy[i] - sy[i]) / arm); // spalle sopra le mani, in braccia
+  const [kId, aId] = b.side === 'right' ? [26, 28] : [25, 27];
+  const seenLeg = i => Math.min(frames[i]?.lm?.[kId]?.visibility ?? 0, frames[i]?.lm?.[aId]?.visibility ?? 0) >= 0.5;
+  const kneeBend = (from, to, desc) => {
+    const ref = b.knee.slice(Math.max(0, (desc >= 0 ? desc : from) - Math.round(0.6 / b.dt)), from + 1).filter(Number.isFinite);
+    const low = []; for (let i = from; i <= to; i++) if (seenLeg(i) && Number.isFinite(b.knee[i])) low.push(b.knee[i]);
+    low.sort((x, y) => x - y);
+    return ref.length && low.length >= 2 ? median(ref) - low[1] : NaN;
+  };
   const out = ps.map(({ desc, fd, up, end }) => {
     const topIdx = firstFrom(end + 1, fd, i => above[i]);
     const lockIdx = firstFrom(end + 1, fd, i => lockedTop[i]);
@@ -584,6 +612,13 @@ export function analyzeMuscleUp(frames, width, height, cfg = RULES.muscleup) {
     else if (topIdx >= 0) Object.assign(r, { lock: 'ok', orange: 'braccia', orangeTip: TIPS.muscleup.lock, lockDetail: 'Sopra la sbarra, ma le braccia non si distendono: in gara stendile.', lockT: [t[topIdx], t[topIdx]] });
     else r.lock = 'na';
     if (topIdx >= 0 && up < 0) r.notes.push('Il video finisce prima che torni giù dalla sbarra: l\'alzata è già completa.');
+    // kip evidente: ginocchio piegato di molto rispetto a quando è appeso (solo errori grossi: il
+    // modello sbaglia il ginocchio di 20-30° nella transizione; servono 2 fotogrammi visti bene)
+    const bend = kneeBend(fd, lockIdx >= 0 ? lockIdx : end, desc);
+    if (bend > cfg.kneeFailDeg) {
+      r.kip = true;
+      r.extra = [{ id: 'kip', label: 'Niente kip', status: 'fail', detail: `Kip: ginocchio piegato di circa ${fmt(bend, 0)}° per prendere slancio.` }];
+    }
     r.climb = t[at] - t[fd];
     return r;
   });
@@ -629,7 +664,7 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
     let depth = -Infinity, di = bottom;
     for (let i = fd; i <= end; i++) if (Math.abs(t[i] - t[bottom]) <= 0.3 && ang[i] > depth) { depth = ang[i]; di = i; }
     const r = { ...repOut(t, desc >= 0 ? desc : fd, di, up), keyIdx: di, notes: [] };
-    if (!Number.isFinite(depth)) return { ...r, unclear: 'In basso non vedo bene spalla e gomito. Riprendi esattamente di lato.', key: { id: 'depth', m: 0, scale: 1 }, lock: 'na' };
+    if (!Number.isFinite(depth)) return { ...r, unclear: 'In basso non vedo bene spalla e gomito. Riprendi esattamente di lato.', key: { id: 'depth', label: 'Spalla sotto il gomito', ok: null, m: 0, scale: 1, detail: 'In basso non vedo bene spalla e gomito.' }, lock: 'na' };
     const m = depth - cfg.depthMinDeg;
     r.key = {
       id: 'depth', label: 'Spalla sotto il gomito', ok: m >= 0, value: depth, m, scale: cfg.scaleDeg, t: [t[di], t[di]],

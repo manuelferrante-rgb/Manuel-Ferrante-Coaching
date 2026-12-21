@@ -246,9 +246,12 @@ export function pickPerson(frames, lift, width = 1, height = 1) {
     if (!(B.s > A.s && B.e > A.e)) return false;
     const sz = Math.max(A.size, B.size);
     if (B.s > A.e) { // uno dopo l'altro
-      if (frames[B.s].t - frames[A.e].t > 1) return false;
-      const a = A.items.get(A.e), b = B.items.get(B.s);
-      return Math.hypot(a.cx - b.cx, a.cy - b.cy) < 0.8 * sz;
+      const gap = frames[B.s].t - frames[A.e].t, a = A.items.get(A.e), b = B.items.get(B.s);
+      const d = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+      // entro 1 s poco più in là; fino a 3 s solo se riappare quasi nello stesso punto (l'atleta alla
+      // sbarra o al bilanciere non si sposta: il modello l'ha perso per un attimo. Spalle, anca e mani
+      // ognuna al suo posto: uno spotter vicino ha il centro nello stesso punto, ma non la stessa posa)
+      return gap <= 1 ? d < 0.8 * sz : gap <= 3 && body(a, b) < 0.25 * sz && Math.abs(a.wy - b.wy) < 0.25 * sz;
     }
     // sovrapposti: nello stesso punto per quasi tutta la sovrapposizione
     const both = [...B.items.keys()].filter(k => k <= A.e && A.items.has(k));

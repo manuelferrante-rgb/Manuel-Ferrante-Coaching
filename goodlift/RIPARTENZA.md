@@ -89,3 +89,28 @@ lì descritte vanno **tolte** se la versione semplice funziona uguale o meglio.
   Pannello (sotto il video, a destra sopra 900 px): alzata, punteggio medio, pastiglie con il punteggio,
   grafico dell'altezza del bilanciere/spalle/anca con le ripetizioni colorate, numeri (punteggio, punto
   chiave, fermo, tempo di salita), consiglio.
+
+## Controlli del 21 dic (Manuel: "parti dagli errori", "correggi come farebbe un giudice")
+
+Solo regole generali da giudice, niente toppe per un video:
+- Muscle up: **kip evidente** = no rep (ginocchio piegato oltre 45° rispetto a quando è appeso, visto bene
+  in almeno 2 fotogrammi). 9501 3ª ora no rep come Manuel.
+- Stacco: **il bilanciere non deve riscendere durante la tirata** (oltre il 5% del corpo, ~8 cm, per 0,1 s;
+  n12 scende del 6-8%, il tremolio del disco seguito arriva al 3%) =
+  no rep. n12 ora no rep come Manuel; nel browser 6139 5/5 valide e 9383 valida, invariati.
+- Una ripetizione tagliata dalla fine del video non fa più partire il secondo occhio (non aiuta).
+- pickPerson: se l'atleta sparisce da 1 a 3 s e riappare nella stessa posa (spalle, anca e mani al loro
+  posto), è sempre lui. n03 (stacco con giudici) nel browser oggi vedeva l'atleta nel 43% dei fotogrammi
+  → 4 tirate; con questa regola 87%. Effetto collaterale: panca 7644 conta una ripetizione in più a fine
+  serie (7 invece di 6) sui punti salvati.
+- Provato e scartato: profondità squat "tenuta per 2 fotogrammi" (peggio: 33/43), ripetizioni lunghissime
+  scartate (rompeva squat 7648, 8785).
+- Prova sui punti salvati: numero giusto 46/55, verdetti 170/180 (prima 47/55, 173/186: il conteggio
+  diverso di 7644 cambia anche il totale dei verdetti confrontabili). Nota: MediaPipe nel browser non dà
+  sempre gli stessi punti del 12 dic sullo stesso video (n03): la scelta dell'atleta deve reggere.
+- Stacco, spalla dietro il bilanciere: si misura nei fotogrammi con il bilanciere in cima (entro il 2% del
+  corpo dal punto più alto, nel secondo dopo la chiusura). Prima si guardava dal primo istante "chiuso", con
+  il bilanciere seguito sul disco ancora in salita e le spalle in avanti: n03 dava 3 no rep falsi.
+- n03 nel browser dopo queste correzioni: 8 tirate su 9 (verità GGGGGGNNN), senza secondo occhio; verdetti
+  g g n g n n n g (spalla davanti nella 3ª, bilanciere che riscende in 5ª-7ª). Non verificato se le tre
+  "discese" sono i tre no rep di Manuel sfasati di una tirata: da guardare sui fotogrammi.
