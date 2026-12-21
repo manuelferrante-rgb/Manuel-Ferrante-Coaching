@@ -299,18 +299,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   state.second = null; state.prep2 = null; state.raw2 = null;
   if (!QS.has('nosecond')) {
     try {
-      // il primo modello perde l'atleta in tanti fotogrammi (dischi davanti) o non riesce a giudicare
-      // una ripetizione: i suoi punti non bastano
-      const seen = clean.filter(f => f.lm).length / Math.max(1, clean.length);
-      const repLost = (result.reps || []).some(r => r.verdict === 'unclear' && r.unclear !== endMessage(state.lift)); // (tagliata dalla fine del video: il secondo occhio non aiuta)
-      // nessuno fa davvero un'alzata (es. il primo modello vede solo lo spotter in piedi che segue il
-      // bilanciere con le mani, non chi è sdraiato in panca): prove troppo deboli
-      const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear')
-        // il modello ha capovolto la persona (spalle sotto l'anca: es. trazioni zavorrate con il disco
-        // tra le gambe): i suoi punti non valgono
-        : state.lift !== 'panca' && flippedShare(clean) >= 0.3 ? 'flipped'
-        : seen < 0.75 || repLost ? 'gaps'
-        : state.lift === 'squat' ? await depthDisagrees(video, result, clean, vw, vh, gone) : null;
+      // (Manuel, 21 dic: il tempo dell'analisi è quello del primo giro; il secondo occhio solo se non si
+      // riesce a giudicare per niente, non per controlli in più)
+      const why = result.verdict === 'unclear' ? (result.warnings[0] === endMessage(state.lift) ? null : 'unclear') : null;
       state.second = { why };
       if (why) {
         $('scan-label').textContent = 'Controllo più preciso…';
@@ -845,7 +836,7 @@ function showResult(result, frames, url, blob) {
   $('panel').hidden = !reps.length;
   $('pn-lift').textContent = name;
   $('pn-score').innerHTML = Number.isFinite(result.score) ? `${result.score}<small>/100</small>` : '';
-  $('pn-sum').textContent = reps.length ? `${reps.length} ${reps.length === 1 ? 'ripetizione' : 'ripetizioni'} · ${result.summary}` : '';
+  $('pn-sum').innerHTML = reps.length ? `${reps.length} ${reps.length === 1 ? 'ripetizione' : 'ripetizioni'}<br>${result.summary}` : '';
   $('reps').innerHTML = reps.map(r =>
     `<button class="rep ${r.verdict}${r.cmd ? ' cmd' : ''}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}${r.score != null ? ', ' + r.score + ' punti' : ''}"><span>${r.n}º</span><b>${r.score ?? '–'}</b></button>`).join('');
   $('reps').querySelectorAll('.rep').forEach(btn => btn.addEventListener('click', () => selectRep(+btn.dataset.n, true)));
@@ -890,15 +881,13 @@ function selectRep(n, seek) {
   // numeri della ripetizione
   const rows = [];
   if (rep) {
-    const key = rep.checks?.[0];
-    if (key) rows.push([key.label, key.status === 'pass' ? 'sì' : key.status === 'fail' ? 'no' : 'non visibile']);
     if (Number.isFinite(rep.pause)) rows.push(['Fermo al petto', secs(rep.pause)]);
     // velocità e RPE nello stesso riquadro
     if (Number.isFinite(rep.speed)) rows.push([`Velocità${Number.isFinite(rep.rpe) ? ' · RPE stimato' : ''}`,
-      `${rep.speed.toFixed(2).replace('.', ',')} m/s${Number.isFinite(rep.rpe) ? `<small>RPE ~${String(rep.rpe).replace('.', ',')}</small>` : ''}`]);
+      `${rep.speed.toFixed(2).replace('.', ',')} m/s${Number.isFinite(rep.rpe) ? `<small>RPE ${String(rep.rpe).replace('.', ',')}</small>` : ''}`]);
   }
   $('pn-stats').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  $('pn-detail').textContent = rep ? (rep.verdict === 'norep' ? rep.reason : rep.verdict === 'unclear' ? rep.unclear : rep.checks?.[0]?.detail || '') : '';
+  $('pn-detail').textContent = '';
   // consiglio: cosa sistemare (no rep) o cosa migliorare (valida ma al limite o arancione)
   const verdict = rep ? rep.verdict : result.verdict;
   const tips = (rep ? rep.tips : result.tips) || [];
@@ -1000,7 +989,9 @@ function drawReplay(canvas, video, result, frames) {
   // la misura (ruotata attorno al ginocchio della correzione), così linea e gradi dicono la stessa cosa
   const hipFix = (h, k) => {
     if (!R.hipOffsetDeg || !h || !k) return h;
-    const a = R.hipOffsetDeg * Math.PI / 180, dx = h.x - k.x, dy = h.y - k.y, sgn = dx >= 0 ? 1 : -1;
+    // piena con il femore orizzontale (in buca), niente con il femore verticale (in piedi)
+    const dx = h.x - k.x, dy = h.y - k.y, sgn = dx >= 0 ? 1 : -1, c = dx * dx / Math.max(1, dx * dx + dy * dy);
+    const a = R.hipOffsetDeg * c * Math.PI / 180;
     return { x: k.x + dx * Math.cos(a) - sgn * dy * Math.sin(a), y: k.y + sgn * dx * Math.sin(a) + dy * Math.cos(a) };
   };
   const P = key => Pk(key === 'H' ? hipFix(S.H?.[i], S.K?.[i]) : S[key]?.[i], i);
@@ -1078,7 +1069,8 @@ function drawReplay(canvas, video, result, frames) {
     ctx.beginPath(); ctx.arc(jp.x, jp.y, 7 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
     // vicino al punto chiave si mostra il valore misurato nella ripetizione (quello del verdetto)
     const li = rep && Math.abs(now - rep.focus) < 0.4 && rep.keyIdx != null ? rep.keyIdx : i;
-    const lab = R.label ? R.label(li) : null;
+    const inRep = rep && now >= rep.start - 0.1 && now <= (rep.end ?? rep.focus + 0.6) + 0.2;
+    const lab = R.label && inRep ? R.label(li) : null;
     if (lab) tag(ctx, lab, Math.max(8 * dpr, Math.min(jp.x + 14 * dpr, w - 210 * dpr)), Math.min(h - 18 * dpr, jp.y + 22 * dpr), dpr, col === WHITE ? GOLD : col);
   }
 

@@ -146,3 +146,12 @@ Solo regole generali da giudice, niente toppe per un video:
   (script Google da pubblicare come app web; Foglio "GoodLift alzate" + cartella "GoodLift archivio").
   Acceso il 21 dic (Manuel ha pubblicato lo script, ARCHIVE_URL in archive.js); era spento finché vuoto; acceso, compare sotto ai bottoni "Il tuo video sarà usato solo per
   migliorare l'app.". Video copia 240 px ~150 kbit/s registrata durante il primo replay; punti gzip.
+
+## 21 dic (registrazione dal telefono di Manuel)
+- Il "~" davanti ai gradi sul telefono sembrava un meno ("-3° SOTTO"): tolto ovunque.
+- La scritta sul punto chiave compare solo durante la ripetizione (in piedi diceva "76° SOPRA").
+- Anca corretta nel disegno solo in proporzione a quanto il femore è orizzontale (in piedi la rotazione
+  piegava il disegno di lato).
+- Secondo occhio solo se il primo giro non riesce a giudicare per niente (Manuel: il tempo massimo è quello
+  del primo giro). Tolti i controlli in più (atleta perso a tratti, femore in buca, persona capovolta).
+- Pannello: un solo riquadro (velocità + RPE); "X valide su Y" a capo; niente frase sotto.

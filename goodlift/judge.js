@@ -294,7 +294,7 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
     : hipSpread > 0.09 * bodyLen ? ['La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.'] : [];
   return verdictOf('squat', b, out, notes, {
     metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca · scorri il cursore', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: cfg.hipOffsetDeg,
-    label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ~${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ~${Math.round(-v)}° SOPRA`; },
+    label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ${Math.round(-v)}° SOPRA`; },
     metricName: 'Femore', path: { a: 'S', label: 'Traiettoria bilanciere' },
   }) || unclear(COVERED);
 }
@@ -717,7 +717,7 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
   });
   return verdictOf('dip', b, out, [], {
     metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle · scorri il cursore', path: feetPath(b), meter: arm / ARM_M, up: 'after',
-    label: i => { const v = ang[i]; return !Number.isFinite(v) ? null : v >= cfg.depthMinDeg ? `SPALLA ~${Math.round(v)}° SOTTO IL GOMITO` : v >= 0 ? 'SPALLA AL GOMITO' : `SPALLA ~${Math.round(-v)}° SOPRA IL GOMITO`; },
+    label: i => { const v = ang[i]; return !Number.isFinite(v) ? null : v >= cfg.depthMinDeg ? `SPALLA ${Math.round(v)}° SOTTO IL GOMITO` : v >= 0 ? 'SPALLA AL GOMITO' : `SPALLA ${Math.round(-v)}° SOPRA IL GOMITO`; },
   });
 }
 
