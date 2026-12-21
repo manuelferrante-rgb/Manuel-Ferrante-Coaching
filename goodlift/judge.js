@@ -88,12 +88,14 @@ const tilt = (a, b, frontal, ref) => frontal
 // Velocità media della fase concentrica (m/s): corsa del punto che sale (anca, bilanciere, spalle) diviso
 // il tempo. I metri si stimano dal corpo: altezza ≈ anca-caviglia × 1,9 ≈ 1,75 m, braccio
 // (spalla-gomito-polso) ≈ 0,58 m: per un atleta molto alto o basso la velocità sbaglia del 10-15%.
-// RPE dalle tabelle generali velocità ↔ ripetizioni in riserva (Zourdos 2016, Helms 2017, Jukić 2020;
-// trazioni: Sánchez-Moreno 2017; dip: come le trazioni, pochi studi). Indicativa, non una misura.
+// RPE dalle relazioni generali velocità ↔ sforzo. RPE 10 = velocità media al massimale nei powerlifter
+// (Helms 2017: squat 0,23, panca 0,10, stacco 0,14 m/s); poi circa +0,07-0,08 m/s per ogni punto di RPE
+// in meno (Zourdos 2016, Jukić 2020). Trazioni: velocità al massimale ~0,2 m/s (Sánchez-Moreno 2017);
+// dip: pochi studi, come la panca un po' più veloce. Indicativa, non una misura: varia da atleta ad atleta.
 const BODY_M = 1.75, ARM_M = 0.58;
 const RPE_V = { // velocità (m/s) a RPE 10, 9, 8, 7, 6
-  squat: [0.28, 0.38, 0.48, 0.58, 0.68], panca: [0.15, 0.24, 0.32, 0.40, 0.48], stacco: [0.18, 0.27, 0.35, 0.43, 0.51],
-  trazioni: [0.22, 0.32, 0.42, 0.52, 0.62], dip: [0.20, 0.30, 0.40, 0.50, 0.60],
+  squat: [0.23, 0.31, 0.39, 0.47, 0.55], panca: [0.10, 0.17, 0.24, 0.31, 0.38], stacco: [0.14, 0.21, 0.28, 0.35, 0.42],
+  trazioni: [0.20, 0.28, 0.36, 0.44, 0.52], dip: [0.16, 0.24, 0.32, 0.40, 0.48],
 };
 function effort(lift, t, R, r) {
   if (!R.meter || !R.bar || r.score == null || R.frontal) return {}; // da davanti/dai piedi il braccio sembra corto
@@ -110,7 +112,7 @@ function effort(lift, t, R, r) {
   for (let i = ti(a); i <= ti(z); i++) { if (i1 < 0 && R.bar[i] <= y1) i1 = i; if (i1 >= 0 && R.bar[i] <= y2) { i2 = i; break; } }
   if (i1 < 0 || i2 <= i1) return {};
   const v = (0.8 * dy / R.meter) / (t[i2] - t[i1]);
-  if (!Number.isFinite(v) || v < 0.1 || v > 1.2) return {}; // fuori da ogni alzata vera: misura sbagliata
+  if (!Number.isFinite(v) || v < 0.06 || v > 1.2) return {}; // fuori da ogni alzata vera: misura sbagliata
   const tab = RPE_V[lift];
   if (!tab) return { speed: v };
   let rpe;
@@ -124,10 +126,11 @@ function effort(lift, t, R, r) {
 //        lock: 'ok' | 'fail' | 'cut' | 'na', orange: testo o null, notes: [] }
 function score(r) {
   const m = r.key.m / r.key.scale;
-  if (r.verdict === 'norep') return Math.round(r.key.ok === false ? 10 + 35 * clamp01(1 + m) : r.lock === 'fail' ? 40 : 30);
-  let s = r.key.ok == null ? 75 : 75 + 25 * clamp01(m);
-  if (r.orange) s -= 10;
-  return Math.round(Math.max(55, Math.min(100, s)));
+  // no rep: 20-60 (più vicino al limite = più alto); valida: 85-100 (più margine = più alto), arancione −5
+  if (r.verdict === 'norep') return Math.round(r.key.ok === false ? 20 + 40 * clamp01(1 + m) : r.lock === 'fail' ? 50 : 40);
+  let s = r.key.ok == null ? 85 : 85 + 15 * clamp01(m);
+  if (r.orange) s -= 5;
+  return Math.round(Math.max(80, Math.min(100, s)));
 }
 
 function verdictOf(lift, b, reps, globalNotes, replay) {
@@ -290,8 +293,8 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
   const notes = frontal ? ['Ripresa da davanti o da dietro: la profondità si misura lo stesso, ma per la massima precisione riprendi di lato, con il telefono all\'altezza dell\'anca.']
     : hipSpread > 0.09 * bodyLen ? ['La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.'] : [];
   return verdictOf('squat', b, out, notes, {
-    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: cfg.hipOffsetDeg,
-    label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ${Math.round(-v)}° SOPRA`; },
+    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca · scorri il cursore', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: cfg.hipOffsetDeg,
+    label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ~${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ~${Math.round(-v)}° SOPRA`; },
     metricName: 'Femore', path: { a: 'S', label: 'Traiettoria bilanciere' },
   }) || unclear(COVERED);
 }
@@ -383,7 +386,7 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     return r;
   });
   return verdictOf('panca', b, out, [], {
-    pauses, bar, barLabel: 'Altezza bilanciere', frontal: median(ends) >= 0.9, meter: arm / ARM_M, up: 'after', seg: ['E', 'W'], joint: 'E', path: { a: 'W', label: 'Traiettoria bilanciere' },
+    pauses, bar, barLabel: 'Altezza bilanciere · scorri il cursore', frontal: median(ends) >= 0.9, meter: arm / ARM_M, up: 'after', seg: ['E', 'W'], joint: 'E', path: { a: 'W', label: 'Traiettoria bilanciere' },
     label: i => { const p = pauses.find(q => t[i] >= q.a - 0.3 && t[i] <= q.b + 0.3); return p ? `FERMO ${fmt(p.dur)} s` : null; },
   });
 }
@@ -493,7 +496,7 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   });
   const facing = out[0].facing;
   return verdictOf('stacco', b, out, [], {
-    bar, barLabel: 'Altezza bilanciere', meter: body / BODY_M, up: 'before', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
+    bar, barLabel: 'Altezza bilanciere · scorri il cursore', meter: body / BODY_M, up: 'before', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
     label: i => { const a = aheadOf(i) * facing; return !Number.isFinite(a) ? null : a > cfg.shoulderTol * body ? 'SPALLA DAVANTI' : 'SPALLA DIETRO'; },
     keyOk: i => { const a = aheadOf(i) * facing; return Number.isFinite(a) ? a <= cfg.shoulderTol * body : null; },
   });
@@ -592,7 +595,7 @@ export function analyzePullup(frames, width, height, cfg = RULES.trazioni) {
     return r;
   });
   return verdictOf('trazioni', b, out, [], {
-    bar: b.y(S), barLabel: 'Altezza spalle', meter: arm / ARM_M, up: 'before', seg: ['M', 'N'], joint: 'M', path: feetPath(b), hline: barY,
+    bar: b.y(S), barLabel: 'Altezza spalle · scorri il cursore', meter: arm / ARM_M, up: 'before', seg: ['M', 'N'], joint: 'M', path: feetPath(b), hline: barY,
     point: i => Number.isFinite(chin[i]) && M[i] ? { x: M[i].x, y: chin[i] } : null,
     label: i => guessAt(i) ? 'MENTO SOPRA (DALLE SPALLE)' : !Number.isFinite(margin[i]) || b.fromBehind ? null : margin[i] >= 0 ? 'MENTO SOPRA' : 'MENTO SOTTO',
     keyOk: i => guessAt(i) ? true : Number.isFinite(margin[i]) && !b.fromBehind ? margin[i] >= 0 : null,
@@ -659,7 +662,7 @@ export function analyzeMuscleUp(frames, width, height, cfg = RULES.muscleup) {
     return r;
   });
   return verdictOf('muscleup', b, out, [], {
-    bar: sy, barLabel: 'Altezza spalle', seg: ['S', 'E'], joint: 'S', path: feetPath(b), hline: barY,
+    bar: sy, barLabel: 'Altezza spalle · scorri il cursore', seg: ['S', 'E'], joint: 'S', path: feetPath(b), hline: barY,
     label: i => above[i] ? 'SOPRA LA SBARRA' : null, keyOk: i => above[i] ? true : null,
   });
 }
@@ -713,8 +716,8 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
     return r;
   });
   return verdictOf('dip', b, out, [], {
-    metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle', path: feetPath(b), meter: arm / ARM_M, up: 'after',
-    label: i => { const v = ang[i]; return !Number.isFinite(v) ? null : v >= cfg.depthMinDeg ? `SPALLA ${Math.round(Math.max(0, v))}° SOTTO IL GOMITO` : `SPALLA ${Math.round(-v)}° SOPRA IL GOMITO`; },
+    metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle · scorri il cursore', path: feetPath(b), meter: arm / ARM_M, up: 'after',
+    label: i => { const v = ang[i]; return !Number.isFinite(v) ? null : v >= cfg.depthMinDeg ? `SPALLA ~${Math.round(v)}° SOTTO IL GOMITO` : v >= 0 ? 'SPALLA AL GOMITO' : `SPALLA ~${Math.round(-v)}° SOPRA IL GOMITO`; },
   });
 }
 

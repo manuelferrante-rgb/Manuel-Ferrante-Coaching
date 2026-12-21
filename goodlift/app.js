@@ -6,6 +6,7 @@ import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackPatch, barFromPlate, barFromLine } from './plates.js';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
+import { saveResult, videoRecorder, archiveOn } from './archive.js';
 
 const $ = id => document.getElementById(id);
 const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
@@ -27,6 +28,7 @@ function show(screen) {
 }
 function goHome() {
   stopLive();
+  state.recorder?.stop(); state.recorder = null;
   for (const id of ['scan-video', 'replay-video']) { const v = $(id); v.pause(); v.removeAttribute('src'); v.load(); }
   state.urls.forEach(u => URL.revokeObjectURL(u)); state.urls = [];
   state.result = null;
@@ -353,6 +355,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   state.last = { raw, prep, prep2: state.prep2, raw2: state.raw2, url, blob, vw, vh, total, win };
   finish(result, clean);
   state.timing.plate = performance.now() - T0;
+  // archivio (se acceso): risultato e punti subito, il video leggero mentre gira il replay
+  state.recorder?.stop(); state.recorder = null;
+  if (archiveOn()) saveResult({ result, raw, vw, vh, total, second: state.second?.used }).then(id => { if (id && state.result?.result === result) state.recorder = videoRecorder(id); });
 }
 
 // Ultimi ritocchi e risultato a schermo (anche quando si cambia alzata dalla pillola).
@@ -885,13 +890,12 @@ function selectRep(n, seek) {
   // numeri della ripetizione
   const rows = [];
   if (rep) {
-    if (rep.score != null) rows.push(['Punteggio', `${rep.score}/100`]);
     const key = rep.checks?.[0];
     if (key) rows.push([key.label, key.status === 'pass' ? 'sì' : key.status === 'fail' ? 'no' : 'non visibile']);
     if (Number.isFinite(rep.pause)) rows.push(['Fermo al petto', secs(rep.pause)]);
-    if (Number.isFinite(rep.climb) && rep.climb > 0) rows.push([result.lift === 'trazioni' || result.lift === 'muscleup' ? 'Tirata' : 'Salita', secs(rep.climb)]);
-    if (Number.isFinite(rep.speed)) rows.push(['Velocità', `~${rep.speed.toFixed(2).replace('.', ',')} m/s`]);
-    if (Number.isFinite(rep.rpe)) rows.push(['RPE stimato', `~${String(rep.rpe).replace('.', ',')}`]);
+    // velocità e RPE nello stesso riquadro
+    if (Number.isFinite(rep.speed)) rows.push([`Velocità${Number.isFinite(rep.rpe) ? ' · RPE stimato' : ''}`,
+      `${rep.speed.toFixed(2).replace('.', ',')} m/s${Number.isFinite(rep.rpe) ? `<small>RPE ~${String(rep.rpe).replace('.', ',')}</small>` : ''}`]);
   }
   $('pn-stats').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   $('pn-detail').textContent = rep ? (rep.verdict === 'norep' ? rep.reason : rep.verdict === 'unclear' ? rep.unclear : rep.checks?.[0]?.detail || '') : '';
@@ -926,16 +930,11 @@ function setupReplay(url, result, frames) {
   cancelAnimationFrame(replay.raf);
   const draw = () => {
     // si guarda solo l'alzata: niente tempi morti prima e dopo
-    if (!video.paused && video.currentTime >= replay.range[1]) video.pause();
+    if (!video.paused && video.currentTime >= replay.range[1]) { video.pause(); state.recorder?.stop(); }
+    state.recorder?.draw(video);
     drawReplay(canvas, video, result, frames);
     drawChart(chart, video, result);
-    // pausa breve nel punto chiave di ogni ripetizione
-    const ft = result.replay?.focusTs || [];
-    const k = ft.find(f => f != null && video.currentTime >= f && video.currentTime - f < 0.2);
-    if (k != null && replay.keyPaused !== k && !video.paused) {
-      replay.keyPaused = k; video.pause();
-      setTimeout(() => { if (document.body.dataset.screen === 'result' && replay.keyPaused === k) video.play().catch(() => {}); }, 900);
-    }
+    // (niente pause automatiche: il video si ferma sul punto chiave solo con il bottone "Punto chiave")
     replay.raf = requestAnimationFrame(draw);
   };
   draw();
@@ -1225,6 +1224,7 @@ function setPick(id) {
 }
 document.querySelectorAll('#lift-grid button').forEach(b => b.addEventListener('click', () => setPick(b.dataset.pick)));
 if (state.pick) setPick(state.pick);
+if (archiveOn()) $('archive-note').hidden = false;
 const needPick = () => {
   FORCED = QS_LIFT || state.pick;
   if (FORCED) return false;

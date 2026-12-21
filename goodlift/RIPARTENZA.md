@@ -133,3 +133,16 @@ Solo regole generali da giudice, niente toppe per un video:
 - Manuel NON vuole il tasto "Il verdetto è sbagliato". Vuole invece (da fare, dopo conferma su dove salvare
   e consenso): archivio delle alzate inviate, riga "i tuoi video servono a migliorare l'app", feedback a
   stelline privato. Leva del prodotto: traiettoria, RPE dalla velocità, validità (misure oggettive).
+
+## 21 dic (sera)
+- Punteggio: valida 85-100 (arancione −5), no rep 20-60. Titolo "Punteggio su validità" accanto al numero.
+- Pannello: solo due riquadri (punto chiave sì/no; velocità m/s con sotto la RPE stimata). "· scorri il
+  cursore" sotto il grafico. Nessuna pausa automatica sul punto chiave: solo con il bottone.
+- RPE: tabelle abbassate (Helms 2017, velocità al massimale: squat 0,23, panca 0,10, stacco 0,14 m/s;
+  +0,08 m/s circa per punto di RPE in meno). Prima erano più alte → RPE troppo alte.
+- Gradi: solo lo squat ha la correzione di 8° (anca del modello alta); dip e le altre misurano il disegno
+  così com'è. Etichette con "~" (errore del modello ±5°). Etichetta dip "SPALLA AL GOMITO" tra 0 e 2,5°.
+- Archivio alzate su Google Drive di Manuel (gratis, senza scadenza): `archive.js` + `archivio-drive.gs`
+  (script Google da pubblicare come app web; Foglio "GoodLift alzate" + cartella "GoodLift archivio").
+  Spento finché `ARCHIVE_URL` è vuoto; acceso, compare sotto ai bottoni "Il tuo video sarà usato solo per
+  migliorare l'app.". Video copia 240 px ~150 kbit/s registrata durante il primo replay; punti gzip.

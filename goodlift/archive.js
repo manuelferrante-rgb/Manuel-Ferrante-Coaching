@@ -1,0 +1,80 @@
+// ¿oodLift — archivio delle alzate (per vedere chi usa l'app e correggere gli errori).
+// Copyright (C) 2026 Manuel Ferrante Coaching — AGPL-3.0-or-later (vedi LICENSE).
+//
+// Gratis e senza scadenza sul Google Drive di Manuel, tramite un piccolo script Google
+// (archivio-drive.gs, da pubblicare una volta come "app web"):
+//   - una riga in un Foglio Google per ogni alzata: data, telefono anonimo, alzata, verdetti, punteggi,
+//     velocità, RPE, durata (così si vede quante persone lo usano);
+//   - nella cartella "GoodLift archivio" su Drive: i punti del corpo compressi (~100-300 KB, per rifare il
+//     giudizio e correggere gli errori) e una copia del video molto leggera (240 px, ~150 kbit/s:
+//     ~0,5-1 MB ogni 30 s), registrata mentre il replay gira la prima volta.
+// Nessuna chiave nel sito: l'indirizzo dello script accetta solo nuove alzate. Se è vuoto l'archivio è
+// spento e la nota sotto ai bottoni non compare.
+
+export const ARCHIVE_URL = ''; // es. https://script.google.com/macros/s/XXXX/exec
+export const archiveOn = () => !!ARCHIVE_URL;
+
+// telefono anonimo: un numero a caso salvato nel telefono, per contare le persone (non chi sono)
+function deviceId() {
+  try {
+    let id = localStorage.getItem('goodlift-device');
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('goodlift-device', id); }
+    return id;
+  } catch { return null; }
+}
+async function gzip(text) {
+  if (!('CompressionStream' in window)) return new Blob([text]);
+  return new Blob([await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()]);
+}
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+// Lo script Google non risponde alle richieste "di controllo" dei browser: si manda come testo semplice
+// e non si legge la risposta (va bene: è solo un invio).
+const send = body => fetch(ARCHIVE_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) });
+const r3 = x => Math.round(x * 1000) / 1000;
+
+// Salva risultato e punti. Restituisce l'id (per agganciare poi il video), o null.
+export async function saveResult({ result, raw, vw, vh, total, second }) {
+  if (!archiveOn()) return null;
+  try {
+    const id = crypto.randomUUID();
+    const reps = (result.reps || []).map(r => `${r.n}:${r.verdict === 'good' ? (r.orange ? 'O' : 'G') : r.verdict === 'norep' ? 'N' : '?'}${r.score ?? ''}${r.speed != null ? ` ${r.speed.toFixed(2)}m/s` : ''}${r.rpe != null ? ` RPE${r.rpe}` : ''}`).join(' | ');
+    // punti del corpo di tutte le persone viste (per rifare la scelta dell'atleta), arrotondati
+    const pts = JSON.stringify({ vw, vh, lift: result.lift, raw: raw.map(f => ({ t: r3(f.t), p: (f.poses || []).map(lm => lm.map(q => [r3(q.x), r3(q.y), Math.round((q.visibility ?? 1) * 100) / 100])) })) });
+    await send({
+      kind: 'alzata', id, device: deviceId(), lift: result.lift, verdict: result.verdict, score: result.score ?? '',
+      reps, why: (result.reps || []).filter(r => r.verdict === 'norep').map(r => `${r.n}: ${r.reason}`).join(' | '),
+      seconds: Math.round(total), secondEye: !!second, ua: navigator.userAgent.slice(0, 160), lang: navigator.language,
+      points: await b64(await gzip(pts)),
+    });
+    return id;
+  } catch (e) { console.warn('archivio', e); return null; }
+}
+
+// Copia leggera del video registrata mentre il replay gira (fino alla fine del pezzo con l'alzata).
+// Restituisce { draw(video), stop() }: draw va chiamato a ogni fotogramma del replay.
+export function videoRecorder(id) {
+  if (!archiveOn() || !id || !('MediaRecorder' in window)) return null;
+  const c = document.createElement('canvas');
+  if (!c.captureStream) return null;
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported?.(m));
+  if (!type) return null;
+  let rec = null, chunks = [], done = false;
+  const start = video => {
+    c.width = 240; c.height = Math.round(240 * video.videoHeight / video.videoWidth / 2) * 2;
+    rec = new MediaRecorder(c.captureStream(15), { mimeType: type, videoBitsPerSecond: 150000 });
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => {
+      const blob = new Blob(chunks, { type: type.split(';')[0] });
+      if (blob.size > 2000 && blob.size < 8e6) send({ kind: 'video', id, ext: type.includes('mp4') ? 'mp4' : 'webm', data: await b64(blob) }).catch(() => {});
+    };
+    rec.start(1000);
+  };
+  return {
+    draw(video) {
+      if (done || !video.videoWidth || video.paused) return;
+      if (!rec) start(video);
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    },
+    stop() { if (done) return; done = true; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch { /* niente */ } },
+  };
+}
