@@ -667,19 +667,35 @@ async function depthDisagrees(video, result, clean, vw, vh, gone) {
 
 // Analisi a salti con il secondo occhio, solo nel pezzo con l'alzata.
 async function sampleSecond(video, from, to, total, onProgress, onLm, gone) {
-  const frames = [];
   resetSecondEye();
-  // video lunghi: un po' meno fotogrammi (8 al secondo bastano anche per il fermo al petto)
-  const step = to - from > 10 ? 1 / 8 : STEP;
-  for (let t = from; t <= to + 1e-6; t += step) {
-    if (gone()) return false;
-    await seekTo(video, Math.min(t, Math.max(0, total - 0.02)));
+  // 8 fotogrammi al secondo (bastano anche per il fermo al petto); da fermo si saltano 4 fotogrammi alla
+  // volta e, appena qualcosa si muove, si torna indietro a prendere quelli saltati (come il primo giro)
+  const step = 1 / 8, n = Math.floor((to - from) / step + 1e-6);
+  const frames = [], done = new Set();
+  const grab = async k => {
+    const t = Math.min(from + k * step, Math.max(0, total - 0.02));
+    await seekTo(video, t);
     let poses = [];
     try { poses = await secondEye(video, video.videoWidth, video.videoHeight, 3); } catch (e) { console.warn(e); }
-    frames.push({ t: video.currentTime, poses, gray: grabGray(video) });
-    onLm(pickPerson([{ t: 0, poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm);
-    onProgress(t, from, to);
+    done.add(k);
+    return { t: video.currentTime, poses, gray: grabGray(video) };
+  };
+  const key = poses => { const lm = pickPerson([{ t: 0, poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm; return lm ? [[23, 24], [15, 16], [11, 12]].map(([a, b]) => (lm[a].y + lm[b].y) / 2) : null; };
+  let prev = null, prevT = 0, still = 0;
+  for (let k = 0; k <= n;) {
+    if (gone()) return false;
+    const f = await grab(k);
+    const y = key(f.poses);
+    const moving = !y || !prev || y.some((v, j) => Math.abs(v - prev[j]) / Math.max(1e-3, f.t - prevT) > 0.05);
+    if (moving && still > 0.6) for (let j = k - 1; j >= 0 && !done.has(j); j--) { if (gone()) return false; frames.push(await grab(j)); }
+    still = moving ? 0 : still + (f.t - prevT);
+    prev = y; prevT = f.t;
+    frames.push(f);
+    onLm(pickPerson([{ t: 0, poses: f.poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm);
+    onProgress(f.t, from, to);
+    k += still > 0.6 ? 4 : 1;
   }
+  frames.sort((p, q) => p.t - q.t);
   return frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
 }
 

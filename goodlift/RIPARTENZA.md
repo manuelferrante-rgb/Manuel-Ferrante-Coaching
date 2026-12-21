@@ -155,3 +155,6 @@ Solo regole generali da giudice, niente toppe per un video:
 - Secondo occhio solo se il primo giro non riesce a giudicare per niente (Manuel: il tempo massimo è quello
   del primo giro). Tolti i controlli in più (atleta perso a tratti, femore in buca, persona capovolta).
 - Pannello: un solo riquadro (velocità + RPE); "X valide su Y" a capo; niente frase sotto.
+- Secondo occhio più veloce: 8 fotogrammi/s e salti da fermo (4 alla volta, con ritorno indietro quando
+  riparte il movimento). Panca 8776 nella sandbox: da 75 a 50 s, stesso risultato (5 arancioni, come Manuel).
+- Riquadro "Velocità · RPE stimato" su una riga (riquadro a tutta larghezza quando è da solo).
