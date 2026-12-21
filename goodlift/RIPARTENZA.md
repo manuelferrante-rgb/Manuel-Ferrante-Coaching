@@ -175,3 +175,15 @@ Solo regole generali da giudice, niente toppe per un video:
   stessa pagina (Manuel ha accettato che in quel caso possano cambiare). Stacco: si mostra alla fine (tirate
   contate sul disco). Prove nella sandbox: 7648 1ª dopo 48 s (fine 171 s), 9051 1ª dopo 15 s, fine 113 s
   con 8/8 valide. L'analisi continua anche con la pagina del risultato aperta (si ferma solo tornando indietro).
+
+## 22 dic — controllo completo nel browser (55 video, app pubblicata)
+- Primo controllo: numero giusto 45/55, verdetti 154/174. Errore grave trovato: il "ripetizione per
+  ripetizione" congelava a metà video movimenti che, vista la serie intera, non sono ripetizioni (panca 7644:
+  12 invece di 6). Corretto: alla fine conta il giudizio sulla serie intera (le ripetizioni mostrate che lo
+  confermano restano identiche, le altre spariscono); a metà video si mostra solo una ripetizione chiaramente
+  vera (finita da 0,8 s, ampia almeno il 75% delle altre). Da fermo di nuovo 3 fotogrammi saltati (4 era
+  stato messo per velocità, non provato). Squat e dip con i punti del secondo occhio: correzione propria
+  (anca +16°, spalla +6°), tarata sui 55 video; la profondità dello squat col secondo occhio resta poco
+  affidabile (soglia migliore: 50/65).
+- Ripresi 10 video: 7644 6/6, 9282 2/2, 9051 8/8, 8776 5/5 giusti. Restano: trazioni n11 (2/3) e 7640 (7/8:
+  oggi MediaPipe perde l'atleta in cima, il 12 dic no), panca n16 7/8, n24 3/2, Jasmin 2/1, n42 7/5 (luce rossa).
