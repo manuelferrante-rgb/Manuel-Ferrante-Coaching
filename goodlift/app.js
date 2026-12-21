@@ -301,8 +301,11 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
       const r = LIFTS[state.lift].analyze(clean, vw, vh);
       const lastT = raw[raw.length - 1].t;
       let added = false;
+      // a metà video si mostra solo una ripetizione chiaramente vera: finita da un po' e ampia come le altre
+      const amps = (r.reps || []).map(x => x.amp).filter(Number.isFinite).sort((a, b) => a - b), medAmp = amps[amps.length >> 1];
       for (const x of r.reps || []) {
         if (x.verdict === 'unclear' || x.end == null || lastT - x.end < 0.8) continue;
+        if ((r.reps.length < 2 && lastT - x.end < 1.5) || (Number.isFinite(medAmp) && Number.isFinite(x.amp) && x.amp < 0.75 * medAmp)) continue;
         if (frozen.some(f => Math.abs(f.focus - x.focus) < 0.35)) continue;
         frozen.push(x); added = true;
       }
@@ -392,11 +395,12 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   // tutto quello che serve per rigiudicare subito con un'altra alzata (pillola "SQUAT ▾")
   state.last = { raw, prep, prep2: state.prep2, raw2: state.raw2, url, blob, vw, vh, total, win };
   // le ripetizioni già mostrate restano come sono; si aggiungono quelle trovate dopo
-  if (state.second?.used) { /* risultato del secondo occhio: sostituisce quello del primo giro */ }
-  else if (frozen.length && result.verdict !== 'unclear') {
-    const more = (result.reps || []).filter(x => !frozen.some(f => Math.abs(f.focus - x.focus) < 0.35) && x.focus > frozen[frozen.length - 1].focus);
-    result = withReps(result, [...frozen, ...more]);
-  } else if (frozen.length) result = withReps(state.result.result, frozen);
+  // Alla fine conta il giudizio sulla serie intera: le ripetizioni già mostrate che lo confermano restano
+  // identiche; quelle che non sono ripetizioni vere spariscono; si aggiungono quelle nuove. Con il secondo
+  // occhio vale il suo risultato.
+  if (!state.second?.used && frozen.length && result.verdict !== 'unclear') {
+    result = withReps(result, (result.reps || []).map(x => frozen.find(f => Math.abs(f.focus - x.focus) < 0.35 && f.verdict === x.verdict) || x));
+  }
   finish(result, clean, !!state.live && state.live.job === job);
   state.timing.plate = performance.now() - T0;
   // archivio (se acceso): risultato e punti subito, il video leggero mentre gira il replay
@@ -741,7 +745,7 @@ async function depthDisagrees(video, result, clean, vw, vh, gone) {
 // Analisi a salti con il secondo occhio, solo nel pezzo con l'alzata.
 async function sampleSecond(video, from, to, total, onProgress, onLm, gone, onFrames) {
   resetSecondEye();
-  // 8 fotogrammi al secondo (bastano anche per il fermo al petto); da fermo si saltano 4 fotogrammi alla
+  // 8 fotogrammi al secondo (bastano anche per il fermo al petto); da fermo si saltano 3 fotogrammi alla
   // volta e, appena qualcosa si muove, si torna indietro a prendere quelli saltati (come il primo giro)
   const step = 1 / 8, n = Math.floor((to - from) / step + 1e-6);
   const frames = [], done = new Set();
@@ -767,7 +771,7 @@ async function sampleSecond(video, from, to, total, onProgress, onLm, gone, onFr
     onLm(pickPerson([{ t: 0, poses: f.poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm);
     onProgress(f.t, from, to);
     if (onFrames) { frames.sort((p, q) => p.t - q.t); onFrames(frames); }
-    k += still > 0.6 ? 4 : 1;
+    k += still > 0.6 ? 3 : 1;
   }
   frames.sort((p, q) => p.t - q.t);
   const out = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
@@ -795,7 +799,7 @@ async function sampleSeeking(video, model, from, to, total, onPose, gone) {
     done.add(k);
     return { t, poses, gray: grabGray(video) };
   };
-  // Da fermo (nessun punto del corpo si muove per più di 0,6 s) si salta 4 fotogrammi alla volta; appena
+  // Da fermo (nessun punto del corpo si muove per più di 0,6 s) si salta 3 fotogrammi alla volta; appena
   // qualcosa si muove si torna indietro a prendere quelli saltati. La scelta dipende solo dal video.
   const ids = MOVER[state.lift] || [23, 24];
   const key = poses => { const lm = pickPerson([{ t: 0, poses }], state.lift, video.videoWidth, video.videoHeight)[0].lm; return lm ? [ids, [23, 24], [15, 16], [11, 12]].map(([a, b]) => (lm[a].y + lm[b].y) / 2) : null; };
@@ -821,7 +825,7 @@ async function sampleSeeking(video, model, from, to, total, onPose, gone) {
     }
     frames.sort((p, q) => p.t - q.t);
     onPose(f.t, f.poses, frames);
-    k += still > 0.6 ? 4 : 1;
+    k += still > 0.6 ? 3 : 1;
   }
   return frames;
 }

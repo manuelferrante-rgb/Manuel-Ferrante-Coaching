@@ -167,6 +167,12 @@ function verdictOf(lift, b, reps, globalNotes, replay) {
   const valid = judged.filter(r => r.verdict === 'good').length;
   const warnings = [...globalNotes, ...new Set(reps.flatMap(r => r.notes || []))];
   for (const r of judged) Object.assign(r, effort(lift, b.t, replay, r));
+  // ampiezza del movimento (per riconoscere a metà video una ripetizione vera da un movimento piccolo)
+  for (const r of reps) if (replay.bar) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < b.t.length; i++) if (b.t[i] >= r.start && b.t[i] <= (r.end ?? r.focus) && Number.isFinite(replay.bar[i])) { lo = Math.min(lo, replay.bar[i]); hi = Math.max(hi, replay.bar[i]); }
+    if (hi > lo) r.amp = hi - lo;
+  }
   const scores = judged.map(r => r.score);
   return {
     lift, name: NAMES[lift], verdict, reps, mainRep: main.n, checks: main.checks, key: main.key, tips: main.tips,
