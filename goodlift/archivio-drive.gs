@@ -1,34 +1,22 @@
 // ¿oodLift — archivio delle alzate sul Google Drive di Manuel (gratis, senza scadenza).
-// Come si attiva (una volta sola, ~5 minuti, dal computer):
+// Cartella "GoodLift archivio" e Foglio "GoodLift alzate" sono già sul Drive di Manuel (creati il 21 dic).
+// Come si attiva (una volta sola, ~3 minuti, dal computer):
 //  1. Vai su https://script.google.com → "Nuovo progetto", chiamalo "GoodLift archivio".
 //  2. Cancella quello che c'è e incolla tutto questo file. Salva.
-//  3. "Esegui" la funzione `prepara` (in alto) e dai i permessi: crea il Foglio "GoodLift alzate" e la
-//     cartella "GoodLift archivio" sul tuo Drive.
-//  4. "Esegui il deployment" → "Nuovo deployment" → tipo "App web" → Esegui come: Me;
-//     Chi ha accesso: Chiunque → Esegui il deployment. Copia l'indirizzo che finisce con /exec
-//     e mandalo a Claude (va messo in goodlift/archive.js, ARCHIVE_URL).
+//  3. "Esegui il deployment" → "Nuovo deployment" → tipo "App web" → Esegui come: Me;
+//     Chi ha accesso: Chiunque → Esegui il deployment → autorizza. Copia l'indirizzo che finisce
+//     con /exec e mandalo a Claude (va messo in goodlift/archive.js, ARCHIVE_URL).
 // Chi conosce l'indirizzo può solo aggiungere alzate: non può leggere né cancellare niente.
 
-const FOGLIO = 'GoodLift alzate', CARTELLA = 'GoodLift archivio';
-
-function prepara() {
-  const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('sheet')) {
-    const ss = SpreadsheetApp.create(FOGLIO);
-    ss.getSheets()[0].appendRow(['Data', 'Telefono (anonimo)', 'Alzata', 'Verdetto', 'Punteggio', 'Ripetizioni', 'No rep: motivo', 'Secondi', 'Secondo occhio', 'Lingua', 'Telefono/browser', 'Punti', 'Video', 'Id']);
-    ss.getSheets()[0].setFrozenRows(1);
-    props.setProperty('sheet', ss.getId());
-  }
-  if (!props.getProperty('folder')) props.setProperty('folder', DriveApp.createFolder(CARTELLA).getId());
-}
+const SHEET_ID = '1x5RE3kvcPLMofZ70wBWb5lQymMX4OHXVW20SUtNA7-8';  // Foglio "GoodLift alzate"
+const FOLDER_ID = '1P7rKCHl6_9VgyklSRLfyspT0_zE7m74B';               // cartella "GoodLift archivio"
 
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
-    const props = PropertiesService.getScriptProperties();
-    const sheet = SpreadsheetApp.openById(props.getProperty('sheet')).getSheets()[0];
-    const folder = DriveApp.getFolderById(props.getProperty('folder'));
+    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
+    const folder = DriveApp.getFolderById(FOLDER_ID);
     const id = String(d.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
     if (!id) return ContentService.createTextOutput('no');
     if (d.kind === 'alzata') {
