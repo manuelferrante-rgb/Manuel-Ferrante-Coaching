@@ -1,7 +1,7 @@
 // ¿oodLift — interfaccia.
 // Copyright (C) 2026 Manuel Ferrante Coaching — AGPL-3.0-or-later (vedi LICENSE).
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
-import { LIFTS, endMessage } from './judge.js';
+import { LIFTS, endMessage } from './judge.js?v=20261222h';
 import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine } from './plates.js?v=20261222g';
 import { cameraShift, stabilize } from './motion.js';

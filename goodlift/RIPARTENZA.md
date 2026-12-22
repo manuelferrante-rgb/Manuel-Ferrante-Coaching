@@ -211,3 +211,8 @@ Solo regole generali da giudice, niente toppe per un video:
 - Squat/panca: il cerchio trovato si usa solo se sta all'altezza di spalle (squat) o mani (panca), entro
   0,12 del corpo; se no resta la stima dal corpo (7648: veniva presa la testa / un tubo, linea in aria).
 - Stacco: invariato (segue già il centro del disco, 6139).
+- Panca: l'ultima ripetizione che "chiude" quando l'atleta è già seduto (busto quasi verticale, <20% del
+  solito) non conta, se la serie ha almeno 3 ripetizioni: è il rack + mani che risalgono mentre ci si alza
+  (IMG_0028: da 7 a 6; anche 7644 ora 6). Prova sui punti salvati: 47/55, verdetti 175/186.
+- Stacco IMG_6526 (atleta lontano dietro al giudice, telefono mosso): sul telefono 2 ripetizioni o "non
+  riesco", nella sandbox "non riesco". Non riprodotto: non toccato.

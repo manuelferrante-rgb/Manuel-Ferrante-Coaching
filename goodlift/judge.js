@@ -358,7 +358,15 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     const after = [], before = [];
     for (let i = r.bottom; i < t.length && t[i] <= t[r.bottom] + 2; i++) if (Number.isFinite(lying[i])) after.push(lying[i]);
     for (let i = r.bottom; i >= 0 && t[i] >= t[r.bottom] - 1; i--) if (Number.isFinite(lying[i])) before.push(lying[i]);
-    return !(after.length >= 4 && median(after) < 0.3 * lyAll && before.length >= 3 && median(before) < 0.5 * lyAll);
+    if (after.length >= 4 && median(after) < 0.3 * lyAll && before.length >= 3 && median(before) < 0.5 * lyAll) return false;
+    // a "braccia tese" si sta già tirando su a sedere: ha lasciato il bilanciere sui ganci e le mani
+    // tornano su mentre si alza (IMG_0028, 7ª finta dopo il rack). Sulla panca si chiude sdraiati.
+    // (già seduto: busto quasi verticale; serve una serie di almeno 3 per non togliere una ripetizione
+    // vera che finisce mentre ci si alza, 9282)
+    if (all.length < 3) return true;
+    const atEnd = [];
+    for (let i = 0; i < t.length; i++) if (Math.abs(t[i] - t[r.end]) <= 0.3 && Number.isFinite(lying[i])) atEnd.push(lying[i]);
+    return !(atEnd.length >= 2 && median(atEnd) < 0.2 * lyAll);
   }).map(r => {
     let up = -1, seenElb = false;
     for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(elbow[i])) seenElb = true; if (locked[i]) { up = i; break; } }
