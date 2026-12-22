@@ -216,3 +216,7 @@ Solo regole generali da giudice, niente toppe per un video:
   (IMG_0028: da 7 a 6; anche 7644 ora 6). Prova sui punti salvati: 47/55, verdetti 175/186.
 - Stacco IMG_6526 (atleta lontano dietro al giudice, telefono mosso): sul telefono 2 ripetizioni o "non
   riesco", nella sandbox "non riesco". Non riprodotto: non toccato.
+- Stacco, prova fallita (gara, 180 kg non staccato; l'atleta si rialza senza bilanciere): il corpo sembra
+  una tirata. Se il disco seguito resta fermo a terra in quel momento (ricercato nello stesso punto anche
+  dove l'inseguimento lo perde, `plateStayed`), quella tirata si toglie → "Non ho visto uno stacco".
+  Gli altri due stacchi della gara restano validi; 6139 5/5 invariato.

@@ -3,7 +3,7 @@
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
 import { LIFTS, endMessage } from './judge.js?v=20261222h';
 import { pickPerson, countPeople } from './core.js';
-import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine } from './plates.js?v=20261222g';
+import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261222j';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 import { saveResult, videoRecorder, archiveOn } from './archive.js';
@@ -570,11 +570,30 @@ function deadliftWithPlate(raw, prep, result, vw, vh) {
   const gh = Math.round(GRAY_W * vh / vw);
   const sel = pickPerson(prep.frames, 'stacco', vw, vh); // punti stabilizzati, stessi indici di raw
   const B = barFromPlate(sel, raw.map(f => f.gray), GRAY_W, gh, vw, vh, prep.shift);
-  state.deadPlate = { found: B?.found ?? 0, frames: raw.length }; // per ?debug
+  state.deadPlate = { found: B?.found ?? 0, frames: raw.length, y: B?.plateY, t: sel.map(f => f.t), body: B?.body }; // per ?debug
   if (!B) return null;
   const r2 = LIFTS.stacco.analyze(B.filled, vw, vh);
   state.deadPlate.before = (result.reps || []).length; state.deadPlate.after = (r2.reps || []).length;
-  if (r2.verdict === 'unclear') return null;
+  if (r2.verdict === 'unclear') {
+    // il disco si vede bene proprio quando il corpo "tira" ma resta fermo a terra: il bilanciere non si è
+    // staccato (prova fallita, atleta che si rialza senza bilanciere: 180 kg in gara, IMG_6526). Quella
+    // non è una tirata: si toglie. Se il disco non si vede in quel momento, decide il corpo come prima.
+    const t = sel.map(f => f.t);
+    const sc = GRAY_W / vw;
+    const still = rep => {
+      const from = rep.start - 0.3, to = (rep.end ?? rep.focus ?? rep.start) + 0.3;
+      const i0 = t.findIndex(x => x >= from); let i1 = -1;
+      for (let i = 0; i < t.length; i++) if (t[i] <= to) i1 = i;
+      if (i0 < 0 || i1 < i0) return false;
+      const p = plateStayed(B, i0, i1);
+      return p.n >= 3 && p.seen >= 0.6 * p.n && p.rise < 0.05 * B.body * sc;
+    };
+    const reps = result.reps || [];
+    if (!reps.length || !reps.some(still)) return null;
+    state.deadPlate.still = reps.filter(still).length;
+    if (reps.every(still)) return { result: r2 };
+    return { result: withReps(result, reps.filter(r => !still(r))) };
+  }
   if (r2.replay) r2.replay.shift = result.replay?.shift;
   return { result: r2 };
 }

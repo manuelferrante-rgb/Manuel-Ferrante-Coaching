@@ -285,7 +285,23 @@ export function barFromPlate(clean, gray, gw, gh, vw, vh, shift) {
     return { ...f, lm };
   });
   filled.barTracked = true;
-  return { filled, found: tr.filter(Boolean).length };
+  return { filled, found: tr.filter(Boolean).length, plateY: clean.map((_, i) => py(i)), body: body / sc, tr, gray, gw, gh };
+}
+
+// Il disco è rimasto a terra tra i fotogrammi i0 e i1? Dove l'inseguimento l'ha perso (lo cerca vicino
+// alle mani, che salgono quando l'atleta si rialza senza bilanciere) lo si ricerca nell'ultimo punto
+// in cui era. Restituisce quanti fotogrammi, in quanti si vede e di quanto sale (pixel dei grigi).
+export function plateStayed(B, i0, i1) {
+  const { tr, gray, gw, gh } = B; let last = null, n = 0;
+  for (let i = i0; i >= 0; i--) if (tr[i]) { last = tr[i]; break; }
+  const ys = [];
+  for (let i = i0; i <= i1; i++) {
+    if (!gray[i]) continue; n++;
+    let c = tr[i];
+    if (!c && last) { const f = findCircle(gray[i], gw, gh, { x: last.x, y: last.y, r: Math.max(4, 0.3 * last.r) }, 0.88 * last.r, 1.12 * last.r); if (f && f.score >= 0.45) c = f; }
+    if (c) { ys.push(c.y); last = c; }
+  }
+  return { n, seen: ys.length, rise: ys.length ? Math.max(...ys) - Math.min(...ys) : NaN };
 }
 
 // Panca ripresa dai piedi o dalla testa: il bilanciere è una linea orizzontale lunga tra le due mani
