@@ -187,3 +187,18 @@ Solo regole generali da giudice, niente toppe per un video:
   affidabile (soglia migliore: 50/65).
 - Ripresi 10 video: 7644 6/6, 9282 2/2, 9051 8/8, 8776 5/5 giusti. Restano: trazioni n11 (2/3) e 7640 (7/8:
   oggi MediaPipe perde l'atleta in cima, il 12 dic no), panca n16 7/8, n24 3/2, Jasmin 2/1, n42 7/5 (luce rossa).
+
+## 22 dic — video nuovi di Manuel dal telefono (punti presi dall'archivio su Drive)
+- Archivio funziona: Foglio "GoodLift alzate" + punti gzip su Drive; i punti si scaricano col connettore Drive
+  (arrivano come file, non in chat) e si rigiudicano in Node (`scratchpad/tel.mjs`-tipo: raw {t,p:[[x,y,v]]}).
+- Muscle up IMG_0119: il telefono vedeva i polsi male all'inizio → nel giudizio finale la 1ª spariva. Ora una
+  ripetizione già mostrata e ampia (≥75% delle altre) resta anche se il giudizio finale non la ritrova.
+- Muscle up: tolto del tutto il controllo "braccia tese sopra la sbarra" (Manuel: muscle up da allenamento);
+  resta solo "sopra la sbarra".
+- Dip IMG_0135: con il braccio molto piegato il modello trascina il gomito in basso con la spalla (gomito a
+  6 cm dal polso, avambraccio 13 cm). Ora il gomito non può stare più in basso del polso meno 0,92 avambraccio:
+  il dip passa da no rep a valido; sui 32 dip di prova nessun cambiamento (31/32).
+- Ripetizioni una alla volta anche col secondo occhio (8776: prima ripetizione dal secondo occhio, 5/5).
+- Da fare: stacco IMG_6526 (2ª "tirata" = rialzarsi col bilanciere a terra): il telefono conta sul disco, qui
+  ricostruendo le immagini il disco si segue diversamente: non riprodotto. Panca 0028 (rack finale contato
+  valido): punti da 108 KB non ancora scaricati. Panca 0024: rack come 5ª "video finisce prima", Manuel ok.

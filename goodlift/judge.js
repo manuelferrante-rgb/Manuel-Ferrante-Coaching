@@ -711,7 +711,12 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
   const upper = pct(t.map((_, i) => S[i] && E[i] ? dist(S[i], E[i]) : NaN), 0.9);
   // + = spalla sotto il gomito; con i punti del secondo occhio la spalla sta più in alto (tarato sui 55 video)
   const shOff = frames.secondEye ? cfg.secondOffsetDeg : 0;
-  const ang = t.map((_, i) => S[i] && E[i] ? tilt(S[i], E[i], b.frontal, upper) + shOff : NaN);
+  // Gomito: con il braccio molto piegato il modello lo trascina in basso insieme alla spalla (e la spalla
+  // non risulta mai sotto). Nel dip l'avambraccio resta quasi verticale: il gomito non sta più in basso del
+  // polso meno la lunghezza dell'avambraccio (misurata dove si vede meglio).
+  const fore = pct(t.map((_, i) => E[i] && W[i] ? dist(E[i], W[i]) : NaN), 0.75);
+  const elb = i => !E[i] ? null : W[i] && Number.isFinite(fore) && E[i].y > W[i].y - 0.92 * fore ? { x: E[i].x, y: W[i].y - 0.92 * fore } : E[i];
+  const ang = t.map((_, i) => S[i] && E[i] ? tilt(S[i], elb(i), b.frontal, upper) + shOff : NaN);
   const out = reps.map(({ desc, fd, bottom, up, end }) => {
     let depth = -Infinity, di = bottom;
     for (let i = fd; i <= end; i++) if (Math.abs(t[i] - t[bottom]) <= 0.3 && ang[i] > depth) { depth = ang[i]; di = i; }
