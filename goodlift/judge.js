@@ -38,7 +38,7 @@ export const RULES = {
 const NAMES = { squat: 'Squat', panca: 'Panca', stacco: 'Stacco', trazioni: 'Trazioni', dip: 'Dip', muscleup: 'Muscle up' };
 const END = {
   squat: 'gambe tese', stacco: 'gambe e anche tese', panca: 'braccia tese', dip: 'braccia tese',
-  trazioni: 'braccia tese in basso', muscleup: 'braccia tese sopra la sbarra',
+  trazioni: 'braccia tese in basso', muscleup: 'sopra la sbarra',
 };
 export const endMessage = lift => `Il video finisce prima della fine dell'alzata: riprendi tutta l'alzata, fino a ${END[lift]}.`;
 
@@ -48,7 +48,7 @@ const TIPS = {
   stacco: { hitch: 'Tira in modo continuo: il bilanciere non deve mai tornare giù prima della chiusura.', key: 'In chiusura porta le spalle dietro il bilanciere.', lock: 'Chiudi con ginocchia e anche distese.' },
   trazioni: { key: 'Tira più in alto: il mento deve superare la sbarra.', lock: 'Torna giù a braccia tese.', limit: 'Mento al limite: tira ancora qualche centimetro.' },
   dip: { key: 'Scendi di più: la spalla deve andare sotto il gomito.', lock: 'In alto distendi le braccia.', limit: 'Profondità al limite: scendi ancora un po\'.' },
-  muscleup: { kip: 'Niente kip: tieni le gambe tese e tira con le braccia.', key: 'Arriva sopra la sbarra con tutto il busto.', lock: 'Sopra la sbarra distendi le braccia.' },
+  muscleup: { kip: 'Niente kip: tieni le gambe tese e tira con le braccia.', key: 'Arriva sopra la sbarra con tutto il busto.' },
 };
 
 // ── strumenti ─────────────────────────────────────────────────────────────
@@ -153,7 +153,7 @@ function verdictOf(lift, b, reps, globalNotes, replay) {
     r.reason = r.verdict === 'norep' ? (keyFail ? r.key.detail : extraFail && !lockFail ? extraFail.detail : r.lockDetail) : r.verdict === 'unclear' ? r.unclear : '';
     r.tips = r.verdict === 'norep' ? [r.kip ? T.kip : r.hitch ? T.hitch : keyFail ? T.key : T.lock] : r.cmd ? [r.orangeTip || T.lock] : r.borderline && T.limit ? [T.limit] : [];
     // controlli (per l'elenco sotto il video): il punto che conta e la chiusura
-    const L = { squat: 'Chiusura a gambe tese', stacco: 'Chiusura a gambe e anche tese', panca: 'Chiusura a braccia tese', dip: 'Chiusura a braccia tese', trazioni: 'Ritorno a braccia tese', muscleup: 'Braccia tese sopra la sbarra' }[lift];
+    const L = { squat: 'Chiusura a gambe tese', stacco: 'Chiusura a gambe e anche tese', panca: 'Chiusura a braccia tese', dip: 'Chiusura a braccia tese', trazioni: 'Ritorno a braccia tese' }[lift];
     r.checks = [
       { id: r.key.id, label: r.key.label, status: r.key.ok == null ? 'unknown' : r.key.ok ? 'pass' : 'fail', detail: r.key.detail, t: r.key.t, value: r.key.value, close: r.close },
       ...(r.extra || []),
