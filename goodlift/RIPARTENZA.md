@@ -202,3 +202,12 @@ Solo regole generali da giudice, niente toppe per un video:
 - Da fare: stacco IMG_6526 (2ª "tirata" = rialzarsi col bilanciere a terra): il telefono conta sul disco, qui
   ricostruendo le immagini il disco si segue diversamente: non riprodotto. Panca 0028 (rack finale contato
   valido): punti da 108 KB non ancora scaricati. Panca 0024: rack come 5ª "video finisce prima", Manuel ok.
+
+## 22 dic — traiettoria del disco
+- Trazioni/dip/muscle up zavorrati (IMG_9999): il disco appeso alla cintura si cerca vicino alle ginocchia
+  ma mai sulla coscia (il bordo dei pantaloncini chiari è un cerchio perfetto e la linea seguiva la coscia).
+  `trackBelt` (plates.js): cerchio in ogni fotogramma, scartati quelli sulla linea anca→ginocchio o che
+  contengono anca/metà coscia, tenuti solo i centri a distanza coerente dal ginocchio.
+- Squat/panca: il cerchio trovato si usa solo se sta all'altezza di spalle (squat) o mani (panca), entro
+  0,12 del corpo; se no resta la stima dal corpo (7648: veniva presa la testa / un tubo, linea in aria).
+- Stacco: invariato (segue già il centro del disco, 6139).

@@ -54,7 +54,7 @@ function coverage(E, w, h, cx, cy, r, ry = r) {
 // Hough per i candidati (i 3 migliori per ogni raggio), poi score = frazione di circonferenza vista.
 // Vince chi si vede di più, con un premio alla grandezza (√r): i cerchietti piccoli (punta del
 // bilanciere, faretti) si vedono "interi" facilmente, il disco è il cerchio grande.
-export function findCircle(gray, w, h, area, rMin, rMax, E = edges(gray, w, h)) {
+export function findCircle(gray, w, h, area, rMin, rMax, E = edges(gray, w, h), reject = null) {
   const rs = [];
   for (let r = Math.max(4, Math.round(rMin)); r <= Math.round(rMax); r += r < 20 ? 1 : 2) rs.push(r);
   if (!rs.length) return null;
@@ -87,6 +87,7 @@ export function findCircle(gray, w, h, area, rMin, rMax, E = edges(gray, w, h)) 
   }
   let best = null, bv = -1;
   for (const c of cands) {
+    if (reject && reject(c)) continue;
     const score = coverage(E, w, h, c.x, c.y, c.r), v = score * Math.sqrt(c.r);
     if (v > bv) { bv = v; best = { x: c.x, y: c.y, r: c.r, ry: c.r, score }; }
   }
@@ -190,6 +191,31 @@ export function trackPlate(frames, w, h, body, { minScore = 0.33 } = {}) {
   };
   follow(start, frames.length, 1);
   follow(start, -1, -1);
+  return out;
+}
+
+// Disco appeso alla cintura (trazioni, dip, muscle up zavorrati). Si cerca il cerchio vicino alle ginocchia,
+// ma non sulla coscia: il bordo dei pantaloncini (chiari su sfondo scuro) è un cerchio perfetto e prima la
+// traiettoria seguiva la coscia (IMG_9999). Il disco pende dalla cintura: il suo centro non sta sulla linea
+// anca→ginocchio e il cerchio non contiene né l'anca né metà coscia. Si cerca in ogni fotogramma (niente
+// inseguimento che scivola su altri cerchi) e si tengono i centri a distanza coerente dal ginocchio.
+// frames: [{ gray, knee, hip }] nella scala dei grigi. Restituisce un centro (o null) per fotogramma.
+export function trackBelt(frames, w, h, body, { minScore = 0.45 } = {}) {
+  const out = frames.map(() => null);
+  if (!frames.length || !(body > 0)) return out;
+  const segD = (p, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, L = vx * vx + vy * vy || 1; const t = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / L)); return Math.hypot(p.x - a.x - t * vx, p.y - a.y - t * vy); };
+  const raw = frames.map(f => {
+    if (!f.gray || !f.knee || !f.hip) return null;
+    const k = f.knee, hp = f.hip, mid = { x: (k.x + hp.x) / 2, y: (k.y + hp.y) / 2 };
+    const reject = c => segD(c, hp, k) < 0.5 * c.r || Math.hypot(c.x - mid.x, c.y - mid.y) < c.r || Math.hypot(c.x - hp.x, c.y - hp.y) < c.r;
+    const c = findCircle(f.gray, w, h, { x: k.x, y: k.y + 0.1 * body, r: 0.35 * body }, 0.08 * body, 0.25 * body, undefined, reject);
+    return c && c.score >= minScore ? { ...c, ox: c.x - k.x, oy: c.y - k.y } : null;
+  });
+  const ok = raw.filter(Boolean);
+  if (ok.length < 5) return out;
+  // il disco oscilla poco rispetto al ginocchio: via i cerchi lontani dalla posizione tipica
+  const mx = median(ok.map(c => c.ox)), my = median(ok.map(c => c.oy));
+  raw.forEach((c, i) => { if (c && Math.hypot(c.ox - mx, c.oy - my) <= 0.15 * body) out[i] = c; });
   return out;
 }
 

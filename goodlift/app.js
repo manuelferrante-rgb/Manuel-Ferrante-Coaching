@@ -3,7 +3,7 @@
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
 import { LIFTS, endMessage } from './judge.js';
 import { pickPerson, countPeople } from './core.js';
-import { trackPlate, trackPatch, barFromPlate, barFromLine } from './plates.js';
+import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine } from './plates.js?v=20261222g';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 import { saveResult, videoRecorder, archiveOn } from './archive.js';
@@ -556,7 +556,10 @@ function plateTrack(result, raw, vw, vh) {
     const p = R.series[key][i], o = R.shift?.[i] || { x: 0, y: 0 };
     return { gray: f.gray, seed: p ? { x: (p.x + o.x) * sc, y: (p.y + o.y) * sc } : null };
   });
-  const found = trackPlate(frames, GRAY_W, gh, body);
+  const belt = ['trazioni', 'dip', 'muscleup'].includes(result.lift);
+  const at = (s, i) => { const p = s?.[i], o = R.shift?.[i] || { x: 0, y: 0 }; return p ? { x: (p.x + o.x) * sc, y: (p.y + o.y) * sc } : null; };
+  const found = belt ? trackBelt(raw.map((f, i) => ({ gray: f.gray, knee: at(R.series.K, i), hip: at(H, i) })), GRAY_W, gh, body)
+    : trackPlate(frames, GRAY_W, gh, body);
   state.plate = { frames: raw.length, gray: frames.filter(f => f.gray).length, seeds: frames.filter(f => f.seed).length, body, found: found.filter(Boolean).length }; // per ?debug
   return { found, sc, body };
 }
@@ -593,6 +596,14 @@ function attachPlate(result, raw, vw, vh) {
     const span = arr => { const v = arr.filter(Number.isFinite).sort((a, b) => a - b); return v.length ? v[Math.floor(0.95 * (v.length - 1))] - v[Math.floor(0.05 * (v.length - 1))] : 0; };
     const plateMove = span(found.map(c => c ? c.y / sc : NaN)), hipMove = span(R.series.H.map(p => p ? p.y : NaN));
     if (!(plateMove > 0.4 * hipMove)) return;
+  }
+  // squat e panca: il disco sta all'altezza del bilanciere (spalle nello squat, mani in panca). Un cerchio
+  // lontano da lì è altro (la testa sotto il bilanciere, un faretto, un tubo: 7648): resta la stima dal corpo
+  if (['squat', 'panca'].includes(result.lift)) {
+    const k = result.lift === 'squat' ? 'S' : 'W';
+    const dys = found.map((c, i) => { const p = R.series[k][i], o = R.shift?.[i] || { x: 0, y: 0 }; return c && p ? Math.abs(c.y / sc - o.y - p.y) : NaN; })
+      .filter(Number.isFinite).sort((a, b) => a - b);
+    if (!dys.length || dys[dys.length >> 1] > 0.12 * P.body / sc) return;
   }
   R.path = { ...R.path, a: null, real: true, pts: found.map(c => c && { x: c.x / sc, y: c.y / sc }) };
 }
