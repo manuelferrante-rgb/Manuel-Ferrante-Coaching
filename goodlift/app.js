@@ -373,8 +373,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
         const { clean: c2, result: r2 } = judge(prep2, FORCED || recognizeLift(prep2, vw, vh), vw, vh);
         state.second.verdict = r2.verdict; state.second.frames = c2; // per ?debug
         if (r2.verdict !== 'unclear') { raw = f2; prep = prep2; clean = c2; result = r2; state.second.used = true; }
-        else frozen = frozen1; // il secondo occhio non è servito: restano le ripetizioni del primo giro
-        else Object.assign(state, before);
+        else { frozen = frozen1; Object.assign(state, before); } // non è servito: restano le ripetizioni del primo giro
       }
     } catch (e) { console.warn(e); }
     state.timing.second = performance.now() - T0; state.timing.secondEye = { ...secondStats };

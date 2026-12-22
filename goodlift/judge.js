@@ -659,9 +659,8 @@ export function analyzeMuscleUp(frames, width, height, cfg = RULES.muscleup) {
       detail: topIdx >= 0 ? 'Passi sopra la sbarra.' : 'Non arrivi sopra la sbarra.',
     };
     if (short) { r.unclear = endMessage('muscleup'); r.lock = 'na'; return r; }
-    if (topIdx >= 0 && lockIdx >= 0) Object.assign(r, { lock: 'ok', lockDetail: 'Chiusura sopra la sbarra a braccia tese.', lockT: [t[lockIdx], t[lockIdx]] });
-    else if (topIdx >= 0) Object.assign(r, { lock: 'ok', orange: 'braccia', orangeTip: TIPS.muscleup.lock, lockDetail: 'Sopra la sbarra, ma le braccia non si distendono: in gara stendile.', lockT: [t[topIdx], t[topIdx]] });
-    else r.lock = 'na';
+    // braccia tese sopra la sbarra: non si controlla (Manuel, 22 dic: nei muscle up da allenamento non si stendono)
+    r.lock = 'na';
     if (topIdx >= 0 && up < 0) r.notes.push('Il video finisce prima che torni giù dalla sbarra: l\'alzata è già completa.');
     // kip evidente: ginocchio piegato di molto rispetto a quando è appeso (solo errori grossi: il
     // modello sbaglia il ginocchio di 20-30° nella transizione; servono 2 fotogrammi visti bene)
