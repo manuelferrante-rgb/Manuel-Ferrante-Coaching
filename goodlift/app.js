@@ -418,6 +418,7 @@ function finish(result, clean, inPlace = false) {
   result.trim = keys.length
     ? [Math.max(0, Math.min(...keys.map(k => k.start)) - 0.5), Math.min(total, Math.max(...keys.map(k => k.end ?? k.focus)) + 1.6)]
     : [win[0], win[1]];
+  state.live = null; // giudizio finito: il logo passa dal ¿ al verdetto
   if (inPlace && document.body.dataset.screen === 'result') { updateResult(result, clean); replay.range = result.trim; }
   else showResult(result, clean, url, blob);
   $('live-note').hidden = true; $('reps').classList.remove('checking'); $('live-text').textContent = 'Sto guardando le altre ripetizioni…'; state.live = null;
@@ -913,7 +914,10 @@ function updateResult(result, frames) {
 }
 function renderResult(result, url, blob) {
   const v = $('verdict');
-  v.className = 'verdict ' + result.verdict;
+  // mentre arrivano le ripetizioni il logo resta il ¿ (lampeggia); il ✓ o la ✕ solo a giudizio finito
+  const pending = !!state.live;
+  const was = v.className;
+  v.className = 'verdict ' + result.verdict + (pending ? ' show pending' : was.includes('show') && !was.includes('pending') ? ' show' : '');
   $('vtext').textContent = TEXT[result.verdict];
   const name = LIFTS[result.lift].name;
   const reps = repsOf(result);
@@ -938,7 +942,7 @@ function renderResult(result, url, blob) {
   $('vcmd').textContent = 'Valida · occhio ' + cmdWord(result);
   $('vclose').hidden = !(result.verdict === 'norep' && result.close);
   $('vbadge').hidden = !(result.verdict === 'good' && result.missing);
-  requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('show')));
+  if (!pending) requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('show')));
 
   // pannello: alzata, punteggio, una pastiglia per ripetizione con il suo punteggio
   $('panel').hidden = !reps.length;

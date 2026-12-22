@@ -86,7 +86,7 @@
   .legal a{color:var(--grey)}
 
   /* ── stage: video + overlay ──────────────── */
-  .stage{position:relative;width:min(100%,calc(64dvh * var(--ar,0.5625)));aspect-ratio:var(--ar,0.5625);margin:0 auto;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--border)}
+  .stage{position:relative;width:min(100%,calc(56dvh * var(--ar,0.5625)));aspect-ratio:var(--ar,0.5625);margin:0 auto;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--border)}
   .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
   .stage.xray video{filter:grayscale(1) contrast(1.25) brightness(.62)}
   .stage-msg{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:14px;font-weight:600;background:rgba(13,13,13,.72);backdrop-filter:blur(6px);padding:10px 12px;border-radius:12px}
@@ -121,6 +121,9 @@
   .vmark .ok,.vmark .ko{fill:none;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;opacity:0}
   .vmark .ok{stroke:var(--accent)}.vmark .ko{stroke:var(--red)}
   .verdict.show .q{transform:scale(.4) rotate(-25deg);opacity:0}
+  .verdict.pending .q{transform:none;opacity:1;animation:livepulse 1.1s ease-in-out infinite}
+  .verdict.pending .ok,.verdict.pending .ko{opacity:0!important;transition:none}
+  .verdict.pending .vmark{border-color:var(--border)!important;box-shadow:none!important}
   .verdict.show.good .ok,.verdict.show.norep .ko{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .55s .28s ease-out,opacity .1s .25s}
   .verdict.good .vmark{border-color:rgba(var(--accent-rgb),.5);box-shadow:0 0 34px rgba(var(--accent-rgb),.25)}
   .verdict.norep .vmark{border-color:rgba(var(--red-rgb),.5);box-shadow:0 0 34px rgba(var(--red-rgb),.22)}
@@ -196,9 +199,10 @@
   /* ── pannello del risultato (sotto il video sul telefono, di lato sul computer) ── */
   .replay-wrap{display:flex;flex-direction:column;gap:14px;margin-top:12px}
   .panel{background:#111;border:1px solid var(--border);border-radius:18px;padding:16px}
-  .pn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .pn-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .pn-name{display:flex;align-items:center;gap:10px}
   .pn-lift{display:block;font-family:var(--display);font-size:30px;line-height:.95;letter-spacing:.02em}
-  .pn-sum{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-top:4px}
+  .pn-sum{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);line-height:1.35}
   .live-note{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--accent)}
   .live-note i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 1s ease-in-out infinite}
   @keyframes livepulse{50%{opacity:.25}}
@@ -218,8 +222,8 @@
   .panel .rep b{font-family:var(--display);font-size:24px;font-weight:400}
   .rep.good b{color:#3ecf6e}.rep.good.cmd b{color:#f08c2e}.rep.norep b{color:var(--red)}
   .rep.good{color:#3ecf6e}
-  .pn-chart{display:block;width:100%;height:86px;touch-action:none;cursor:ew-resize;margin-top:8px;border-radius:10px;background:var(--bg2)}
-  .pn-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey2);margin-top:6px}
+  .pn-chart{display:block;width:min(100%,calc(64dvh * var(--ar,0.5625) + 120px));margin-left:auto;margin-right:auto;height:72px;touch-action:none;cursor:ew-resize;margin-top:8px;border-radius:10px;background:var(--bg2)}
+  .pn-cap{text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey2);margin-top:6px}
   .pn-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .pn-stats div{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 11px}
   .pn-stats dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey)}
@@ -341,6 +345,8 @@
     <div class="replay-wrap">
       <div class="replay-col">
         <div class="stage" id="replay-stage"><video id="replay-video" playsinline muted></video><canvas id="replay-canvas"></canvas><p class="stage-msg" id="replay-msg"></p></div>
+        <canvas class="pn-chart" id="pn-chart" aria-hidden="true"></canvas>
+        <p class="pn-cap" id="pn-cap"></p>
         <div class="replay-ctrls">
           <button class="pill" id="rp-play">▶ Replay</button>
           <button class="pill toggle" id="rp-slow" aria-pressed="false">Rallenty</button>
@@ -349,10 +355,8 @@
         </div>
       </div>
       <aside class="panel" id="panel" hidden>
-        <div class="pn-head"><div><span class="pn-lift" id="pn-lift"></span><span class="pn-sum" id="pn-sum"></span></div><div class="pn-sc"><span>Punteggio<br>su validità</span><b class="pn-score" id="pn-score"></b></div></div>
+        <div class="pn-head"><div class="pn-name"><span class="pn-lift" id="pn-lift"></span><span class="pn-sum" id="pn-sum"></span></div><div class="pn-sc"><span>Punteggio<br>su validità</span><b class="pn-score" id="pn-score"></b></div></div>
         <div class="reps" id="reps"></div>
-        <canvas class="pn-chart" id="pn-chart" aria-hidden="true"></canvas>
-        <p class="pn-cap" id="pn-cap"></p>
         <dl class="pn-stats" id="pn-stats"></dl>
         <p class="pn-detail" id="pn-detail"></p>
         <div class="advice" id="tips" hidden><b id="tips-title">Da migliorare</b><ul id="tips-list"></ul></div>
@@ -373,6 +377,6 @@
   </section>
 
 </div>
-<script type="module" src="app.js?v=20261222a"></script>
+<script type="module" src="app.js?v=20261222b"></script>
 </body>
 </html>
