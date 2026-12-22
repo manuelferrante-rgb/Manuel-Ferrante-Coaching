@@ -305,7 +305,7 @@ export function analyzeSquat(frames, width, height, cfg = RULES.squat) {
   const notes = frontal ? ['Ripresa da davanti o da dietro: la profondità si misura lo stesso, ma per la massima precisione riprendi di lato, con il telefono all\'altezza dell\'anca.']
     : hipSpread > 0.09 * bodyLen ? ['La ripresa sembra di tre quarti: per misurare bene la profondità riprendi esattamente di lato.'] : [];
   return verdictOf('squat', b, out, notes, {
-    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca · scorri il cursore', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: hipOff,
+    metric: femur, threshold: cfg.depthMinDeg, seg: ['H', 'K'], joint: 'K', bar: hy, barLabel: 'Altezza anca', meter: bodyLen / BODY_M, up: 'after', hipOffsetDeg: hipOff,
     label: i => { const v = femur[i]; return !Number.isFinite(v) ? null : v >= 0.5 ? `FEMORE ${Math.round(v)}° SOTTO` : v >= cfg.depthMinDeg ? 'FEMORE AL PARALLELO' : `FEMORE ${Math.round(-v)}° SOPRA`; },
     metricName: 'Femore', path: { a: 'S', label: 'Traiettoria bilanciere' },
   }) || unclear(COVERED);
@@ -398,7 +398,7 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     return r;
   });
   return verdictOf('panca', b, out, [], {
-    pauses, bar, barLabel: 'Altezza bilanciere · scorri il cursore', frontal: median(ends) >= 0.9, meter: arm / ARM_M, up: 'after', seg: ['E', 'W'], joint: 'E', path: { a: 'W', label: 'Traiettoria bilanciere' },
+    pauses, bar, barLabel: 'Altezza bilanciere', frontal: median(ends) >= 0.9, meter: arm / ARM_M, up: 'after', seg: ['E', 'W'], joint: 'E', path: { a: 'W', label: 'Traiettoria bilanciere' },
     label: i => { const p = pauses.find(q => t[i] >= q.a - 0.3 && t[i] <= q.b + 0.3); return p ? `FERMO ${fmt(p.dur)} s` : null; },
   });
 }
@@ -508,7 +508,7 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   });
   const facing = out[0].facing;
   return verdictOf('stacco', b, out, [], {
-    bar, barLabel: 'Altezza bilanciere · scorri il cursore', meter: body / BODY_M, up: 'before', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
+    bar, barLabel: 'Altezza bilanciere', meter: body / BODY_M, up: 'before', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
     label: i => { const a = aheadOf(i) * facing; return !Number.isFinite(a) ? null : a > cfg.shoulderTol * body ? 'SPALLA DAVANTI' : 'SPALLA DIETRO'; },
     keyOk: i => { const a = aheadOf(i) * facing; return Number.isFinite(a) ? a <= cfg.shoulderTol * body : null; },
   });
@@ -607,7 +607,7 @@ export function analyzePullup(frames, width, height, cfg = RULES.trazioni) {
     return r;
   });
   return verdictOf('trazioni', b, out, [], {
-    bar: b.y(S), barLabel: 'Altezza spalle · scorri il cursore', meter: arm / ARM_M, up: 'before', seg: ['M', 'N'], joint: 'M', path: feetPath(b), hline: barY,
+    bar: b.y(S), barLabel: 'Altezza spalle', meter: arm / ARM_M, up: 'before', seg: ['M', 'N'], joint: 'M', path: feetPath(b), hline: barY,
     point: i => Number.isFinite(chin[i]) && M[i] ? { x: M[i].x, y: chin[i] } : null,
     label: i => guessAt(i) ? 'MENTO SOPRA (DALLE SPALLE)' : !Number.isFinite(margin[i]) || b.fromBehind ? null : margin[i] >= 0 ? 'MENTO SOPRA' : 'MENTO SOTTO',
     keyOk: i => guessAt(i) ? true : Number.isFinite(margin[i]) && !b.fromBehind ? margin[i] >= 0 : null,
@@ -674,7 +674,7 @@ export function analyzeMuscleUp(frames, width, height, cfg = RULES.muscleup) {
     return r;
   });
   return verdictOf('muscleup', b, out, [], {
-    bar: sy, barLabel: 'Altezza spalle · scorri il cursore', seg: ['S', 'E'], joint: 'S', path: feetPath(b), hline: barY,
+    bar: sy, barLabel: 'Altezza spalle', seg: ['S', 'E'], joint: 'S', path: feetPath(b), hline: barY,
     label: i => above[i] ? 'SOPRA LA SBARRA' : null, keyOk: i => above[i] ? true : null,
   });
 }
@@ -730,7 +730,7 @@ export function analyzeDip(frames, width, height, cfg = RULES.dip) {
     return r;
   });
   return verdictOf('dip', b, out, [], {
-    metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle · scorri il cursore', path: feetPath(b), meter: arm / ARM_M, up: 'after',
+    metric: ang, threshold: cfg.depthMinDeg, seg: ['S', 'E'], joint: 'S', bar: sy, barLabel: 'Altezza spalle', path: feetPath(b), meter: arm / ARM_M, up: 'after',
     label: i => { const v = ang[i]; return !Number.isFinite(v) ? null : v >= cfg.depthMinDeg ? `SPALLA ${Math.round(v)}° SOTTO IL GOMITO` : v >= 0 ? 'SPALLA AL GOMITO' : `SPALLA ${Math.round(-v)}° SOPRA IL GOMITO`; },
   });
 }

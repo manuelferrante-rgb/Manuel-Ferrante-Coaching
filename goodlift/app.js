@@ -291,13 +291,14 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   state.timing.ready = performance.now() - T0;
   // Ripetizione per ripetizione: appena una è finita (l'atleta è tornato in partenza e il video è andato
   // avanti ancora un po') il suo giudizio è definitivo e si mostra subito; intanto si guardano le altre.
-  const frozen = [];
-  const liveUpdate = frames => {
+  let frozen = [];
+  const liveUpdate = (frames, second = false) => {
     if (gone() || state.lift === 'stacco') return; // stacco: le tirate si contano sul disco, alla fine
     try {
       const raw = frames.filter((f, i) => i === 0 || f.t > frames[i - 1].t + 1e-4);
       if (raw.length < 10) return;
       const clean = pickPerson(raw, state.lift, vw, vh);
+      clean.secondEye = second;
       const r = LIFTS[state.lift].analyze(clean, vw, vh);
       const lastT = raw[raw.length - 1].t;
       let added = false;
@@ -318,8 +319,9 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
         state.last = { raw, prep: { frames: raw, shift: null }, url, blob, vw, vh, total, win };
         showResult(shown, clean, url, blob);
         $('live-note').hidden = false;
+        if (second) { $('live-text').textContent = 'Controllo più preciso…'; $('reps').classList.add('checking'); }
       } else if (added || state.result) updateResult(shown, clean);
-      $('live-pct').textContent = `${Math.round(100 * Math.min(1, (lastT - win[0]) / Math.max(0.01, win[1] - win[0])))}%`;
+      if (!second) $('live-pct').textContent = `${Math.round(100 * Math.min(1, (lastT - win[0]) / Math.max(0.01, win[1] - win[0])))}%`;
     } catch (e) { console.warn(e); }
   };
   state.live = null;
@@ -358,7 +360,11 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
         // se il primo modello non ha trovato l'atleta (es. vede solo lo spotter) il pezzo con l'alzata
         // non si può stimare dai suoi punti: si guarda tutto il video
         const w2 = why === 'depth' && clean.some(f => f.lm) ? activeWindow(clean, state.lift, total) : win;
-        const f2 = await sampleSecond(video, Math.max(win[0], w2[0]), Math.min(win[1], w2[1]), total, (t, from, to) => { const p = 100 * Math.min(1, (t - from) / Math.max(0.01, to - from)); setPct(p); if (state.live?.job === job) $('live-pct').textContent = `${Math.round(p)}%`; }, lm => { if (lm) lastLm = lm; }, gone);
+        // anche il secondo occhio mostra le ripetizioni una alla volta (le sue sostituiscono quelle del primo giro)
+        const frozen1 = frozen; frozen = []; let last2 = -Infinity;
+        const f2 = await sampleSecond(video, Math.max(win[0], w2[0]), Math.min(win[1], w2[1]), total, (t, from, to) => { const p = 100 * Math.min(1, (t - from) / Math.max(0.01, to - from)); setPct(p); if (state.live?.job === job) $('live-pct').textContent = `${Math.round(p)}%`; }, lm => { if (lm) lastLm = lm; }, gone,
+          fs => { const t = fs[fs.length - 1]?.t ?? 0; if (t - last2 >= 0.75) { last2 = t; liveUpdate(fs, true); } });
+
         if (f2 === false) { alive = false; return; }
         // con i punti del secondo occhio anche l'alzata si riconosce meglio
         const before = { lift: state.lift, ask: state.ask };
@@ -367,6 +373,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
         const { clean: c2, result: r2 } = judge(prep2, FORCED || recognizeLift(prep2, vw, vh), vw, vh);
         state.second.verdict = r2.verdict; state.second.frames = c2; // per ?debug
         if (r2.verdict !== 'unclear') { raw = f2; prep = prep2; clean = c2; result = r2; state.second.used = true; }
+        else frozen = frozen1; // il secondo occhio non è servito: restano le ripetizioni del primo giro
         else Object.assign(state, before);
       }
     } catch (e) { console.warn(e); }
@@ -398,9 +405,19 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   // Alla fine conta il giudizio sulla serie intera: le ripetizioni già mostrate che lo confermano restano
   // identiche; quelle che non sono ripetizioni vere spariscono; si aggiungono quelle nuove. Con il secondo
   // occhio vale il suo risultato.
-  if (!state.second?.used && frozen.length && result.verdict !== 'unclear') {
-    result = withReps(result, (result.reps || []).map(x => frozen.find(f => Math.abs(f.focus - x.focus) < 0.35 && f.verdict === x.verdict) || x));
-  }
+  if (frozen.length && result.verdict !== 'unclear') {
+    const fin = result.reps || [];
+    const amps = fin.map(x => x.amp).filter(Number.isFinite).sort((a, b) => a - b), med = amps[amps.length >> 1];
+    const merged = fin.map(x => frozen.find(f => Math.abs(f.focus - x.focus) < 0.35 && f.verdict === x.verdict) || x);
+    // una ripetizione già mostrata, ampia come le altre, che il giudizio finale non ritrova (il modello l'ha
+    // vista diversa) resta: si tolgono solo i movimenti piccoli presi per ripetizioni
+    for (const f of frozen) {
+      if (fin.some(x => Math.abs(x.focus - f.focus) < 0.35 || (f.focus >= x.start && f.focus <= (x.end ?? x.focus)))) continue;
+      if (Number.isFinite(f.amp) && (!Number.isFinite(med) || f.amp >= 0.75 * med)) merged.push(f);
+    }
+    merged.sort((a, b) => a.focus - b.focus);
+    result = withReps(result, merged);
+  } else if (frozen.length && state.result?.result) result = withReps(state.result.result, frozen);
   finish(result, clean, !!state.live && state.live.job === job);
   state.timing.plate = performance.now() - T0;
   // archivio (se acceso): risultato e punti subito, il video leggero mentre gira il replay
@@ -952,7 +969,7 @@ function renderResult(result, url, blob) {
   $('reps').innerHTML = reps.map(r =>
     `<button class="rep ${r.verdict}${r.cmd ? ' cmd' : ''}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}${r.score != null ? ', ' + r.score + ' punti' : ''}"><span>${r.n}º</span><b>${r.score ?? '–'}</b></button>`).join('');
   $('reps').querySelectorAll('.rep').forEach(btn => btn.addEventListener('click', () => selectRep(+btn.dataset.n, true)));
-  $('pn-cap').textContent = result.replay?.barLabel || '';
+  $('pn-cap').innerHTML = result.replay?.barLabel ? `${result.replay.barLabel} · <span class="shine">scorri il cursore</span>` : '';
   const warns = result.verdict === 'unclear' ? result.warnings.slice(1) : result.warnings;
   $('warns').innerHTML = warns.map(w => `<li>${w}</li>`).join('');
 
@@ -960,7 +977,7 @@ function renderResult(result, url, blob) {
     const a = $('save-video'); a.hidden = false; a.href = url;
     a.download = `goodlift-${result.lift}-${new Date().toISOString().slice(0, 10)}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`;
   }
-  $('rp-path').textContent = result.replay?.path?.label || 'Traiettoria';
+  $('rp-path').textContent = 'Traiettoria'; // (bilanciere o dischi: una sola parola, i bottoni stanno su una riga)
   $('rp-path').hidden = !result.replay?.path;
 }
 
