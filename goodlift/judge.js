@@ -369,7 +369,12 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     return !(atEnd.length >= 2 && median(atEnd) < 0.2 * lyAll);
   }).map(r => {
     let up = -1, seenElb = false;
-    for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(elbow[i])) seenElb = true; if (locked[i]) { up = i; break; } }
+    // in alto = dove era il bilanciere a inizio ripetizione (a braccia tese), se la soglia generale è
+    // più alta (mani di spotter o di chi si alza che salgono più del bilanciere: IMG_0028)
+    const st = [];
+    for (let i = r.fd; i >= 0 && t[i] >= t[r.fd] - 0.5; i--) if (Number.isFinite(bar[i])) st.push(bar[i]);
+    const ref = Math.max(top, st.length ? median(st) : top);
+    for (let i = r.bottom; i <= r.end; i++) { if (Number.isFinite(elbow[i])) seenElb = true; if (locked[i] || bar[i] <= ref + cfg.lockArm * arm) { up = i; break; } }
     if (up < 0 && r.up >= 0 && (!seenElb || tracked)) up = r.up;
     return { ...r, up };
   });

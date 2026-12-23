@@ -220,3 +220,8 @@ Solo regole generali da giudice, niente toppe per un video:
   una tirata. Se il disco seguito resta fermo a terra in quel momento (ricercato nello stesso punto anche
   dove l'inseguimento lo perde, `plateStayed`), quella tirata si toglie → "Non ho visto uno stacco".
   Gli altri due stacchi della gara restano validi; 6139 5/5 invariato.
+- 23 dic, panca: "braccia tese" anche se il bilanciere torna all'altezza da cui era partita la ripetizione
+  (prima solo rispetto al punto più alto di tutto il video: mani dello spotter o di chi si alza più in alto
+  → IMG_0028 nel browser 4 no rep falsi; ora 5 valide su 6 nel browser, 6/6 con i punti del telefono).
+- Prova dei 10 video di Manuel nel browser (23 dic): giusti 9999 (5 trazioni, contate a mano), 0135, 0119,
+  9849, 0024, i 3 stacchi della gara; 0028 5 su 6 valide; IMG_6526 "non riesco" (atleta lontano e coperto).
