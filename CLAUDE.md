@@ -19,6 +19,11 @@ rispondi in italiano semplice, breve, senza gergo tecnico. Vuole cose veloci, cu
   aggiorna da solo a ogni modifica, HTTPS col dominio, niente caricamenti a mano; non servono funzioni
   server: modulo su Formspree, archivio GoodLift su Google Drive). Dopo lo spostamento l'archivio
   continua a funzionare senza cambiare niente.
+- **23 dic: passaggio al dominio avviato.** Repo pubblico (Pages gratis). Sul sito: link GoodLift nel menu, nel
+  drawer, nel footer e sezione "Giudica la tua alzata" prima delle FAQ. Mancano nel repo `videos/07_questo_e_lallenamento.mp4`
+  e `videos/08_testimonianze.mp4` (chiesti a Manuel). Manuel non ha email sul dominio (niente MX da tenere).
+  Il dominio si imposta da Settings → Pages (crea il CNAME); DNS Squarespace: 4 A @ → 185.199.108-111.153, CNAME www →
+  manuelferrante-rgb.github.io.
 - Commit in italiano, con le righe di attribuzione richieste dalla sessione. Mai nomi di modelli.
 
 ## Sito (`index.html`)
