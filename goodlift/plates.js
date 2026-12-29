@@ -285,7 +285,7 @@ export function barFromPlate(clean, gray, gw, gh, vw, vh, shift) {
     return { ...f, lm };
   });
   filled.barTracked = true;
-  return { filled, found: tr.filter(Boolean).length, plateY: clean.map((_, i) => py(i)), body: body / sc, tr, gray, gw, gh };
+  return { filled, found: tr.filter(Boolean).length, plateY: clean.map((_, i) => py(i)), body: body / sc, tr, gray, gw, gh, shY: clean.map((_, i) => sh(i).y * sc) };
 }
 
 // Il disco è rimasto a terra tra i fotogrammi i0 e i1? Dove l'inseguimento l'ha perso (lo cerca vicino
@@ -294,14 +294,28 @@ export function barFromPlate(clean, gray, gw, gh, vw, vh, shift) {
 export function plateStayed(B, i0, i1) {
   const { tr, gray, gw, gh } = B; let last = null, n = 0;
   for (let i = i0; i >= 0; i--) if (tr[i]) { last = tr[i]; break; }
+  // dove sta il disco quando il bilanciere è a terra (i cerchi seguiti più in basso): se l'ultimo visto era
+  // a metà discesa, il disco appoggiato si cerca lì (9383: si rialza a mani vuote)
+  const all = tr.filter(Boolean), maxY = all.length ? Math.max(...all.map(c => c.y)) : NaN;
+  const low = all.filter(c => c.y >= maxY - 0.15 * c.r), mid = v => v.slice().sort((a, b) => a - b)[v.length >> 1];
+  const ground = low.length ? { x: mid(low.map(c => c.x)), y: mid(low.map(c => c.y)), r: mid(low.map(c => c.r)) } : null;
   const ys = [];
   for (let i = i0; i <= i1; i++) {
     if (!gray[i]) continue; n++;
     let c = tr[i];
-    if (!c && last) { const f = findCircle(gray[i], gw, gh, { x: last.x, y: last.y, r: Math.max(4, 0.3 * last.r) }, 0.88 * last.r, 1.12 * last.r); if (f && f.score >= 0.45) c = f; }
-    if (c) { ys.push(c.y); last = c; }
+    for (const ref of [last, ground]) {
+      if (c || !ref) continue;
+      const f = findCircle(gray[i], gw, gh, { x: ref.x, y: ref.y, r: Math.max(4, 0.3 * ref.r) }, 0.88 * ref.r, 1.12 * ref.r);
+      if (f && f.score >= 0.45) c = f;
+    }
+    if (c) { ys.push(c.y - (B.shY?.[i] || 0)); last = c; } // telefono mosso: si toglie lo spostamento
   }
-  return { n, seen: ys.length, rise: ys.length ? Math.max(...ys) - Math.min(...ys) : NaN };
+  // quanto sale rispetto all'inizio (y piccola = più in alto), robusto ai cerchi ritrovati un po' spostati
+  const srt = ys.slice().sort((a, b) => a - b), q = srt[Math.floor(0.1 * (srt.length - 1))];
+  const first = ys.slice(0, 3).sort((a, b) => a - b)[Math.min(1, ys.length - 1)];
+  // e deve stare dove appoggia il bilanciere, non su un cerchio fermo altrove (st3: un disco sullo sfondo)
+  const med = srt[srt.length >> 1], gy = ground ? ground.y - (B.shY?.[tr.indexOf(low[0])] || 0) : NaN;
+  return { n, seen: ys.length, rise: ys.length ? first - q : NaN, atGround: Number.isFinite(gy) && Math.abs(med - gy) <= 0.6 * ground.r };
 }
 
 // Panca ripresa dai piedi o dalla testa: il bilanciere è una linea orizzontale lunga tra le due mani

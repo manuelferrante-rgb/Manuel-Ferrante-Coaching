@@ -1,9 +1,9 @@
 // ¿oodLift — interfaccia.
 // Copyright (C) 2026 Manuel Ferrante Coaching — AGPL-3.0-or-later (vedi LICENSE).
 import { FilesetResolver, PoseLandmarker } from './vendor/mediapipe/vision_bundle.js';
-import { LIFTS, endMessage } from './judge.js?v=20261229a';
+import { LIFTS, endMessage } from './judge.js?v=20261229e';
 import { pickPerson, countPeople } from './core.js';
-import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261222j';
+import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261229g';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
 import { saveResult, videoRecorder, archiveOn } from './archive.js';
@@ -574,28 +574,46 @@ function deadliftWithPlate(raw, prep, result, vw, vh) {
   if (!B) return null;
   const r2 = LIFTS.stacco.analyze(B.filled, vw, vh);
   state.deadPlate.before = (result.reps || []).length; state.deadPlate.after = (r2.reps || []).length;
-  if (r2.verdict === 'unclear') {
-    // il disco si vede bene proprio quando il corpo "tira" ma resta fermo a terra: il bilanciere non si è
-    // staccato (prova fallita, atleta che si rialza senza bilanciere: 180 kg in gara, IMG_6526). Quella
-    // non è una tirata: si toglie. Se il disco non si vede in quel momento, decide il corpo come prima.
-    const t = sel.map(f => f.t);
-    const sc = GRAY_W / vw;
-    const still = rep => {
-      const from = rep.start - 0.3, to = (rep.end ?? rep.focus ?? rep.start) + 0.3;
-      const i0 = t.findIndex(x => x >= from); let i1 = -1;
-      for (let i = 0; i < t.length; i++) if (t[i] <= to) i1 = i;
-      if (i0 < 0 || i1 < i0) return false;
-      const p = plateStayed(B, i0, i1);
-      return p.n >= 3 && p.seen >= 0.6 * p.n && p.rise < 0.05 * B.body * sc;
-    };
-    const reps = result.reps || [];
-    if (!reps.length || !reps.some(still)) return null;
-    state.deadPlate.still = reps.filter(still).length;
-    if (reps.every(still)) return { result: r2 };
-    return { result: withReps(result, reps.filter(r => !still(r))) };
+  // il disco si vede bene proprio quando il corpo "tira" ma resta fermo a terra: il bilanciere non si è
+  // staccato (prova fallita, atleta che si rialza senza bilanciere: 180 kg in gara, IMG_6526). Quella
+  // non è una tirata: si toglie. Se il disco non si vede in quel momento, decide il corpo.
+  const t = sel.map(f => f.t);
+  const sc = GRAY_W / vw;
+  const still = rep => {
+    const from = rep.start - 0.3, to = (rep.end ?? rep.focus ?? rep.start) + 0.3;
+    const i0 = t.findIndex(x => x >= from); let i1 = -1;
+    for (let i = 0; i < t.length; i++) if (t[i] <= to) i1 = i;
+    if (i0 < 0 || i1 < i0) return false;
+    const p = plateStayed(B, i0, i1);
+    (state.deadPlate.stillInfo ||= []).push({ t: rep.start, ...p, lim: 0.08 * B.body * sc }); // per ?debug
+    // il bilanciere staccato sale almeno del 10-15% del corpo: sotto l'8% è il disco rimasto giù
+    return p.n >= 3 && p.seen >= 0.6 * p.n && p.rise < 0.08 * B.body * sc && p.atGround;
+  };
+  // tirata per tirata (29 dic: disco scuro su fondo scuro visto solo a tratti, col solo disco 3 tirate su 5
+  // e due "chiusure incomplete"). Le tirate del corpo restano, tranne quelle col disco visto fermo a terra;
+  // si aggiungono quelle che solo il disco ha visto. Gambe e spalla si giudicano sul corpo.
+  const win = r => { const a = r.start - 0.3, b = (r.end ?? r.focus ?? r.start) + 0.3; let i0 = -1, i1 = -1; for (let i = 0; i < t.length; i++) if (t[i] >= a && t[i] <= b) { if (i0 < 0) i0 = i; i1 = i; } return [i0, i1]; };
+  const covered = r => { const [i0, i1] = win(r); if (i0 < 0) return false; let n = 0, f = 0; for (let i = i0; i <= i1; i++) { n++; if (B.tr[i]) f++; } return n >= 3 && f >= 0.5 * n; };
+  const plateList = r2.verdict === 'unclear' ? [] : (r2.reps || []);
+  const overlaps = (a, b) => a.start - 0.5 <= (b.end ?? b.focus ?? b.start) && b.start - 0.5 <= (a.end ?? a.focus ?? a.start);
+  const body = result.verdict === 'unclear' ? [] : (result.reps || []);
+  const merged = [];
+  for (const r of body) {
+    if (still(r)) continue; // disco fermo a terra: non si è staccato
+    const p = plateList.find(q => overlaps(q, r));
+    // dove il disco si vede bene la sua ripetizione è più precisa (chiusura, bilanciere che riscende),
+    // tranne se è proprio lui a non trovare la chiusura che il corpo vede (disco perso in alto, st3)
+    merged.push(p && covered(r) && !(p.lock === 'fail' && r.lock === 'ok') ? p : r);
   }
-  if (r2.replay) r2.replay.shift = result.replay?.shift;
-  return { result: r2 };
+  for (const p of plateList) if (!body.some(r => overlaps(p, r))) merged.push(p); // tirate che il corpo non ha visto
+  merged.sort((a, b) => a.start - b.start);
+  state.deadPlate.merged = merged.length;
+  const same = merged.length === body.length && merged.every((r, k) => r === body[k]);
+  if (same) return null;
+  if (!merged.length) return { result: r2.verdict === 'unclear' ? r2 : { ...r2, reps: [] } };
+  const base = body.length ? result : r2;
+  if (base.replay && base === r2) base.replay.shift = result.replay?.shift;
+  return { result: withReps(base, merged) };
 }
 
 // arancione: "ai comandi" (fermo al petto, giù nello stacco) o "alla tecnica" (gomito in panca, ginocchia
