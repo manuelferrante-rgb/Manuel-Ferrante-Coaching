@@ -429,10 +429,15 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   if (!(floor - top > 0.15 * body)) return unclear('Non ho visto uno stacco: il bilanciere non sale abbastanza. Controlla di aver caricato il video giusto.', 'stacco');
   const lockKnee = Math.min(cfg.lockKneeDeg, pct(knee, 0.9) - cfg.lockRelDeg);
   const lockHip = Math.min(cfg.lockHipDeg, pct(hip, 0.9) - cfg.lockRelDeg);
-  const onFloor = t.map((_, i) => bar[i] > floor - 0.06 * body);
+  // a terra: mani giù; oppure mani coperte dal disco (non si vedono) ma atleta piegato in partenza,
+  // anca chiusa: è al bilanciere, che è a terra (prima la 1ª tirata veniva scartata come "mani prima
+  // della serie" perché il bilanciere a terra non si vedeva mai)
+  const onFloor = t.map((_, i) => bar[i] > floor - 0.06 * body || (!Number.isFinite(bar[i]) && hip[i] < 100));
   const f1 = onFloor.indexOf(true), f2 = onFloor.lastIndexOf(true);
   const lockTop = Math.max(top, pct(f2 - f1 >= 10 ? bar.map((v, i) => (i >= f1 && i <= f2 ? v : NaN)) : bar, 0.08));
-  const locked = t.map((_, i) => knee[i] >= lockKnee && hip[i] >= lockHip && bar[i] <= lockTop + 0.05 * body);
+  // chiusa: ginocchia e anche distese con il bilanciere in alto (8% del corpo: in una serie il punto più
+  // alto cambia un po' da una tirata all'altra, con il 5% la 2ª dello stacco del 29 dic non chiudeva mai)
+  const locked = t.map((_, i) => knee[i] >= lockKnee && hip[i] >= lockHip && bar[i] <= lockTop + 0.08 * body);
   const hasData = t.map((_, i) => !!(S[i] && W[i] && H[i] && K[i]));
   let reps = [];
   if (frames.barTracked) {
@@ -455,8 +460,9 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
       if (ls < 0) break;
       const lk = firstFrom(n, ls, i => locked[i]);
       for (let i = (lk >= 0 ? lk : n - 1); i > ls; i--) if (onFloor[i]) { ls = i + 1; break; }
+      // atleta visto durante la tirata (spalle, anca, ginocchio: le mani in basso le copre il disco)
       let seen = 0; const stopAt = lk >= 0 ? lk : n - 1;
-      for (let i = ls; i <= stopAt; i++) if (hasData[i]) seen++;
+      for (let i = ls; i <= stopAt; i++) if (S[i] && H[i] && K[i]) seen++;
       if (seen < Math.max(3, 0.5 * (stopAt - ls + 1))) { if (lk < 0) break; from = lk + 1; continue; }
       reps.push({ ls, lk });
       if (lk < 0) break;
@@ -482,8 +488,10 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   const aheadOf = i => (S[i] && W[i] ? S[i].x - W[i].x : NaN);
   const dropIn = (from, to) => {
     let lo = Infinity, start = -1;
+    // solo dove le mani si vedono: coperte dal disco il modello le mette a caso e "riscende" per finta
+    const seenW = i => Math.max(frames[i]?.lm?.[15]?.visibility ?? 0, frames[i]?.lm?.[16]?.visibility ?? 0) >= 0.5;
     for (let i = from; i <= to; i++) {
-      if (!Number.isFinite(bar[i])) continue;
+      if (!Number.isFinite(bar[i]) || !seenW(i)) continue;
       lo = Math.min(lo, bar[i]);
       if (bar[i] - lo > cfg.dropBody * body) { if (start < 0) start = i; if (t[i] - t[start] >= 0.1 - 1e-6) return start; } else start = -1;
     }
@@ -522,8 +530,9 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   const facing = out[0].facing;
   return verdictOf('stacco', b, out, [], {
     bar, barLabel: 'Altezza bilanciere', meter: body / BODY_M, up: 'before', seg: ['S', 'H'], joint: 'S', path: { a: 'W', label: 'Traiettoria bilanciere' }, vline: 'W',
-    label: i => { const a = aheadOf(i) * facing; return !Number.isFinite(a) ? null : a > cfg.shoulderTol * body ? 'SPALLA DAVANTI' : 'SPALLA DIETRO'; },
-    keyOk: i => { const a = aheadOf(i) * facing; return Number.isFinite(a) ? a <= cfg.shoulderTol * body : null; },
+    // la spalla conta solo in chiusura (bilanciere in alto): in partenza può stare davanti (Manuel)
+    label: i => { const a = aheadOf(i) * facing; return !Number.isFinite(a) || !(bar[i] <= lockTop + 0.08 * body) ? null : a > cfg.shoulderTol * body ? 'SPALLA DAVANTI' : 'SPALLA DIETRO'; },
+    keyOk: i => { const a = aheadOf(i) * facing; return Number.isFinite(a) && bar[i] <= lockTop + 0.08 * body ? a <= cfg.shoulderTol * body : null; },
   });
 }
 

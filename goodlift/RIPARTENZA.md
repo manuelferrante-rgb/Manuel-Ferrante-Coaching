@@ -225,3 +225,9 @@ Solo regole generali da giudice, niente toppe per un video:
   → IMG_0028 nel browser 4 no rep falsi; ora 5 valide su 6 nel browser, 6/6 con i punti del telefono).
 - Prova dei 10 video di Manuel nel browser (23 dic): giusti 9999 (5 trazioni, contate a mano), 0135, 0119,
   9849, 0024, i 3 stacchi della gara; 0028 5 su 6 valide; IMG_6526 "non riesco" (atleta lontano e coperto).
+- 29 dic, stacco di lato con le mani coperte dal disco in partenza (5 tirate valide; prima 2-3, con no rep
+  falsi): a terra anche quando le mani non si vedono ma l'anca è chiusa (<100°); atleta "visto" con spalle,
+  anca e ginocchio (senza mani); chiusura con il bilanciere entro l'8% del corpo dal punto più alto (era 5%);
+  "riscende durante la tirata" solo sui fotogrammi con le mani viste bene. Etichetta SPALLA DAVANTI/DIETRO nel
+  replay solo con il bilanciere in alto (la spalla conta solo in chiusura, Manuel). Ora 5/5 valide sia con i
+  punti del telefono sia nel browser; IMG_6526 coi punti del telefono 1 valida; gara 1-3 invariati; 47/55.
