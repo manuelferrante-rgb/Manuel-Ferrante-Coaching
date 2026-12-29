@@ -231,3 +231,11 @@ Solo regole generali da giudice, niente toppe per un video:
   "riscende durante la tirata" solo sui fotogrammi con le mani viste bene. Etichetta SPALLA DAVANTI/DIETRO nel
   replay solo con il bilanciere in alto (la spalla conta solo in chiusura, Manuel). Ora 5/5 valide sia con i
   punti del telefono sia nel browser; IMG_6526 coi punti del telefono 1 valida; gara 1-3 invariati; 47/55.
+- 29 dic (sera), stacco col disco (app.js `deadliftWithPlate`): non più "tutto disco o tutto corpo" ma tirata per
+  tirata. Restano le tirate del corpo, tranne quelle col disco visto fermo a terra (`plateStayed`: cercato anche
+  dove appoggia, telefono mosso tolto, salita misurata dall'inizio, <8% del corpo, e solo se sta proprio a terra);
+  si aggiungono le tirate che solo il disco ha visto; dove il disco si vede bene si usa la sua ripetizione
+  (chiusura e bilanciere che riscende più precisi), tranne se è lui a non trovare la chiusura che il corpo vede.
+  A terra senza mani visibili solo se l'ultima volta erano già giù (9383). Browser: stacco di Manuel 5/5 valide
+  (sul telefono era 3 con 2 "chiusure incomplete"), 9383 1, 6139 5/5, gara 1-2 valide e 3 "non ho visto",
+  n03 9 (6 valide), n12 e IMG_6526 "non ho visto uno stacco".

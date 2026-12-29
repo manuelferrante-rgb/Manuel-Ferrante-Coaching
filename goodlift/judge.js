@@ -432,7 +432,13 @@ export function analyzeDeadlift(frames, width, height, cfg = RULES.stacco) {
   // a terra: mani giù; oppure mani coperte dal disco (non si vedono) ma atleta piegato in partenza,
   // anca chiusa: è al bilanciere, che è a terra (prima la 1ª tirata veniva scartata come "mani prima
   // della serie" perché il bilanciere a terra non si vedeva mai)
-  const onFloor = t.map((_, i) => bar[i] > floor - 0.06 * body || (!Number.isFinite(bar[i]) && hip[i] < 100));
+  // (solo se l'ultima volta che le mani si sono viste erano già giù: mentre si abbassa il bilanciere
+  // piegandosi non è ancora a terra, 9383)
+  let lastBar = NaN;
+  const onFloor = t.map((_, i) => {
+    if (Number.isFinite(bar[i])) { lastBar = bar[i]; return bar[i] > floor - 0.06 * body; }
+    return hip[i] < 100 && !(lastBar <= floor - 0.15 * body);
+  });
   const f1 = onFloor.indexOf(true), f2 = onFloor.lastIndexOf(true);
   const lockTop = Math.max(top, pct(f2 - f1 >= 10 ? bar.map((v, i) => (i >= f1 && i <= f2 ? v : NaN)) : bar, 0.08));
   // chiusa: ginocchia e anche distese con il bilanciere in alto (8% del corpo: in una serie il punto più
