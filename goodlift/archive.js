@@ -15,6 +15,16 @@ export const ARCHIVE_URL = 'https://script.google.com/macros/s/AKfycbxj94UYLuX8w
 export const archiveOn = () => !!ARCHIVE_URL;
 
 // telefono anonimo: un numero a caso salvato nel telefono, per contare le persone (non chi sono)
+// da dove arriva chi usa l'app (utm_source/utm_medium del link: bio, storie…), ricordato sul telefono
+function source() {
+  try {
+    const q = new URLSearchParams(location.search), src = [q.get('utm_source'), q.get('utm_medium')].filter(Boolean).join('/');
+    if (src) localStorage.setItem('goodlift-src', src.slice(0, 40));
+    return localStorage.getItem('goodlift-src') || '';
+  } catch { return ''; }
+}
+const SRC = source();
+
 function deviceId() {
   try {
     let id = localStorage.getItem('goodlift-device');
@@ -43,7 +53,7 @@ export async function saveResult({ result, raw, vw, vh, total, second }) {
     await send({
       kind: 'alzata', id, device: deviceId(), lift: result.lift, verdict: result.verdict, score: result.score ?? '',
       reps, why: (result.reps || []).filter(r => r.verdict === 'norep').map(r => `${r.n}: ${r.reason}`).join(' | '),
-      seconds: Math.round(total), secondEye: !!second, ua: navigator.userAgent.slice(0, 160), lang: navigator.language,
+      seconds: Math.round(total), secondEye: !!second, ua: navigator.userAgent.slice(0, 160), lang: navigator.language + (SRC ? ' · ' + SRC : ''),
       points: await b64(await gzip(pts)),
     });
     return id;

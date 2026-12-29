@@ -239,3 +239,10 @@ Solo regole generali da giudice, niente toppe per un video:
   A terra senza mani visibili solo se l'ultima volta erano già giù (9383). Browser: stacco di Manuel 5/5 valide
   (sul telefono era 3 con 2 "chiusure incomplete"), 9383 1, 6139 5/5, gara 1-2 valide e 3 "non ho visto",
   n03 9 (6 valide), n12 e IMG_6526 "non ho visto uno stacco".
+- 29 dic, pronta per la campagna Instagram: anteprima del link (og:image 1200x630 `assets/og-image.jpg`, og:url,
+  og:type, twitter summary_large_image, canonical https://manuelferrante.it/goodlift/). Browser interno di app
+  (Instagram, Facebook, TikTok…: riconosciuto dallo user agent) → riquadro "aprilo in Safari/Chrome" in home (su
+  Android anche bottone "Apri in Chrome" con intent) e lo stesso consiglio se fotocamera o video non partono.
+  Provenienza (utm_source/utm_medium) ricordata sul telefono e mandata all'archivio nella colonna Lingua
+  ("it-IT · instagram/bio"), senza cambiare lo script di Google. Nessun indirizzo vecchio in goodlift/.
+  Non provato sul vero browser di Instagram (solo simulato nella sandbox).

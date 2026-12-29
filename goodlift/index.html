@@ -13,6 +13,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="¿oodLift — il giudice delle tue alzate">
 <meta property="og:description" content="Good lift o no rep? Carica il video e scoprilo, con il replay e il perché.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://manuelferrante.it/goodlift/">
+<meta property="og:site_name" content="Manuel Ferrante">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://manuelferrante.it/goodlift/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="¿oodLift: good lift o no rep? Scoprilo dal video">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="¿oodLift — il giudice delle tue alzate">
+<meta name="twitter:description" content="Good lift o no rep? Carica il video e scoprilo, con il replay e il perché.">
+<meta name="twitter:image" content="https://manuelferrante.it/goodlift/assets/og-image.jpg">
+<link rel="canonical" href="https://manuelferrante.it/goodlift/">
 <style>
   @font-face{font-family:'Bebas Neue';src:url(fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-display:swap}
   @font-face{font-family:'DM Sans';font-weight:300;src:url(fonts/dm-sans-latin-300-normal.woff2) format('woff2');font-display:swap}
@@ -52,6 +65,9 @@
   .mark-stroke{fill:none;stroke:var(--accent);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
   .mark-dot{fill:var(--accent)}
 
+  .inapp{margin-top:12px;padding:11px 13px;border:1px solid rgba(var(--accent-rgb),.35);border-radius:12px;background:rgba(var(--accent-rgb),.08);font-size:13.5px;line-height:1.45;color:var(--white)}
+  .inapp b{color:var(--accent)}
+  .inapp a{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:8px 14px;border-radius:100px;text-decoration:none}
   /* ── home ────────────────────────────────── */
   .hero{margin:18px 0 26px}
   .hero .wordmark{font-size:clamp(72px,22vw,108px)}
@@ -285,6 +301,7 @@
       </button>
       <input type="file" id="file" accept="video/*" multiple class="sr">
     </div>
+    <p class="inapp" id="inapp" hidden></p>
     <p class="error" id="home-error"></p>
 
     <div class="tips">
@@ -381,6 +398,6 @@
   </section>
 
 </div>
-<script type="module" src="app.js?v=20261229i"></script>
+<script type="module" src="app.js?v=20261229j"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261229g';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
-import { saveResult, videoRecorder, archiveOn } from './archive.js';
+import { saveResult, videoRecorder, archiveOn } from './archive.js?v=20261229j';
 
 const $ = id => document.getElementById(id);
 const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
@@ -248,7 +248,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   modelP.catch(() => {});
   const T0 = performance.now(); state.timing = {}; // tempi (per ?debug)
   try { await loadVideo(video, url); }
-  catch (e) { console.error(e); return stop('Questo video non si apre in questo browser. Prova con un video .mp4, oppure registrati direttamente dall\'app.'); }
+  catch (e) { console.error(e); return stop(INAPP ? 'Questo video non si apre nel browser di questa app. Aprilo in Safari o Chrome (tocca ··· in alto e «Apri nel browser»).' : 'Questo video non si apre in questo browser. Prova con un video .mp4, oppure registrati direttamente dall\'app.'); }
   setAspect($('scan-stage'), video);
   const vw = video.videoWidth, vh = video.videoHeight;
   const total = Math.min(MAX_SECONDS, await videoDuration(video, recordedSec));
@@ -1289,6 +1289,17 @@ function drawChart(canvas, video, result) {
 }
 
 // ── modalità live ───────────────────────────────
+// Browser interno di un'app (Instagram, Facebook, TikTok…: link in bio e storie). Spesso la fotocamera
+// non parte o il video non si carica: si avvisa subito, in modo semplice, di aprire in Safari/Chrome.
+const INAPP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Snapchat|LinkedInApp|Line\//i.test(navigator.userAgent);
+const ANDROID = /Android/i.test(navigator.userAgent);
+const OPEN_OUT = 'Aprilo in <b>Safari</b> o <b>Chrome</b>: tocca <b>···</b> in alto a destra e scegli <b>«Apri nel browser»</b>.';
+if (INAPP) {
+  const el = $('inapp');
+  el.innerHTML = 'Sei nel browser di Instagram (o di un\'altra app): se la fotocamera o il video non partono, aprilo in <b>Safari</b> o <b>Chrome</b>. Tocca <b>···</b> in alto a destra e scegli <b>«Apri nel browser»</b>.' +
+    (ANDROID ? `<br><a href="intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end">Apri in Chrome</a>` : '');
+  el.hidden = false;
+}
 async function startLive() {
   if (document.body.dataset.screen !== 'live') show('live');
   $('live-stage').classList.toggle('mirror', state.facing === 'user');
@@ -1299,9 +1310,10 @@ async function startLive() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   } catch (e) {
-    console.error(e);
+    console.warn(e);
     $('live-msg').textContent = '';
-    $('live-error').innerHTML = 'Non riesco ad accedere alla fotocamera. Consenti l\'accesso dalle impostazioni del browser, oppure torna indietro e <b>carica un video</b>.';
+    $('live-error').innerHTML = INAPP ? 'Il browser di questa app non dà la fotocamera. ' + OPEN_OUT + ' Oppure torna indietro e <b>carica un video</b>.'
+      : 'Non riesco ad accedere alla fotocamera. Consenti l\'accesso dalle impostazioni del browser, oppure torna indietro e <b>carica un video</b>.';
     return;
   }
   video.srcObject = stream;
@@ -1401,7 +1413,7 @@ const needPick = () => {
 $('btn-live').addEventListener('click', () => {
   $('home-error').textContent = '';
   if (needPick()) return;
-  if (!navigator.mediaDevices?.getUserMedia) { $('home-error').textContent = 'Questo browser non dà accesso alla fotocamera. Usa "Carica un video".'; return; }
+  if (!navigator.mediaDevices?.getUserMedia) { $('home-error').innerHTML = INAPP ? 'Questo browser non dà la fotocamera. ' + OPEN_OUT : 'Questo browser non dà accesso alla fotocamera. Usa "Carica un video".'; return; }
   startLive();
 });
 // Su iPhone, dopo la scelta, il telefono prepara il video per qualche secondo prima di passarlo alla
