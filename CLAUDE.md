@@ -10,10 +10,10 @@ rispondi in italiano semplice, breve, senza gergo tecnico. Vuole cose veloci, cu
   pubblica anche su `main` (`git push origin claude/brief-redesign-sito-jzyaim:main`).
 - `main` è servito da GitHub Pages: **https://manuelferrante-rgb.github.io/Manuel-Ferrante-Coaching/**
   (sito di prova). GoodLift di prova: **…/Manuel-Ferrante-Coaching/goodlift/**.
-- Il file `CNAME` è stato tolto apposta: il dominio vero `manuelferrante.it` punta ancora a Netlify
-  (caricamento a mano della cartella "ManuelPT"). Piano: alla fine si passa tutto su GitHub Pages
-  (rimettere `CNAME`, cambiare i DNS su Squarespace Domains, dove è finito il dominio comprato su
-  Google Domains). Prima si finisce GoodLift e le modifiche al sito.
+- **29 dic 2026: il sito è su GitHub Pages con il dominio vero** https://manuelferrante.it (file `CNAME`,
+  creato da Settings → Pages: non toglierlo). DNS su Squarespace fatti, HTTPS attivo (Let's Encrypt), www → senza www.
+  Netlify da chiudere dopo la prova del modulo. manuelferrante.com (Squarespace, scade set 2027, senza
+  rinnovo automatico): aveva 4 A verso GitHub Pages non reclamati → sito di casinò; ora inoltro 301 @ e www → .it.
 - **Da ricordare a Manuel (21 dic):** tutto (sito + GoodLift + archivio) va spostato su manuelferrante.it.
   Decisione aperta: lasciare Netlify o passare a GitHub Pages. Consiglio dato: GitHub Pages (gratis, si
   aggiorna da solo a ogni modifica, HTTPS col dominio, niente caricamenti a mano; non servono funzioni
