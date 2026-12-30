@@ -6,7 +6,7 @@ import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261229g';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
-import { saveResult, videoCopy, archiveOn } from './archive.js?v=20261230c';
+import { saveResult, videoCopy, archiveOn } from './archive.js?v=20261230d';
 
 const $ = id => document.getElementById(id);
 const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
@@ -30,7 +30,7 @@ let JOB = 0; // analisi in corso: cambia quando se ne avvia un'altra o si torna 
 function goHome() {
   JOB++;
   stopLive();
-  state.recorder?.stop(); state.recorder = null;
+  state.copy?.stop();
   for (const id of ['scan-video', 'replay-video']) { const v = $(id); v.pause(); v.removeAttribute('src'); v.load(); }
   state.urls.forEach(u => URL.revokeObjectURL(u)); state.urls = [];
   state.result = null;
@@ -221,6 +221,8 @@ function activeWindow(track, lift, total) {
 
 async function analyzeVideo(url, { recordedSec = null, blob = null, track = null } = {}) {
   show('scan');
+  state.copy?.stop(); state.copy = null; // archivio: la copia nuova parte dal replay di questo video
+  try { state.copy = videoCopy(); } catch (e) { console.warn(e); }
   $('scan-error').textContent = '';
   const setPct = p => { $('scan-bar').style.width = p + '%'; $('scan-pct').textContent = Math.round(p) + '%'; };
   setPct(0);
@@ -423,8 +425,8 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   // archivio (se acceso): risultato e punti subito; la copia leggera del video parte ora, dopo il verdetto (non
   // rallenta niente) e va avanti da sola anche se si torna alla prima schermata
   if (archiveOn()) {
-    let copy = null;
-    try { copy = videoCopy(state.last?.url, result.trim || state.last?.win); } catch (e) { console.warn(e); }
+    const copy = state.copy; // registrata dal replay da quando è comparso il risultato
+    if (copy && replay.video && (replay.video.ended || (replay.video.paused && replay.video.currentTime >= replay.range[1] - 0.05))) copy.stop(); // replay già arrivato in fondo
     saveResult({ result, raw, vw, vh, total, second: state.second?.used }).then(id => { if (id) copy?.send(id); else copy?.stop(); });
   }
 }
@@ -1098,7 +1100,11 @@ function setupReplay(url, result, frames) {
   cancelAnimationFrame(replay.raf);
   const draw = () => {
     // si guarda solo l'alzata: niente tempi morti prima e dopo
-    if (!video.paused && video.currentTime >= replay.range[1]) video.pause();
+    if (!video.paused && video.currentTime >= replay.range[1]) {
+      video.pause();
+      if (!state.live) state.copy?.stop(); // fine del primo giro col verdetto finale: la copia è pronta
+    }
+    state.copy?.draw(video); // archivio: copia leggera mentre il replay gira
     // sempre il risultato più recente (durante l'analisi si aggiunge una ripetizione alla volta)
     drawReplay(canvas, video, state.result?.result || result, state.result?.frames || frames);
     drawChart(chart, video, state.result?.result || result);

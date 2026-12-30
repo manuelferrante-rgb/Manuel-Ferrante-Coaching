@@ -252,3 +252,9 @@ Solo regole generali da giudice, niente toppe per un video:
   si cambia app prima della fine si manda il pezzo registrato. Provata anche la copia insieme all'analisi (richiesta di
   Manuel): il verdetto arrivava ~5 s dopo (61-64 → 67-69 s nella sandbox) → tolta, Manuel non vuole nemmeno un secondo
   in più. A/B sulla stessa macchina con e senza archivio: 93/80 s contro 100/89 s (nessun rallentamento).
+- 30 dic (sera): su iPhone la copia col video nascosto non partiva mai (nessun video nemmeno per chi restava
+  sulla pagina: Safari ferma i video muti che non si vedono). Ora la copia si prende dal replay visibile
+  (`videoCopy().draw(video)` nel ciclo del replay), da quando compare il risultato (anche la prima ripetizione,
+  mentre l'app fa il controllo); si chiude alla fine del primo giro col verdetto finale o se la pagina si chiude /
+  si cambia app (si manda il pezzo registrato). Sandbox: dip e trazioni mandano alzata + video, anche chiudendo
+  2 s dopo il verdetto. Da verificare su iPhone.
