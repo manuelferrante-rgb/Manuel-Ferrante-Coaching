@@ -62,15 +62,38 @@ export async function saveResult({ result, raw, vw, vh, total, second }) {
 
 // Copia leggera del video registrata mentre il replay gira (fino alla fine del pezzo con l'alzata).
 // Restituisce { draw(video), stop() }: draw va chiamato a ogni fotogramma del replay.
-export function videoRecorder(id) {
-  if (!archiveOn() || !id || !('MediaRecorder' in window)) return null;
+// Copia leggera del video (240 px, ~150 kbps) per l'archivio. Si registra da sola in sottofondo, subito dopo
+// il verdetto, con un video nascosto che riproduce il pezzo dell'alzata: prima si registrava solo mentre la
+// persona guardava il replay fino in fondo, e chi chiudeva prima non mandava niente (30 dic, gruppo Telegram).
+export function videoRecorder(id, url, range) {
+  if (!archiveOn() || !id || !url || !('MediaRecorder' in window)) return null;
   const c = document.createElement('canvas');
   if (!c.captureStream) return null;
   const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported?.(m));
   if (!type) return null;
-  let rec = null, chunks = [], done = false;
-  const start = video => {
-    c.width = 240; c.height = Math.round(240 * video.videoHeight / video.videoWidth / 2) * 2;
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  let rec = null, chunks = [], done = false, raf = 0;
+  const from = Math.max(0, (range?.[0] ?? 0) - 0.5);
+  let to = Number.isFinite(range?.[1]) ? range[1] + 0.5 : Infinity;
+  const stop = () => {
+    if (done) return; done = true; cancelAnimationFrame(raf);
+    try { if (rec && rec.state !== 'inactive') rec.stop(); } catch { /* niente */ }
+    try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch { /* niente */ }
+  };
+  const tick = () => {
+    if (done) return;
+    if (v.videoWidth && !v.paused) c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    if (v.ended || v.currentTime >= to) return stop();
+    raf = requestAnimationFrame(tick);
+  };
+  v.addEventListener('loadedmetadata', async () => {
+    to = Math.min(to, v.duration || Infinity, from + 120);
+    c.width = 240; c.height = Math.round(240 * v.videoHeight / v.videoWidth / 2) * 2;
+    try { v.currentTime = from; await new Promise(r => v.addEventListener('seeked', r, { once: true })); } catch { /* niente */ }
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
     rec = new MediaRecorder(c.captureStream(15), { mimeType: type, videoBitsPerSecond: 150000 });
     rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     rec.onstop = async () => {
@@ -78,13 +101,10 @@ export function videoRecorder(id) {
       if (blob.size > 2000 && blob.size < 8e6) send({ kind: 'video', id, ext: type.includes('mp4') ? 'mp4' : 'webm', data: await b64(blob) }).catch(() => {});
     };
     rec.start(1000);
-  };
-  return {
-    draw(video) {
-      if (done || !video.videoWidth || video.paused) return;
-      if (!rec) start(video);
-      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-    },
-    stop() { if (done) return; done = true; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch { /* niente */ } },
-  };
+    try { await v.play(); } catch { return stop(); }
+    tick();
+  }, { once: true });
+  v.addEventListener('error', stop, { once: true });
+  v.src = url;
+  return { draw() {}, stop };
 }

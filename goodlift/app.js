@@ -6,7 +6,7 @@ import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261229g';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
-import { saveResult, videoRecorder, archiveOn } from './archive.js?v=20261229j';
+import { saveResult, videoRecorder, archiveOn } from './archive.js?v=20261230a';
 
 const $ = id => document.getElementById(id);
 const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
@@ -421,7 +421,7 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   state.timing.plate = performance.now() - T0;
   // archivio (se acceso): risultato e punti subito, il video leggero mentre gira il replay
   state.recorder?.stop(); state.recorder = null;
-  if (archiveOn()) saveResult({ result, raw, vw, vh, total, second: state.second?.used }).then(id => { if (id && state.result?.result === result) state.recorder = videoRecorder(id); });
+  if (archiveOn()) saveResult({ result, raw, vw, vh, total, second: state.second?.used }).then(id => { if (id && state.result?.result === result) state.recorder = videoRecorder(id, state.last?.url, result.trim || state.last?.win); });
 }
 
 // Ultimi ritocchi e risultato a schermo (anche quando si cambia alzata dalla pillola).
@@ -1093,8 +1093,7 @@ function setupReplay(url, result, frames) {
   cancelAnimationFrame(replay.raf);
   const draw = () => {
     // si guarda solo l'alzata: niente tempi morti prima e dopo
-    if (!video.paused && video.currentTime >= replay.range[1]) { video.pause(); state.recorder?.stop(); }
-    state.recorder?.draw(video);
+    if (!video.paused && video.currentTime >= replay.range[1]) video.pause();
     // sempre il risultato più recente (durante l'analisi si aggiunge una ripetizione alla volta)
     drawReplay(canvas, video, state.result?.result || result, state.result?.frames || frames);
     drawChart(chart, video, state.result?.result || result);

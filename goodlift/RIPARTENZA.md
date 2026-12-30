@@ -246,3 +246,7 @@ Solo regole generali da giudice, niente toppe per un video:
   Provenienza (utm_source/utm_medium) ricordata sul telefono e mandata all'archivio nella colonna Lingua
   ("it-IT · instagram/bio"), senza cambiare lo script di Google. Nessun indirizzo vecchio in goodlift/.
   Non provato sul vero browser di Instagram (solo simulato nella sandbox).
+- 30 dic, archivio: la copia leggera del video si registra da sola in sottofondo subito dopo il verdetto (video
+  nascosto che riproduce il pezzo dell'alzata), non più solo mentre la persona guarda il replay fino in fondo
+  (chi chiudeva prima non mandava il video: alzata dal gruppo Telegram senza copia). Provato nel browser: partono
+  alzata + video (~100 KB) senza toccare niente.
