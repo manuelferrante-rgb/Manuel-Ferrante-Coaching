@@ -396,6 +396,7 @@
           <form id="coaching-form" action="https://formspree.io/f/xpqbjgqw" method="POST">
             <input type="hidden" name="utm_source" id="utm_source_field" value="">
             <input type="hidden" name="utm_medium" id="utm_medium_field" value="">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
             <div id="form-fields">
               <div class="field" id="f-tipo_allenamento">
@@ -1115,7 +1116,8 @@ document.getElementById('coaching-form').addEventListener('submit', async functi
       ss.style.display = 'block';
       const sv = document.getElementById('success-video');
       sv.load(); sv.play().catch(() => {});
-      document.getElementById('top').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // resta sul modulo: porta al centro dello schermo il video di conferma (non in cima alla pagina)
+      requestAnimationFrame(() => ss.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     } else {
       btn.querySelector('.btn-submit-top').textContent = 'Invia,';
       btn.disabled = false;
