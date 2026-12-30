@@ -337,6 +337,14 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     const bad = k => frames.filter(f => f.lm && !ok(f.lm, k)).length / n;
     if (bad(mine) > 0.5 && bad(other) < 0.35) bar = frames.map(f => ok(f.lm, other) ? f.lm[other].y * height : NaN);
   }
+  // polso che salta per 1-3 fotogrammi e torna dov'era (il modello lo perde un attimo): non è il bilanciere
+  // che scende (IMG_0290: un salto di 0,25 braccia contava come 1ª ripetizione mentre sistemava il bilanciere)
+  for (let i = 1; i < bar.length; i++) for (let w = 1; w <= 3; w++) {
+    const a = bar[i - 1], c = bar[i + w];
+    if (!Number.isFinite(a) || !Number.isFinite(c) || Math.abs(a - c) > 0.06 * arm) continue;
+    const seg = bar.slice(i, i + w);
+    if (seg.every(Number.isFinite) && seg.every(v => Math.abs(v - a) > 0.15 * arm && Math.abs(v - c) > 0.15 * arm)) { for (let k = 0; k < w; k++) bar[i + k] = a + (c - a) * (k + 1) / (w + 1); break; }
+  }
   const top = pct(bar, 0.08);
   const locked = t.map((_, i) => bar[i] <= top + cfg.lockArm * arm);
   const tracked = !!frames.barTracked;
@@ -350,6 +358,12 @@ export function analyzeBench(frames, width, height, cfg = RULES.panca) {
     if (k !== 0 || all.length < 2) return true;
     const first = b.present.findIndex(Boolean);
     return !(first >= 0 && t[first] > 1 && t[r.desc] - t[first] < 2 && t[all[1].fd] - t[r.end] > 8);
+  }).filter((r, k, all) => {
+    // il bilanciere si ferma sul petto: mani che scendono più giù di tutte le altre ripetizioni hanno lasciato
+    // il bilanciere (dopo averlo rimesso sui ganci, IMG_0290); vale per l'ultima, con almeno 3 ripetizioni
+    if (k !== all.length - 1 || all.length < 3) return true;
+    const bottoms = all.slice(0, -1).map(x => bar[x.bottom]).filter(Number.isFinite).sort((a, b) => a - b);
+    return !(bottoms.length && bar[r.bottom] > bottoms[bottoms.length - 1] + 0.12 * arm); // più giù di tutte le altre
   }).filter((r, k, all) => {
     // l'ultima mentre ci si tira su a sedere (busto dritto prima e dopo, n24) non conta
     if (k !== all.length - 1) return true;

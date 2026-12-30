@@ -30,7 +30,7 @@ let JOB = 0; // analisi in corso: cambia quando se ne avvia un'altra o si torna 
 function goHome() {
   JOB++;
   stopLive();
-  state.copy?.stop(); replay.held = null;
+  state.copy?.stop();
   for (const id of ['scan-video', 'replay-video']) { const v = $(id); v.pause(); v.removeAttribute('src'); v.load(); }
   state.urls.forEach(u => URL.revokeObjectURL(u)); state.urls = [];
   state.result = null;
@@ -380,9 +380,8 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
     } catch (e) { console.warn(e); }
     state.timing.second = performance.now() - T0; state.timing.secondEye = { ...secondStats };
   }
-  // ultimi calcoli (disco, traiettoria, verdetto finale): per qualche secondo il disegno delle linee si ferma. Se il
-  // replay sta già girando lo si mette in pausa e riparte dallo stesso punto col risultato finale: prima il video
-  // andava avanti con le linee ferme che poi saltavano (Manuel, 30 dic: "bug tra avanti e indietro")
+  // ultimi calcoli (disco, traiettoria, verdetto finale): per qualche secondo il disegno delle linee si ferma; il
+  // video continua e le linee si tolgono finché non c'è il risultato finale (Manuel, 30 dic: niente salti né fermi)
   await holdReplay();
   if (gone()) return;
   // panca: se le mani si vedono male (dietro il montante del rack o i dischi) le ripetizioni si perdono;
@@ -1024,11 +1023,13 @@ function renderResult(result, url, blob) {
   $('panel').hidden = !reps.length;
   $('pn-lift').textContent = name;
   $('pn-score').innerHTML = Number.isFinite(result.score) ? `${result.score}<small>/100</small>` : '';
-  $('pn-sum').innerHTML = reps.length ? `${reps.length} ${reps.length === 1 ? 'ripetizione' : 'ripetizioni'}<br>${result.summary}` : '';
+  // corto, su due righe brevi: "5 REP" e "5/5 VALIDE" (Manuel, 30 dic)
+  const nValid = reps.filter(r => r.verdict === 'good').length;
+  $('pn-sum').innerHTML = reps.length ? `${reps.length} rep<br>${nValid}/${reps.length} ${nValid === 1 ? 'valida' : 'valide'}` : '';
   $('reps').innerHTML = reps.map(r =>
     `<button class="rep ${r.verdict}${r.cmd ? ' cmd' : ''}" data-n="${r.n}" aria-label="${r.n}ª ripetizione: ${r.verdict === 'good' ? 'valida' : r.verdict === 'norep' ? 'no rep' : 'non giudicabile'}${r.score != null ? ', ' + r.score + ' punti' : ''}"><span>${r.n}º</span><b>${r.score ?? '–'}</b></button>`).join('');
   $('reps').querySelectorAll('.rep').forEach(btn => btn.addEventListener('click', () => selectRep(+btn.dataset.n, true)));
-  $('pn-cap').innerHTML = result.replay?.barLabel ? `${result.replay.barLabel} · <span class="shine">scorri il cursore</span>` : '';
+  $('pn-cap').innerHTML = result.replay?.barLabel ? '<span class="shine">scorri il cursore</span>' : '';
   const warns = result.verdict === 'unclear' ? result.warnings.slice(1) : result.warnings;
   $('warns').innerHTML = warns.map(w => `<li>${w}</li>`).join('');
 
@@ -1085,29 +1086,32 @@ function selectRep(n, seek) {
   $('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
   if (seek && rep) seekReplay(Math.max(0, rep.start - 0.3), false, false); // il video va lì, la pagina resta ferma
 }
-const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: 'path', range: [0, Infinity], held: null };
-// pausa breve durante gli ultimi calcoli (vedi analyzeVideo) e ripartenza dallo stesso punto
+const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: 'path', range: [0, Infinity] };
+// ultimi calcoli (vedi analyzeVideo): il video continua, si tolgono solo le linee finché non c'è il risultato
+// finale (prima: o linee ferme che poi saltavano, o fermo immagine di 2-3 s)
 async function holdReplay() {
   const v = replay.video;
-  if (state.live && document.body.dataset.screen === 'result' && v && !v.paused) {
-    replay.held = v.currentTime; v.pause();
+  if (state.live && document.body.dataset.screen === 'result' && v) {
+    const c = $('replay-canvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
     $('live-text').textContent = 'Ultimo controllo…';
   }
-  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); // la pausa si vede prima dei calcoli
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); // le linee spariscono prima dei calcoli
 }
-function resumeReplay() {
-  const v = replay.video, t0 = replay.held; replay.held = null;
-  if (!v || t0 == null) return;
-  const [a, b] = replay.range;
-  const t = t0 >= a && t0 < b - 0.2 ? t0 : a;
-  if (Math.abs(v.currentTime - t) > 0.1) v.currentTime = t; // riposizionare sullo stesso punto fa uno scatto: solo se serve
-  v.play().catch(() => {});
-}
+function resumeReplay() { /* il video non si è fermato: niente da fare */ }
 function setPathButtons() {
   $('rp-path').classList.toggle('on', replay.path === 'path'); $('rp-path').setAttribute('aria-pressed', replay.path === 'path');
 }
 function setupReplay(url, result, frames) {
   const video = $('replay-video'), canvas = $('replay-canvas'), chart = $('pn-chart');
+  // finché il video del replay non è pronto si vede un fotogramma del video (non il riquadro nero)
+  try {
+    const sv = $('scan-video');
+    if (sv.videoWidth) {
+      const c = document.createElement('canvas'); c.width = 360; c.height = Math.round(360 * sv.videoHeight / sv.videoWidth);
+      c.getContext('2d').drawImage(sv, 0, 0, c.width, c.height);
+      video.poster = c.toDataURL('image/jpeg', 0.7);
+    }
+  } catch (e) { /* niente */ }
   replay.video = video; replay.keyPaused = false;
   replay.range = result.trim || [0, Infinity];
   video.loop = false;

@@ -262,3 +262,9 @@ Solo regole generali da giudice, niente toppe per un video:
   bloccano la pagina per qualche secondo (~5 s nella sandbox); il video andava avanti con le linee ferme che poi
   saltavano. Ora `holdReplay` mette in pausa il replay prima di quei calcoli ("Ultimo controllo…") e `resumeReplay`
   lo fa ripartire dallo stesso punto col risultato finale (sandbox: 9,8 s → 10,0 s, prima saltava di 8 s).
+- 30 dic (notte), da pubblicare col via di Manuel: panca, polso che salta per 1-3 fotogrammi e torna dov'era
+  corretto prima di contare (IMG_0290: la sistemazione del bilanciere contava come 1ª); ultima "ripetizione" con le
+  mani più giù di tutte le altre (≥3 rip., +0,12 braccia) = mani che hanno lasciato il bilanciere sui ganci, non
+  conta. IMG_0290: 3 su 3 (sul telefono 7). Prova sui punti salvati invariata (47/55). Replay: fotogramma del video
+  al posto del riquadro nero mentre si carica; durante l'ultimo controllo il video continua e si tolgono solo le
+  linee (niente pausa né salti). Pannello: "5 REP" / "5/5 VALIDE"; sotto il grafico solo "scorri il cursore".
