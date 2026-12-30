@@ -1290,16 +1290,9 @@ function drawChart(canvas, video, result) {
 
 // ── modalità live ───────────────────────────────
 // Browser interno di un'app (Instagram, Facebook, TikTok…: link in bio e storie). Spesso la fotocamera
-// non parte o il video non si carica: si avvisa subito, in modo semplice, di aprire in Safari/Chrome.
+// non parte o il video non si carica: lo si dice solo se succede davvero (niente avviso fisso: Manuel).
 const INAPP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Snapchat|LinkedInApp|Line\//i.test(navigator.userAgent);
-const ANDROID = /Android/i.test(navigator.userAgent);
 const OPEN_OUT = 'Aprilo in <b>Safari</b> o <b>Chrome</b>: tocca <b>···</b> in alto a destra e scegli <b>«Apri nel browser»</b>.';
-if (INAPP) {
-  const el = $('inapp');
-  el.innerHTML = 'Sei nel browser di Instagram (o di un\'altra app): se la fotocamera o il video non partono, aprilo in <b>Safari</b> o <b>Chrome</b>. Tocca <b>···</b> in alto a destra e scegli <b>«Apri nel browser»</b>.' +
-    (ANDROID ? `<br><a href="intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end">Apri in Chrome</a>` : '');
-  el.hidden = false;
-}
 async function startLive() {
   if (document.body.dataset.screen !== 'live') show('live');
   $('live-stage').classList.toggle('mirror', state.facing === 'user');
