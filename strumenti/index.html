@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Strumenti gratis: massimale, RPE e programma giusto — Manuel Ferrante</title>
-<meta name="description" content="Calcola il tuo massimale anche nelle trazioni e nei dip zavorrati, la tabella RPE con i carichi e scopri il programma giusto per te. Gratis."/>
+<title>Strumenti gratis: massimale, top set e riscaldamento — Manuel Ferrante</title>
+<meta name="description" content="Calcola il tuo massimale anche nelle trazioni, nei dip e nel muscle up zavorrati, il carico del top set con il riscaldamento e scopri il programma giusto per te. Gratis."/>
 <link rel="canonical" href="https://manuelferrante.it/strumenti/"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="Calcola il tuo massimale (anche zavorrato) — Manuel Ferrante"/>
-<meta property="og:description" content="Massimale, tabella RPE e programma giusto per te. Gratis, dal telefono."/>
+<meta property="og:description" content="Massimale, top set con riscaldamento e programma giusto per te. Gratis, dal telefono."/>
 <meta property="og:image" content="https://manuelferrante.it/logo.jpg"/>
 <meta property="og:url" content="https://manuelferrante.it/strumenti/"/>
 <meta property="og:locale" content="it_IT"/>
@@ -33,25 +33,37 @@
   <p class="label">Gratis · dal telefono</p>
   <h1>CALCOLA IL TUO<br>MASSIMALE</h1>
   <p class="lead">Anche nelle trazioni, nei dip e nel muscle up zavorrati: conta il tuo peso corporeo, non solo la zavorra.</p>
-  <div class="toc"><a href="#massimale">Massimale</a><a href="#tabella">Tabella dei carichi</a><a href="#programma">Il programma giusto</a></div>
+  <div class="toc"><a href="#massimale">Massimale</a><a href="#topset">Top set e riscaldamento</a><a href="#programma">Il programma giusto</a></div>
+
+  <!-- ══ DATI ══ -->
+  <h2 id="dati">I TUOI DATI</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:8px">Alzata</p>
+    <div class="seg" id="lift" role="group" aria-label="Alzata">
+      <button type="button" data-l="Trazione" aria-pressed="true">Trazioni</button>
+      <button type="button" data-l="Dip" aria-pressed="false">Dip</button>
+      <button type="button" data-l="Muscle up" aria-pressed="false">Muscle up</button>
+      <button type="button" data-l="Squat" aria-pressed="false">Squat</button>
+      <button type="button" data-l="Panca" aria-pressed="false">Panca</button>
+      <button type="button" data-l="Stacco" aria-pressed="false">Stacco</button>
+    </div>
+    <div class="grid2">
+      <div><p class="muted" style="margin-bottom:8px">Sesso</p>
+        <div class="seg" id="sex" role="group" aria-label="Sesso" style="margin-bottom:0">
+          <button type="button" data-v="Uomo" aria-pressed="true">Uomo</button>
+          <button type="button" data-v="Donna" aria-pressed="false">Donna</button>
+        </div></div>
+      <label class="f">Peso corporeo (kg)<input id="bw" type="number" inputmode="decimal" min="30" max="200" step="0.1" placeholder="es. 75"/></label>
+    </div>
+  </div>
 
   <!-- ══ MASSIMALE ══ -->
-  <h2 id="massimale">MASSIMALE</h2>
+  <h2 id="massimale">QUANTO È IL TUO MASSIMALE?</h2>
+  <p>Da una serie che hai fatto di recente.</p>
   <div class="card">
-    <p class="muted" style="margin-bottom:8px">1 · Che alzata?</p>
-    <div class="seg" id="lift" role="group" aria-label="Alzata">
-      <button type="button" data-bw="1" aria-pressed="true">Trazioni</button>
-      <button type="button" data-bw="1" aria-pressed="false">Dip</button>
-      <button type="button" data-bw="1" aria-pressed="false">Muscle up</button>
-      <button type="button" data-bw="0" aria-pressed="false">Squat</button>
-      <button type="button" data-bw="0" aria-pressed="false">Panca</button>
-      <button type="button" data-bw="0" aria-pressed="false">Stacco</button>
-    </div>
-
     <div class="grid2">
-      <label class="f" id="bw-wrap">Peso corporeo (kg)<input id="bw" type="number" inputmode="decimal" min="30" max="200" step="0.1" placeholder="es. 75"/></label>
-      <label class="f"><span id="load-label">Zavorra (kg)</span><input id="load" type="number" inputmode="decimal" min="0" max="500" step="0.25" placeholder="es. 30"/></label>
-      <label class="f">Ripetizioni fatte<input id="reps" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="es. 3"/></label>
+      <label class="f"><span id="load-label">Zavorra usata (kg)</span><input id="load" type="number" inputmode="decimal" min="0" max="500" step="0.25" placeholder="es. 30"/></label>
+      <label class="f">Ripetizioni fatte<input id="reps" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="es. 3"/></label>
       <label class="f">Fatica (RPE)
         <select id="rpe">
           <option value="10">10 · non ne avevo più</option>
@@ -62,32 +74,50 @@
           <option value="7.5">7,5 · forse 3 in tasca</option>
           <option value="7">7 · ne avevo 3 in tasca</option>
           <option value="6.5">6,5 · facile</option>
+          <option value="6">6 · molto facile</option>
         </select>
       </label>
     </div>
-
     <div class="result" id="out" hidden>
       <div class="muted" id="out-label">Massimale stimato</div>
       <div class="big" id="out-big">—</div>
       <div id="out-sub" style="margin-top:6px"></div>
-      <p class="small-print">Stima dalla tabella RPE: più ripetizioni fai, meno è precisa (meglio 1-5 ripetizioni). È una stima, non un test: il massimale vero si prova con un buon riscaldamento.</p>
+      <p class="small-print">È una stima, non un test: più è bassa la fatica e poche le ripetizioni, più è precisa.</p>
     </div>
-    <p class="small-print" id="hint">Inserisci i dati: il risultato compare da solo.</p>
+    <p class="small-print" id="hint">Inserisci peso, carico e ripetizioni: il risultato compare da solo.</p>
   </div>
 
-  <!-- ══ TABELLA ══ -->
-  <h2 id="tabella">TABELLA DEI CARICHI</h2>
-  <p>Con il massimale qui sopra, ecco quanto caricare per fare quelle ripetizioni alla fatica che scegli.</p>
+  <!-- ══ TOP SET ══ -->
+  <h2 id="topset">IL TUO TOP SET</h2>
+  <p>Dimmi il massimale e cosa devi fare oggi: ti do il carico del top set e il riscaldamento per arrivarci.</p>
   <div class="card">
-    <p class="muted" style="margin-bottom:8px">Fatica (RPE) dei tuoi set</p>
-    <div class="seg" id="trpe" role="group" aria-label="RPE della tabella">
-      <button type="button" data-v="7" aria-pressed="false">RPE 7</button>
-      <button type="button" data-v="8" aria-pressed="true">RPE 8</button>
-      <button type="button" data-v="9" aria-pressed="false">RPE 9</button>
-      <button type="button" data-v="10" aria-pressed="false">RPE 10</button>
+    <div class="grid2">
+      <label class="f"><span id="max-label">Massimale: zavorra (kg)</span><input id="max" type="number" inputmode="decimal" min="0" max="600" step="0.25" placeholder="es. 60"/></label>
+      <label class="f">Ripetizioni del top set<input id="treps" type="number" inputmode="numeric" min="1" max="12" step="1" value="3"/></label>
+      <label class="f">Fatica (RPE) del top set
+        <select id="trpe">
+          <option value="10">RPE 10</option><option value="9.5">RPE 9,5</option><option value="9">RPE 9</option>
+          <option value="8.5">RPE 8,5</option><option value="8" selected>RPE 8</option><option value="7.5">RPE 7,5</option>
+          <option value="7">RPE 7</option><option value="6.5">RPE 6,5</option><option value="6">RPE 6</option>
+        </select>
+      </label>
+      <label class="f">Arrotonda a
+        <select id="inc"><option value="1.25">1,25 kg</option><option value="2.5">2,5 kg</option><option value="5">5 kg</option></select>
+      </label>
     </div>
-    <div id="table-wrap"><p class="muted">Prima calcola il massimale qui sopra.</p></div>
+    <div class="result" id="tout" hidden>
+      <div class="muted" id="tout-label">Top set</div>
+      <div class="big" id="tout-big">—</div>
+      <div id="tout-sub" style="margin-top:6px"></div>
+      <h3>Riscaldamento suggerito</h3>
+      <table><tbody id="ramp"></tbody></table>
+    </div>
+    <p class="small-print" id="thint">Il massimale si riempie da solo se lo calcoli qui sopra.</p>
   </div>
+
+  <h3>Tutte le ripetizioni a questa fatica</h3>
+  <div class="card" id="table-wrap" style="margin-top:8px"><p class="muted">Prima inserisci il massimale.</p></div>
+  <p class="muted">Formule del Top Set Calculator di Manuel Ferrante.</p>
 
   <!-- ══ QUIZ ══ -->
   <h2 id="programma">IL PROGRAMMA GIUSTO PER TE</h2>
@@ -113,13 +143,61 @@
 </footer>
 
 <script>
-// Tabella RPE (ripetizioni × fatica → % del massimale). Ogni mezzo punto di RPE in meno vale
-// mezza ripetizione in più: un'unica scala, indice = (rip-1)*2 + (10-RPE)*2.
-const SCALE = [100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9,72.3,70.7,69.4,68,66.7,65.3,64];
-const pct = (reps, rpe) => SCALE[Math.round((reps - 1) * 2 + (10 - rpe) * 2)] / 100;
+// Top Set Calculator di Manuel (formule identiche al suo foglio Google, "Foglio 1").
+// m = massimale (zavorra per trazioni/dip/muscle up, carico per squat/panca/stacco), r = ripetizioni, e = RPE.
 const $ = id => document.getElementById(id);
-const fmt = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('it-IT');
-const round25 = x => Math.round(x / 1.25) * 1.25;   // dischi da 1,25 kg
+const fmt = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('it-IT');
+const mround = (x, inc) => Math.round(x / inc) * inc;
+const pf = (r, e, a, b, lo) => Math.max(lo, Math.min(1, (100 - (r - 1) * a - (10 - e) * b) / 100));
+
+function topRaw(lift, sex, bw, m, r, e) {
+  const F = sex === 'Donna';
+  switch (lift) {
+    case 'Muscle up': { const p = pf(r, e, 2.5, 2, 0.2);
+      return Math.max(0, (bw + m) * p * (1 - 0.002 * (bw - 75) * Math.pow(1 - p, 0.7)) * (F ? 1 + 0.08 * (1 - p) : 1) - bw); }
+    case 'Trazione': { const p = pf(r, e, 3, 2.5, 0.45);
+      return Math.min(0.98 * m, Math.max(0, (bw + m) * p * (F ? 1 + 0.09 * (1 - p) : 1) - bw) * (1.1 + 0.001 * (75 - bw))); }
+    case 'Dip': { const p = pf(r, e, 3.2, 2.8, 0.5);
+      return Math.min(0.98 * m, Math.max(0, (bw + m) * p * (1 + 0.06 * Math.log(bw / 75) * Math.pow(1 - p, 0.7)) * (F ? 1 + 0.07 * (1 - p) : 1) * (r === 1 && e >= 9 ? 1 : 0.96) - bw) * (1.03 + 0.001 * (bw - 75))); }
+    case 'Panca': { const p = pf(r, e, 3.2, 3.2, 0.5);
+      return m * p * (1 + 0.08 * Math.log(bw / 75) * Math.pow(1 - p, 0.7)) * (F ? 1 + 0.08 * (1 - p) : 1) * (r === 1 && e >= 9 ? 1 : 0.97); }
+    case 'Squat': case 'Stacco': { const p = pf(r, e, 2.5, 3, 0.55), k = lift === 'Squat' ? 0.12 : 0.1;
+      return m * p * (1 + k * Math.log(bw / 75) * Math.pow(1 - p, 0.7)) * (F ? 1 + 0.06 * (1 - p) : 1) * (r === 1 && e >= 9 ? 1 : 0.97); }
+  }
+  return 0;
+}
+const topSet = (lift, sex, bw, m, r, e, inc) => (r === 1 && e === 10) ? mround(m, inc) : mround(topRaw(lift, sex, bw, m, r, e), inc);
+
+// Riscaldamento (stesse soglie e percentuali del foglio). Righe: [ripetizioni, testo del carico]
+function ramping(lift, top, r) {
+  const T = Math.round(top * 2) / 2;   // come nel foglio: i passi si calcolano sul top set arrotondato a 0,5
+  const rows = [], kg = x => fmt(x) + ' kg', plus = x => '+' + fmt(x) + ' kg';
+  const steps = (list, fmtF, first) => {   // list: [rip, %, arrotondamento]; si aggiunge solo se sale rispetto al passo prima
+    let prev = first;
+    for (const [rep, pc, inc] of list) { const v = mround(T * pc, inc); if (v > prev) { rows.push([rep, fmtF(v)]); prev = v; } }
+  };
+  if (['Squat', 'Panca', 'Stacco'].includes(lift)) {
+    rows.push([String(r), '20 kg']);
+    if (T <= 110) { rows.push(['4/5', '50 kg']); steps([['3', .635, 5], ['2', .82, 2.5], ['1', .91, 2.5], ['1', .955, 2.5]], kg, 50); }
+    else if (T <= 170) { rows.push(['4/5', '70 kg']); steps([['3', .71, 5], ['2', .9, 2.5], ['1', .965, 2.5]], kg, 70); }
+    else if (T <= 220) { rows.push(['4/5', '70 kg'], ['3', '120 kg']); steps([['2', .833, 2.5], ['1', .922, 2.5], ['1', .972, 2.5]], kg, 120); }
+    else { rows.push(['4/5', '70 kg'], ['3', '120 kg']); steps([['2', .61, 5], ['2', .75, 5], ['1', .857, 5], ['1', .95, 5]], kg, 120); }
+    rows.push([String(r), kg(top), true]);
+  } else if (lift === 'Trazione' || lift === 'Dip') {
+    if (T === 0) { rows.push(['3/5', 'con elastico'], [String(r), 'corpo libero', true]); return rows; }
+    if (T <= 10) { rows.push(['3/5', 'con elastico'], ['2', 'corpo libero']); steps([['1', .5, 1.25]], plus, 0); }
+    else if (T <= 25) { rows.push(['3/5', 'corpo libero']); steps([['3/4', .4, 2.5], ['2', .7, 2.5]], plus, 0); }
+    else if (T <= 60) { rows.push(['3/5', 'corpo libero']); steps([['4', .28, 2.5], ['2/3', .52, 2.5], ['1/2', .73, 2.5], ['1', .88, 2.5]], plus, 0); }
+    else { rows.push(['3/5', 'corpo libero']); steps([['4', .25, 2.5], ['2/3', .45, 2.5], ['1/2', .62, 2.5], ['1', .76, 2.5], ['1', .88, 1.25]], plus, 0); }
+    rows.push([String(r), plus(top), true]);
+  } else {   // muscle up
+    if (T === 0) { rows.push(['3/4', 'trazioni a corpo libero'], ['1/2', 'muscle up con elastico'], [String(r), 'corpo libero', true]); return rows; }
+    if (T <= 5) { rows.push(['3/4', 'trazioni a corpo libero'], ['1/2', 'muscle up con elastico'], ['1', 'corpo libero']); steps([['1', .5, 1.25]], plus, 0); }
+    else { rows.push(['3', 'trazioni a corpo libero'], ['2', 'muscle up con elastico'], ['2', 'muscle up a corpo libero']); steps(T > 10 ? [['1', .35, 1.25], ['1', .65, 1.25]] : [['1', .35, 1.25]], plus, 0); }
+    rows.push([String(r), plus(top), true]);
+  }
+  return rows;
+}
 
 function seg(groupId, onChange) {
   const g = $(groupId);
@@ -130,52 +208,76 @@ function seg(groupId, onChange) {
   });
   return () => g.querySelector('[aria-pressed="true"]');
 }
-
-let max = null;            // massimale (totale, peso corporeo compreso negli zavorrati)
 const liftSel = seg('lift', () => { updateLiftUI(); calc(); });
-const tSel = seg('trpe', () => renderTable());
+const sexSel = seg('sex', () => calc());
+const lift = () => liftSel().dataset.l, sex = () => sexSel().dataset.v;
+const isBW = () => ['Trazione', 'Dip', 'Muscle up'].includes(lift());
+let maxAuto = true;   // il massimale del top set segue la stima finché non lo scrivi a mano
 
-function isBW() { return liftSel().dataset.bw === '1'; }
 function updateLiftUI() {
-  $('bw-wrap').hidden = !isBW();
-  $('load-label').textContent = isBW() ? 'Zavorra (kg)' : 'Carico (kg)';
+  $('load-label').textContent = isBW() ? 'Zavorra usata (kg)' : 'Carico usato (kg)';
+  $('max-label').textContent = isBW() ? 'Massimale: zavorra (kg)' : 'Massimale (kg)';
+  $('inc').value = isBW() ? '1.25' : '2.5';
+}
+
+// Massimale dalla serie fatta: il valore che, nella formula di Manuel, dà proprio quel carico (ricerca per bisezione)
+function estimate(L, S, bw, load, r, e) {
+  if (r === 1 && e === 10) return load;
+  let lo = 0, hi = 1000;
+  if (topRaw(L, S, bw, hi, r, e) < load) return null;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (topRaw(L, S, bw, mid, r, e) < load) lo = mid; else hi = mid; }
+  return hi;
 }
 
 function calc() {
-  const bw = parseFloat($('bw').value), load = parseFloat($('load').value) || 0;
-  const reps = parseInt($('reps').value, 10), rpe = parseFloat($('rpe').value);
-  const ok = reps >= 1 && reps <= 10 && (isBW() ? bw >= 30 : load > 0) && reps - 1 + (10 - rpe) <= 12.5;
-  if (!ok) { $('out').hidden = true; $('hint').hidden = false; max = null; renderTable(); return; }
-  const total = (isBW() ? bw : 0) + load;
-  max = total / pct(reps, rpe);
-  $('hint').hidden = true; $('out').hidden = false;
-  if (isBW()) {
-    const z = max - bw;
-    $('out-label').textContent = 'Massimale stimato: zavorra';
-    $('out-big').textContent = (z >= 0 ? '+' : '') + fmt(z) + ' kg';
-    $('out-sub').innerHTML = `Peso totale sollevato: <b>${fmt(max)} kg</b> (tu ${fmt(bw)} kg + zavorra). Rispetto al tuo peso: <b>${fmt(max / bw * 100, 0)}%</b>.`;
-  } else {
-    $('out-label').textContent = 'Massimale stimato';
-    $('out-big').textContent = fmt(max) + ' kg';
-    $('out-sub').textContent = '';
+  const bw = parseFloat($('bw').value), load = parseFloat($('load').value);
+  const r = parseInt($('reps').value, 10), e = parseFloat($('rpe').value);
+  const ok = bw >= 30 && bw <= 250 && r >= 1 && r <= 12 && load >= (isBW() ? 0 : 1);
+  const m = ok ? estimate(lift(), sex(), bw, load, r, e) : null;
+  if (m == null) { $('out').hidden = true; $('hint').hidden = false; }
+  else {
+    $('hint').hidden = true; $('out').hidden = false;
+    if (isBW()) {
+      $('out-label').textContent = 'Massimale stimato: zavorra';
+      $('out-big').textContent = '+' + fmt(m, 1) + ' kg';
+      $('out-sub').innerHTML = `Peso totale: <b>${fmt(bw + m, 1)} kg</b> (tu ${fmt(bw, 1)} kg + zavorra).`;
+    } else {
+      $('out-label').textContent = 'Massimale stimato';
+      $('out-big').textContent = fmt(m, 1) + ' kg';
+      $('out-sub').textContent = '';
+    }
+    if (maxAuto) $('max').value = Math.round(m * 4) / 4;
   }
-  renderTable();
+  calcTop();
 }
 
-function renderTable() {
-  if (!max) { $('table-wrap').innerHTML = '<p class="muted">Prima calcola il massimale qui sopra.</p>'; return; }
-  const rpe = parseFloat(tSel().dataset.v), bw = isBW() ? parseFloat($('bw').value) : 0;
-  let rows = '';
-  for (let r = 1; r <= 8; r++) {
-    const tot = max * pct(r, rpe), show = round25(tot - bw);
-    rows += `<tr><td class="n">${r}</td><td class="n">${fmt(pct(r, rpe) * 100)}%</td><td class="n"><b>${isBW() ? (show >= 0 ? '+' : '') : ''}${fmt(show, 2)} kg</b></td></tr>`;
+function calcTop() {
+  const bw = parseFloat($('bw').value), m = parseFloat($('max').value), r = parseInt($('treps').value, 10);
+  const e = parseFloat($('trpe').value), inc = parseFloat($('inc').value);
+  if (!(bw >= 30 && m >= 0 && !isNaN(m) && r >= 1 && r <= 12)) {
+    $('tout').hidden = true; $('thint').hidden = false;
+    $('thint').textContent = bw >= 30 ? 'Inserisci il massimale (o calcolalo qui sopra).' : 'Prima inserisci il tuo peso corporeo qui sopra: serve per il calcolo.';
+    $('table-wrap').innerHTML = '<p class="muted">Prima inserisci peso e massimale.</p>'; return;
   }
-  $('table-wrap').innerHTML = `<table><thead><tr><th>Ripetizioni</th><th>% massimale</th><th>${isBW() ? 'Zavorra' : 'Carico'}</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="small-print">Arrotondato a 1,25 kg. ${isBW() ? 'Nelle zavorrate il calcolo conta anche il tuo peso: per questo la zavorra scende più in fretta della percentuale.' : ''}</p>`;
+  const T = topSet(lift(), sex(), bw, m, r, e, inc), sign = isBW() ? '+' : '';
+  $('thint').hidden = true; $('tout').hidden = false;
+  $('tout-label').textContent = `Top set · ${r} ripetizion${r === 1 ? 'e' : 'i'} a RPE ${fmt(e, 1)}`;
+  $('tout-big').textContent = (isBW() && T === 0 ? 'Corpo libero' : sign + fmt(T) + ' kg');
+  $('tout-sub').innerHTML = m > 0 ? `<b>${fmt(Math.min(1, T / m) * 100, 1)}%</b> del tuo massimale.` : '';
+  $('ramp').innerHTML = ramping(lift(), T, r).map(([rep, w, top]) =>
+    `<tr${top ? ' style="color:var(--accent)"' : ''}><td class="n" style="white-space:nowrap;width:5.5em">${rep} rip</td><td><b>${w}</b>${top ? ' · top set' : ''}</td></tr>`).join('');
+  let rows = '';
+  for (let k = 1; k <= 8; k++) {
+    const v = topSet(lift(), sex(), bw, m, k, e, inc);
+    rows += `<tr${k === r ? ' style="color:var(--accent)"' : ''}><td class="n">${k}</td><td class="n"><b>${isBW() && v === 0 ? 'corpo libero' : sign + fmt(v) + ' kg'}</b></td><td class="n">${m > 0 ? fmt(Math.min(1, v / m) * 100, 1) + '%' : ''}</td></tr>`;
+  }
+  $('table-wrap').innerHTML = `<table><thead><tr><th>Ripetizioni</th><th>${isBW() ? 'Zavorra' : 'Carico'} a RPE ${fmt(e, 1)}</th><th>% massimale</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 ['bw', 'load', 'reps', 'rpe'].forEach(id => $(id).addEventListener('input', calc));
-updateLiftUI();
+$('max').addEventListener('input', () => { maxAuto = $('max').value === ''; calcTop(); });
+['treps', 'trpe', 'inc'].forEach(id => $(id).addEventListener('input', calcTop));
+updateLiftUI(); calc();
 
 // ── Quiz ──
 const WA = 'https://wa.me/393386787740?text=';
