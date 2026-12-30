@@ -12,7 +12,11 @@ rispondi in italiano semplice, breve, senza gergo tecnico. Vuole cose veloci, cu
   (sito di prova). GoodLift di prova: **…/Manuel-Ferrante-Coaching/goodlift/**.
 - **29 dic 2026: il sito è su GitHub Pages con il dominio vero** https://manuelferrante.it (file `CNAME`,
   creato da Settings → Pages: non toglierlo). DNS su Squarespace fatti, HTTPS attivo (Let's Encrypt), www → senza www.
-  Netlify da chiudere dopo la prova del modulo. manuelferrante.com (Squarespace, scade set 2027, senza
+  Modulo provato (arriva con UTM). **30 dic: Netlify chiuso da Manuel.** Pagine nuove: `strumenti/` (massimale e
+  tabella carichi con le formule del suo foglio "Top Set Calculator", quiz programma), `regole/` (schede valida/no rep),
+  stile comune `pagine.css`, `sitemap.xml`, `robots.txt`, README e moduli segnalazione in `.github/`. Modulo: campo
+  anti-spam `_gotcha`, dopo l'invio resta sul video di conferma. Le modifiche si provano prima (anteprima) e si
+  pubblicano solo col suo ok: sito e GoodLift devono funzionare sempre. manuelferrante.com (Squarespace, scade set 2027, senza
   rinnovo automatico): aveva 4 A verso GitHub Pages non reclamati → sito di casinò; ora inoltro 301 @ e www → .it.
 - **Da ricordare a Manuel (21 dic):** tutto (sito + GoodLift + archivio) va spostato su manuelferrante.it.
   Decisione aperta: lasciare Netlify o passare a GitHub Pages. Consiglio dato: GitHub Pages (gratis, si
