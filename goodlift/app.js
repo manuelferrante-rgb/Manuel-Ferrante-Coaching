@@ -6,7 +6,7 @@ import { pickPerson, countPeople } from './core.js';
 import { trackPlate, trackBelt, trackPatch, barFromPlate, barFromLine, plateStayed } from './plates.js?v=20261229g';
 import { cameraShift, stabilize } from './motion.js';
 import { secondEye, resetSecondEye, stats as secondStats } from './second.js';
-import { saveResult, videoRecorder, archiveOn } from './archive.js?v=20261230a';
+import { saveResult, videoCopy, archiveOn } from './archive.js?v=20261230c';
 
 const $ = id => document.getElementById(id);
 const GOLD = '#c9a35a', RED = '#e5484d', WHITE = '#f5f5f0', ORANGE = '#f08c2e';
@@ -420,8 +420,13 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
   finish(result, clean, !!state.live && state.live.job === job);
   state.timing.plate = performance.now() - T0;
   // archivio (se acceso): risultato e punti subito, il video leggero mentre gira il replay
-  state.recorder?.stop(); state.recorder = null;
-  if (archiveOn()) saveResult({ result, raw, vw, vh, total, second: state.second?.used }).then(id => { if (id && state.result?.result === result) state.recorder = videoRecorder(id, state.last?.url, result.trim || state.last?.win); });
+  // archivio (se acceso): risultato e punti subito; la copia leggera del video parte ora, dopo il verdetto (non
+  // rallenta niente) e va avanti da sola anche se si torna alla prima schermata
+  if (archiveOn()) {
+    let copy = null;
+    try { copy = videoCopy(state.last?.url, result.trim || state.last?.win); } catch (e) { console.warn(e); }
+    saveResult({ result, raw, vw, vh, total, second: state.second?.used }).then(id => { if (id) copy?.send(id); else copy?.stop(); });
+  }
 }
 
 // Ultimi ritocchi e risultato a schermo (anche quando si cambia alzata dalla pillola).
