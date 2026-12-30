@@ -1099,7 +1099,8 @@ function resumeReplay() {
   const v = replay.video, t0 = replay.held; replay.held = null;
   if (!v || t0 == null) return;
   const [a, b] = replay.range;
-  v.currentTime = t0 >= a && t0 < b - 0.2 ? t0 : a;
+  const t = t0 >= a && t0 < b - 0.2 ? t0 : a;
+  if (Math.abs(v.currentTime - t) > 0.1) v.currentTime = t; // riposizionare sullo stesso punto fa uno scatto: solo se serve
   v.play().catch(() => {});
 }
 function setPathButtons() {
