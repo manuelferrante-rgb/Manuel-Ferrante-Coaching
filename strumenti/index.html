@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Strumenti gratis: massimale, RPE e programma giusto — Manuel Ferrante</title>
+<meta name="description" content="Calcola il tuo massimale anche nelle trazioni e nei dip zavorrati, la tabella RPE con i carichi e scopri il programma giusto per te. Gratis."/>
+<link rel="canonical" href="https://manuelferrante.it/strumenti/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Calcola il tuo massimale (anche zavorrato) — Manuel Ferrante"/>
+<meta property="og:description" content="Massimale, tabella RPE e programma giusto per te. Gratis, dal telefono."/>
+<meta property="og:image" content="https://manuelferrante.it/logo.jpg"/>
+<meta property="og:url" content="https://manuelferrante.it/strumenti/"/>
+<meta property="og:locale" content="it_IT"/>
+<link rel="icon" href="../logo.jpg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../pagine.css"/>
+</head>
+<body>
+
+<header class="top">
+  <a href="../" class="brand"><img src="../logo.jpg" alt="Manuel Ferrante"/><span>MANUEL FERRANTE</span></a>
+  <nav class="top-links">
+    <a href="./" aria-current="page">Strumenti</a>
+    <a href="../regole/">Regole</a>
+    <a href="../goodlift/">GoodLift</a>
+  </nav>
+</header>
+
+<main>
+  <p class="label">Gratis · dal telefono</p>
+  <h1>CALCOLA IL TUO<br>MASSIMALE</h1>
+  <p class="lead">Anche nelle trazioni, nei dip e nel muscle up zavorrati: conta il tuo peso corporeo, non solo la zavorra.</p>
+  <div class="toc"><a href="#massimale">Massimale</a><a href="#tabella">Tabella dei carichi</a><a href="#programma">Il programma giusto</a></div>
+
+  <!-- ══ MASSIMALE ══ -->
+  <h2 id="massimale">MASSIMALE</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:8px">1 · Che alzata?</p>
+    <div class="seg" id="lift" role="group" aria-label="Alzata">
+      <button type="button" data-bw="1" aria-pressed="true">Trazioni</button>
+      <button type="button" data-bw="1" aria-pressed="false">Dip</button>
+      <button type="button" data-bw="1" aria-pressed="false">Muscle up</button>
+      <button type="button" data-bw="0" aria-pressed="false">Squat</button>
+      <button type="button" data-bw="0" aria-pressed="false">Panca</button>
+      <button type="button" data-bw="0" aria-pressed="false">Stacco</button>
+    </div>
+
+    <div class="grid2">
+      <label class="f" id="bw-wrap">Peso corporeo (kg)<input id="bw" type="number" inputmode="decimal" min="30" max="200" step="0.1" placeholder="es. 75"/></label>
+      <label class="f"><span id="load-label">Zavorra (kg)</span><input id="load" type="number" inputmode="decimal" min="0" max="500" step="0.25" placeholder="es. 30"/></label>
+      <label class="f">Ripetizioni fatte<input id="reps" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="es. 3"/></label>
+      <label class="f">Fatica (RPE)
+        <select id="rpe">
+          <option value="10">10 · non ne avevo più</option>
+          <option value="9.5">9,5 · forse un'altra</option>
+          <option value="9" selected>9 · ne avevo 1 in tasca</option>
+          <option value="8.5">8,5 · forse 2 in tasca</option>
+          <option value="8">8 · ne avevo 2 in tasca</option>
+          <option value="7.5">7,5 · forse 3 in tasca</option>
+          <option value="7">7 · ne avevo 3 in tasca</option>
+          <option value="6.5">6,5 · facile</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="result" id="out" hidden>
+      <div class="muted" id="out-label">Massimale stimato</div>
+      <div class="big" id="out-big">—</div>
+      <div id="out-sub" style="margin-top:6px"></div>
+      <p class="small-print">Stima dalla tabella RPE: più ripetizioni fai, meno è precisa (meglio 1-5 ripetizioni). È una stima, non un test: il massimale vero si prova con un buon riscaldamento.</p>
+    </div>
+    <p class="small-print" id="hint">Inserisci i dati: il risultato compare da solo.</p>
+  </div>
+
+  <!-- ══ TABELLA ══ -->
+  <h2 id="tabella">TABELLA DEI CARICHI</h2>
+  <p>Con il massimale qui sopra, ecco quanto caricare per fare quelle ripetizioni alla fatica che scegli.</p>
+  <div class="card">
+    <p class="muted" style="margin-bottom:8px">Fatica (RPE) dei tuoi set</p>
+    <div class="seg" id="trpe" role="group" aria-label="RPE della tabella">
+      <button type="button" data-v="7" aria-pressed="false">RPE 7</button>
+      <button type="button" data-v="8" aria-pressed="true">RPE 8</button>
+      <button type="button" data-v="9" aria-pressed="false">RPE 9</button>
+      <button type="button" data-v="10" aria-pressed="false">RPE 10</button>
+    </div>
+    <div id="table-wrap"><p class="muted">Prima calcola il massimale qui sopra.</p></div>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <h2 id="programma">IL PROGRAMMA GIUSTO PER TE</h2>
+  <p>Due domande e ti dico da dove partire.</p>
+  <div class="card" id="quiz">
+    <h3 style="margin-top:0">1 · Cosa vuoi fare?</h3>
+    <div class="seg" id="q1" role="group" aria-label="Obiettivo">
+      <button type="button" data-v="one" aria-pressed="false">Migliorare un solo movimento</button>
+      <button type="button" data-v="street" aria-pressed="false">Streetlifting completo</button>
+      <button type="button" data-v="coach" aria-pressed="false">Un percorso su misura con me</button>
+    </div>
+    <div id="q2" hidden>
+      <h3 id="q2-title"></h3>
+      <div class="seg" id="q2-opts" role="group"></div>
+    </div>
+    <div class="result" id="quiz-out" hidden></div>
+  </div>
+</main>
+
+<footer>
+  <a href="../">Home</a><a href="../#programmi">Programmi</a><a href="../regole/">Regole di gara</a><a href="../goodlift/">GoodLift</a><a href="https://instagram.com/_manuelferrante" target="_blank" rel="noopener">Instagram</a>
+  <p style="margin-top:10px">© Manuel Ferrante</p>
+</footer>
+
+<script>
+// Tabella RPE (ripetizioni × fatica → % del massimale). Ogni mezzo punto di RPE in meno vale
+// mezza ripetizione in più: un'unica scala, indice = (rip-1)*2 + (10-RPE)*2.
+const SCALE = [100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9,72.3,70.7,69.4,68,66.7,65.3,64];
+const pct = (reps, rpe) => SCALE[Math.round((reps - 1) * 2 + (10 - rpe) * 2)] / 100;
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('it-IT');
+const round25 = x => Math.round(x / 1.25) * 1.25;   // dischi da 1,25 kg
+
+function seg(groupId, onChange) {
+  const g = $(groupId);
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    onChange(b);
+  });
+  return () => g.querySelector('[aria-pressed="true"]');
+}
+
+let max = null;            // massimale (totale, peso corporeo compreso negli zavorrati)
+const liftSel = seg('lift', () => { updateLiftUI(); calc(); });
+const tSel = seg('trpe', () => renderTable());
+
+function isBW() { return liftSel().dataset.bw === '1'; }
+function updateLiftUI() {
+  $('bw-wrap').hidden = !isBW();
+  $('load-label').textContent = isBW() ? 'Zavorra (kg)' : 'Carico (kg)';
+}
+
+function calc() {
+  const bw = parseFloat($('bw').value), load = parseFloat($('load').value) || 0;
+  const reps = parseInt($('reps').value, 10), rpe = parseFloat($('rpe').value);
+  const ok = reps >= 1 && reps <= 10 && (isBW() ? bw >= 30 : load > 0) && reps - 1 + (10 - rpe) <= 12.5;
+  if (!ok) { $('out').hidden = true; $('hint').hidden = false; max = null; renderTable(); return; }
+  const total = (isBW() ? bw : 0) + load;
+  max = total / pct(reps, rpe);
+  $('hint').hidden = true; $('out').hidden = false;
+  if (isBW()) {
+    const z = max - bw;
+    $('out-label').textContent = 'Massimale stimato: zavorra';
+    $('out-big').textContent = (z >= 0 ? '+' : '') + fmt(z) + ' kg';
+    $('out-sub').innerHTML = `Peso totale sollevato: <b>${fmt(max)} kg</b> (tu ${fmt(bw)} kg + zavorra). Rispetto al tuo peso: <b>${fmt(max / bw * 100, 0)}%</b>.`;
+  } else {
+    $('out-label').textContent = 'Massimale stimato';
+    $('out-big').textContent = fmt(max) + ' kg';
+    $('out-sub').textContent = '';
+  }
+  renderTable();
+}
+
+function renderTable() {
+  if (!max) { $('table-wrap').innerHTML = '<p class="muted">Prima calcola il massimale qui sopra.</p>'; return; }
+  const rpe = parseFloat(tSel().dataset.v), bw = isBW() ? parseFloat($('bw').value) : 0;
+  let rows = '';
+  for (let r = 1; r <= 8; r++) {
+    const tot = max * pct(r, rpe), show = round25(tot - bw);
+    rows += `<tr><td class="n">${r}</td><td class="n">${fmt(pct(r, rpe) * 100)}%</td><td class="n"><b>${isBW() ? (show >= 0 ? '+' : '') : ''}${fmt(show, 2)} kg</b></td></tr>`;
+  }
+  $('table-wrap').innerHTML = `<table><thead><tr><th>Ripetizioni</th><th>% massimale</th><th>${isBW() ? 'Zavorra' : 'Carico'}</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small-print">Arrotondato a 1,25 kg. ${isBW() ? 'Nelle zavorrate il calcolo conta anche il tuo peso: per questo la zavorra scende più in fretta della percentuale.' : ''}</p>`;
+}
+
+['bw', 'load', 'reps', 'rpe'].forEach(id => $(id).addEventListener('input', calc));
+updateLiftUI();
+
+// ── Quiz ──
+const WA = 'https://wa.me/393386787740?text=';
+const PROGS = {
+  Trazioni: { url: 'https://payhip.com/b/0LndZ', price: 9 },
+  'Muscle Up': { url: 'https://payhip.com/b/glDM4', price: 9 },
+  Dip: { url: 'https://payhip.com/b/CmvQb', price: 9 },
+  Squat: { url: 'https://payhip.com/b/KiNUX', price: 9 },
+  'Street 4': { url: 'https://payhip.com/b/QdDoU', price: 19 },
+  'Street 3': { url: 'https://payhip.com/b/t9HXU', price: 19 }
+};
+const Q2 = {
+  one: { title: '2 · Quale movimento?', opts: ['Trazioni', 'Muscle Up', 'Dip', 'Squat'] },
+  street: { title: '2 · Il muscle up lo vuoi allenare?', opts: ['Sì, anche il muscle up', 'No, solo trazioni, dip e squat'] }
+};
+function recommend(name, why) {
+  const p = PROGS[name];
+  $('quiz-out').innerHTML = `<div class="muted">Ti consiglio</div><div class="big">${name.toUpperCase()}</div>
+    <p style="margin-top:8px">${why}</p>
+    <div class="btns"><a class="btn" href="${p.url}?utm_source=sito&utm_medium=quiz" target="_blank" rel="noopener">Prendilo · ${p.price}€</a>
+    <a class="btn ghost" href="${WA}${encodeURIComponent('Ciao Manuel, il quiz mi consiglia ' + name + ': ho una domanda')}" target="_blank" rel="noopener">Domanda su WhatsApp</a></div>`;
+  $('quiz-out').hidden = false;
+}
+seg('q1', b => {
+  const v = b.dataset.v; $('quiz-out').hidden = true;
+  if (v === 'coach') {
+    $('q2').hidden = true;
+    $('quiz-out').innerHTML = `<div class="muted">Ti consiglio</div><div class="big">COACHING 1:1</div>
+      <p style="margin-top:8px">Programma costruito su di te, correzione dei video e un obiettivo preciso (anche una gara). Si parte da una candidatura: ti rispondo io.</p>
+      <div class="btns"><a class="btn" href="../?utm_source=sito&utm_medium=quiz#coaching-form">Candidati</a></div>`;
+    $('quiz-out').hidden = false; return;
+  }
+  $('q2-title').textContent = Q2[v].title;
+  $('q2-opts').innerHTML = Q2[v].opts.map(o => `<button type="button" aria-pressed="false" data-v="${o}">${o}</button>`).join('');
+  $('q2').hidden = false;
+  $('q2-opts').dataset.kind = v;
+});
+seg('q2-opts', b => {
+  const kind = $('q2-opts').dataset.kind, v = b.dataset.v;
+  if (kind === 'one') recommend(v, `8 settimane solo su ${v.toLowerCase()}, con progressione autoregolata: il modo più diretto per sbloccarti su quel movimento.`);
+  else if (v.startsWith('Sì')) recommend('Street 4', 'Tutti e 4 i movimenti dello streetlifting insieme, muscle up incluso, bilanciati per non andare in stallo.');
+  else recommend('Street 3', 'Trazioni, dip e squat zavorrati in un\'unica programmazione coordinata di 8 settimane.');
+});
+</script>
+</body>
+</html>

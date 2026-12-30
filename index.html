@@ -71,9 +71,9 @@
   .nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
   .nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
   .nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-  .nav-drawer{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(13,13,13,.98);backdrop-filter:blur(10px);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .nav-drawer{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(13,13,13,.98);backdrop-filter:blur(10px);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:76px 20px 28px;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .25s ease}
   .nav-drawer.open{opacity:1;pointer-events:auto}
-  .nav-drawer a{font-family:var(--display);font-size:28px;letter-spacing:.03em;color:var(--white);text-decoration:none}
+  .nav-drawer a{font-family:var(--display);font-size:clamp(22px,3.6vh,28px);letter-spacing:.03em;color:var(--white);text-decoration:none}
   .nav-drawer a:hover{color:var(--accent)}
   .nav-drawer .nav-cta{font-family:var(--mono);font-size:13px;margin-top:8px}
   @media(max-width:480px){.nav-right .nav-cta{display:none}}
@@ -350,6 +350,8 @@
   <a href="#programmi">Programmi</a>
   <a href="#testimonianze">Testimonianze</a>
   <a href="goodlift/">GoodLift · giudica la tua alzata</a>
+  <a href="strumenti/">Calcola il massimale</a>
+  <a href="regole/">Regole di gara</a>
   <a href="#faq">FAQ</a>
   <a href="#top" class="nav-cta">Inizia ora</a>
 </div>
@@ -596,6 +598,7 @@
     <p>Con ¿oodLift carichi il video e scopri subito se l'alzata è valida, come in gara: verdetto ripetizione per ripetizione, velocità e RPE stimato, replay con traiettoria del bilanciere.</p>
     <ul class="gl-list"><li>Squat</li><li>Panca</li><li>Stacco</li><li>Trazioni</li><li>Dip</li><li>Muscle up</li></ul>
     <a href="goodlift/" class="btn-primary">Prova GoodLift</a>
+<p style="font-size:13px;margin:0">Non sai cosa guarda il giudice? <a href="regole/" style="color:var(--accent)">Le regole spiegate semplici</a> · <a href="strumenti/" style="color:var(--accent)">Calcola il tuo massimale</a></p>
   </div>
 </section>
 
@@ -637,6 +640,8 @@
       <li><a href="#programmi">Programmi</a></li>
       <li><a href="#testimonianze">Testimonianze</a></li>
       <li><a href="goodlift/">GoodLift</a></li>
+      <li><a href="strumenti/">Strumenti</a></li>
+      <li><a href="regole/">Regole di gara</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="https://instagram.com/_manuelferrante" target="_blank" rel="noopener">Instagram</a></li>
     </ul>

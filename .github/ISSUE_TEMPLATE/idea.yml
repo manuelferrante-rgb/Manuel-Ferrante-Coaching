@@ -1,0 +1,12 @@
+name: Idea per GoodLift
+description: Una cosa che vorresti in GoodLift.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: La tua idea
+      description: Cosa vorresti e a cosa ti servirebbe.
+    validations:
+      required: true

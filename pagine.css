@@ -16,7 +16,8 @@ img{max-width:100%;display:block}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 20px;background:rgba(13,13,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .top a{text-decoration:none;color:var(--white)}
-.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:20px;letter-spacing:.04em}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:20px;letter-spacing:.04em;white-space:nowrap}
+@media (max-width:460px){.brand span{display:none}.top-links{gap:14px}}
 .brand img{width:28px;height:28px;border-radius:50%}
 .top-links{display:flex;gap:16px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .top-links a{color:var(--grey)}

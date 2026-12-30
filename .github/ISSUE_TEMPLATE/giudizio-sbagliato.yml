@@ -1,0 +1,45 @@
+name: GoodLift ha sbagliato il giudizio
+description: Un'alzata valida giudicata no rep (o il contrario), o ripetizioni contate male.
+title: "[Giudizio] "
+labels: ["giudizio"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! Ogni segnalazione rende GoodLift più preciso. Bastano due minuti.
+  - type: dropdown
+    id: alzata
+    attributes:
+      label: Che alzata?
+      options: [Squat, Panca, Stacco, Trazioni, Dip, Muscle up]
+    validations:
+      required: true
+  - type: dropdown
+    id: errore
+    attributes:
+      label: Cosa ha sbagliato?
+      options:
+        - Era valida, ha detto NO REP
+        - Era no rep, ha detto GOOD LIFT
+        - Ha contato male le ripetizioni
+        - Non è riuscito a giudicare
+        - Altro
+    validations:
+      required: true
+  - type: textarea
+    id: dettagli
+    attributes:
+      label: Raccontaci cosa è successo
+      description: Quale ripetizione (1ª, 2ª…), cosa ha scritto GoodLift e perché secondo te è sbagliato.
+    validations:
+      required: true
+  - type: dropdown
+    id: ripresa
+    attributes:
+      label: Da dove era ripreso il video?
+      options: [Di lato, Di tre quarti, Da davanti, Da dietro, Non lo so]
+  - type: textarea
+    id: video
+    attributes:
+      label: Video (facoltativo)
+      description: Se vuoi, trascina qui il video o incolla un link. Attenzione, qui è tutto pubblico. Se preferisci, mandalo in privato su Instagram a @_manuelferrante.
