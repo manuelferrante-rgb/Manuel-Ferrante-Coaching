@@ -258,3 +258,7 @@ Solo regole generali da giudice, niente toppe per un video:
   mentre l'app fa il controllo); si chiude alla fine del primo giro col verdetto finale o se la pagina si chiude /
   si cambia app (si manda il pezzo registrato). Sandbox: dip e trazioni mandano alzata + video, anche chiudendo
   2 s dopo il verdetto. Da verificare su iPhone.
+- 30 dic, passaggio dal risultato provvisorio al finale: gli ultimi calcoli (disco, traiettoria, controllo finale)
+  bloccano la pagina per qualche secondo (~5 s nella sandbox); il video andava avanti con le linee ferme che poi
+  saltavano. Ora `holdReplay` mette in pausa il replay prima di quei calcoli ("Ultimo controllo…") e `resumeReplay`
+  lo fa ripartire dallo stesso punto col risultato finale (sandbox: 9,8 s → 10,0 s, prima saltava di 8 s).

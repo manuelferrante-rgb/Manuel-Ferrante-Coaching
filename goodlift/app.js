@@ -30,7 +30,7 @@ let JOB = 0; // analisi in corso: cambia quando se ne avvia un'altra o si torna 
 function goHome() {
   JOB++;
   stopLive();
-  state.copy?.stop();
+  state.copy?.stop(); replay.held = null;
   for (const id of ['scan-video', 'replay-video']) { const v = $(id); v.pause(); v.removeAttribute('src'); v.load(); }
   state.urls.forEach(u => URL.revokeObjectURL(u)); state.urls = [];
   state.result = null;
@@ -380,6 +380,11 @@ async function analyzeVideo(url, { recordedSec = null, blob = null, track = null
     } catch (e) { console.warn(e); }
     state.timing.second = performance.now() - T0; state.timing.secondEye = { ...secondStats };
   }
+  // ultimi calcoli (disco, traiettoria, verdetto finale): per qualche secondo il disegno delle linee si ferma. Se il
+  // replay sta già girando lo si mette in pausa e riparte dallo stesso punto col risultato finale: prima il video
+  // andava avanti con le linee ferme che poi saltavano (Manuel, 30 dic: "bug tra avanti e indietro")
+  await holdReplay();
+  if (gone()) return;
   // panca: se le mani si vedono male (dietro il montante del rack o i dischi) le ripetizioni si perdono;
   // il disco invece si vede bene: si segue lui per sapere dov'è il bilanciere
   if (state.lift === 'panca' && result.verdict !== 'unclear') {
@@ -442,7 +447,7 @@ function finish(result, clean, inPlace = false) {
     ? [Math.max(0, Math.min(...keys.map(k => k.start)) - 0.5), Math.min(total, Math.max(...keys.map(k => k.end ?? k.focus)) + 1.6)]
     : [win[0], win[1]];
   state.live = null; // giudizio finito: il logo passa dal ¿ al verdetto
-  if (inPlace && document.body.dataset.screen === 'result') { updateResult(result, clean); replay.range = result.trim; }
+  if (inPlace && document.body.dataset.screen === 'result') { updateResult(result, clean); replay.range = result.trim; resumeReplay(); }
   else showResult(result, clean, url, blob);
   $('live-note').hidden = true; $('reps').classList.remove('checking'); $('live-text').textContent = 'Sto guardando le altre ripetizioni…'; state.live = null;
 }
@@ -1080,7 +1085,23 @@ function selectRep(n, seek) {
   $('tips-list').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
   if (seek && rep) seekReplay(Math.max(0, rep.start - 0.3), false, false); // il video va lì, la pagina resta ferma
 }
-const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: 'path', range: [0, Infinity] };
+const replay = { video: null, raf: 0, keyPaused: false, slow: false, path: 'path', range: [0, Infinity], held: null };
+// pausa breve durante gli ultimi calcoli (vedi analyzeVideo) e ripartenza dallo stesso punto
+async function holdReplay() {
+  const v = replay.video;
+  if (state.live && document.body.dataset.screen === 'result' && v && !v.paused) {
+    replay.held = v.currentTime; v.pause();
+    $('live-text').textContent = 'Ultimo controllo…';
+  }
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); // la pausa si vede prima dei calcoli
+}
+function resumeReplay() {
+  const v = replay.video, t0 = replay.held; replay.held = null;
+  if (!v || t0 == null) return;
+  const [a, b] = replay.range;
+  v.currentTime = t0 >= a && t0 < b - 0.2 ? t0 : a;
+  v.play().catch(() => {});
+}
 function setPathButtons() {
   $('rp-path').classList.toggle('on', replay.path === 'path'); $('rp-path').setAttribute('aria-pressed', replay.path === 'path');
 }
